@@ -64,8 +64,8 @@ export const QuestPage: React.FC = () => {
       {/* Progress Summary */}
       <section className="card" aria-label="Ringkasan Level & XP Quest">
         <div className="card-body stack-md">
-          <div className="row-between">
-            <div>
+          <div className="quest-summary-top">
+            <div style={{ minWidth: 0 }}>
               <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--brand-primary)' }}>
                 TINGKAT PENJELAJAH
               </div>
@@ -127,7 +127,7 @@ export const QuestPage: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid grid-2">
+        <div className="grid quest-cards-grid">
           {QUESTS.map((quest) => {
             const uq = state.userQuests[quest.id];
             const progress = uq?.progress ?? 0;
@@ -137,7 +137,7 @@ export const QuestPage: React.FC = () => {
             return (
               <article key={quest.id} className="card quest-visual-card">
                 <QuestChallengeArtwork questId={quest.id} completed={completed} />
-                <div className="card-body stack-sm">
+                <div className="card-body stack-sm" style={{ flex: 1 }}>
                   <div className="row-between">
                     <span className="badge badge-brand">
                       Target: {quest.targetLabel}
@@ -155,12 +155,12 @@ export const QuestPage: React.FC = () => {
                     )}
                   </div>
 
-                  <h3 style={{ margin: 0, fontSize: '1.15rem' }}>{quest.title}</h3>
-                  <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.92rem' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.12rem' }}>{quest.title}</h3>
+                  <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
                     {quest.description}
                   </p>
 
-                  <div>
+                  <div style={{ marginTop: 'auto', paddingTop: '0.25rem' }}>
                     <div className="row-between" style={{ fontSize: '0.82rem', marginBottom: '0.3rem' }}>
                       <span>Progres</span>
                       <strong>
@@ -184,7 +184,7 @@ export const QuestPage: React.FC = () => {
           Achievement Badge ({unlockedBadgeCount}/{badgeEvaluations.length})
         </h2>
 
-        <div className="grid grid-3">
+        <div className="grid badge-cards-grid">
           {badgeEvaluations.map((ev) => (
             <AchievementBadgeCard key={ev.badge.id} evaluation={ev} />
           ))}

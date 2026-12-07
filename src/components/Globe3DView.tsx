@@ -24,9 +24,10 @@ interface ProjectedLabelItem {
   ly: number;
   fontSizePx: number;
   compact: boolean;
+  showLabel: boolean;
 }
 
-const INDONESIA_CENTER = { lat: -2.0, lon: 118.0, distance: 1.98 };
+const INDONESIA_CENTER = { lat: -2.0, lon: 118.0, distance: 1.84 };
 
 function latLonToVec3(lat: number, lon: number, radius = 1): THREE.Vector3 {
   const phi = ((lon + 180) * Math.PI) / 180;
@@ -167,124 +168,84 @@ function boxesOverlap(a: RectBox, b: RectBox): boolean {
 }
 
 /**
- * Outward ocean-rim collision resolver so 30 labels stay non-overlapping
- * and radiate into surrounding ocean rather than covering the islands themselves.
+ * Tight local collision resolver: keeps labels close to their pins without long
+ * crisscrossing lines, and cleanly defers overcrowded overview pills to marker hover/zoom.
  */
 function resolveLabelPositions(
   rawPoints: { dest: Destination; mx: number; my: number }[],
   width: number,
   height: number,
   camDistance: number,
+  selectedRegionId: RegionId | 'all',
 ): ProjectedLabelItem[] {
   if (rawPoints.length === 0) return [];
 
   const isNarrow = width < 540;
-  const compact = isNarrow && rawPoints.length > 12;
-  const fontSizePx = compact
-    ? 8.5
-    : camDistance < 1.6
-      ? 10.5
-      : camDistance < 2.2
-        ? 9.8
-        : 9.0;
+  const isOverview = selectedRegionId === 'all' && camDistance > 1.66;
+  const compact = isNarrow && rawPoints.length > 8;
+  const fontSizePx = compact ? 8 : isOverview ? 9 : 10;
 
   const avgY = rawPoints.reduce((acc, p) => acc + p.my, 0) / rawPoints.length;
-  const avgX = rawPoints.reduce((acc, p) => acc + p.mx, 0) / rawPoints.length;
 
-  // Reserve space around every pin marker dot so labels never land atop pins
+  // Reserve a small zone around each pin dot so labels never cover a pin
   const placedBoxes: RectBox[] = rawPoints.map(({ mx, my }) => ({
-    x1: mx - 12,
-    y1: my - 10,
-    x2: mx + 12,
-    y2: my + 10,
+    x1: mx - 8,
+    y1: my - 8,
+    x2: mx + 8,
+    y2: my + 8,
   }));
 
-  const topSafeY = isNarrow ? 58 : 54;
-  const bottomSafeY = height - 22;
+  const topSafeY = isNarrow ? 54 : 50;
+  const bottomSafeY = height - 18;
 
-  const northOffsets: [number, number][] = [
-    [0, -44],
-    [48, -46],
-    [-48, -46],
-    [0, -68],
-    [82, -60],
-    [-82, -60],
-    [40, -90],
-    [-40, -90],
-    [120, -46],
-    [-120, -46],
-    [0, -112],
-    [95, -108],
-    [-95, -108],
-    [0, -138],
-    [60, 48],
-    [-60, 48],
-  ];
-
-  const southOffsets: [number, number][] = [
-    [0, 44],
-    [48, 46],
-    [-48, 46],
-    [0, 68],
-    [82, 60],
-    [-82, 60],
-    [40, 90],
-    [-40, 90],
-    [120, 46],
-    [-120, 46],
-    [0, 112],
-    [95, 108],
-    [-95, 108],
-    [0, 138],
-    [60, -48],
-    [-60, -48],
-  ];
-
-  // Center-screen horizontal sweep from outer edges toward center reduces overlap across crowded rows
-  const sorted = [...rawPoints].sort((a, b) => {
-    const aNorth = a.my <= avgY ? 0 : 1;
-    const bNorth = b.my <= avgY ? 0 : 1;
-    if (aNorth !== bNorth) return aNorth - bNorth;
-    return a.mx - b.mx;
-  });
-
+  const sorted = [...rawPoints].sort((a, b) => a.my - b.my || a.mx - b.mx);
   const results: ProjectedLabelItem[] = [];
 
   sorted.forEach(({ dest, mx, my }) => {
-    const rawW = dest.name.length * (fontSizePx * 0.56) + 16;
-    const pillW = compact ? Math.min(108, rawW) : rawW;
-    const lines = compact && rawW > 108 ? 2 : 1;
-    const pillH = lines === 2 ? 25 : fontSizePx + 10;
+    const rawW = dest.name.length * (fontSizePx * 0.54) + 12;
+    const pillW = compact ? Math.min(96, rawW) : rawW;
+    const lines = compact && rawW > 96 ? 2 : 1;
+    const pillH = lines === 2 ? 22 : fontSizePx + 8;
 
     const isNorth = my <= avgY;
-    const baseOffsets = isNorth ? northOffsets : southOffsets;
-    const lateralBias: [number, number][] =
-      mx < avgX - width * 0.18
-        ? [
-            [-78, isNorth ? -28 : 28],
-            [-104, 0],
-            ...baseOffsets,
-          ]
-        : mx > avgX + width * 0.18
-          ? [
-              [78, isNorth ? -28 : 28],
-              [104, 0],
-              ...baseOffsets,
-            ]
-          : baseOffsets;
+    const localOffsets: [number, number][] = isNorth
+      ? [
+          [0, -19],
+          [20, -15],
+          [-20, -15],
+          [0, 19],
+          [28, 0],
+          [-28, 0],
+          [0, -31],
+          [32, -22],
+          [-32, -22],
+          ...(isOverview ? [] : ([[0, -44], [44, -18], [-44, -18]] as [number, number][])),
+        ]
+      : [
+          [0, 19],
+          [20, 15],
+          [-20, 15],
+          [0, -19],
+          [28, 0],
+          [-28, 0],
+          [0, 31],
+          [32, 22],
+          [-32, 22],
+          ...(isOverview ? [] : ([[0, 44], [44, 18], [-44, 18]] as [number, number][])),
+        ];
 
     let chosenBox: RectBox | null = null;
     let chosenX = mx;
-    let chosenY = my + (isNorth ? -44 : 44);
+    let chosenY = my + (isNorth ? -19 : 19);
 
-    for (const [dx, dy] of lateralBias) {
-      const cx = Math.max(pillW / 2 + 8, Math.min(width - pillW / 2 - 8, mx + dx));
+    for (const [dx, dy] of localOffsets) {
+      const cx = Math.max(pillW / 2 + 6, Math.min(width - pillW / 2 - 6, mx + dx));
       const cy = Math.max(topSafeY, Math.min(bottomSafeY, my + dy));
       const box: RectBox = {
-        x1: cx - pillW / 2 - 3,
-        y1: cy - pillH / 2 - 3,
-        x2: cx + pillW / 2 + 3,
-        y2: cy + pillH / 2 + 3,
+        x1: cx - pillW / 2 - 2,
+        y1: cy - pillH / 2 - 2,
+        x2: cx + pillW / 2 + 2,
+        y2: cy + pillH / 2 + 2,
       };
       if (!placedBoxes.some((b) => boxesOverlap(box, b))) {
         chosenBox = box;
@@ -294,42 +255,10 @@ function resolveLabelPositions(
       }
     }
 
-    // Fallback ocean-lane search guarantees zero stacking even on compact phone screens
-    if (!chosenBox) {
-      const dir = isNorth ? -1 : 1;
-      const laneShifts = [0, 56, -56, 112, -112];
-      outer: for (let step = 28; step <= 210; step += 20) {
-        for (const s of laneShifts) {
-          const cx = Math.max(pillW / 2 + 6, Math.min(width - pillW / 2 - 6, mx + s));
-          const cy = Math.max(topSafeY, Math.min(bottomSafeY, my + dir * step));
-          const box: RectBox = {
-            x1: cx - pillW / 2 - 2,
-            y1: cy - pillH / 2 - 2,
-            x2: cx + pillW / 2 + 2,
-            y2: cy + pillH / 2 + 2,
-          };
-          if (!placedBoxes.some((b) => boxesOverlap(box, b))) {
-            chosenBox = box;
-            chosenX = cx;
-            chosenY = cy;
-            break outer;
-          }
-        }
-      }
+    if (chosenBox) {
+      placedBoxes.push(chosenBox);
     }
 
-    if (!chosenBox) {
-      chosenX = Math.max(pillW / 2 + 6, Math.min(width - pillW / 2 - 6, chosenX));
-      chosenY = Math.max(topSafeY, Math.min(bottomSafeY, chosenY));
-      chosenBox = {
-        x1: chosenX - pillW / 2 - 2,
-        y1: chosenY - pillH / 2 - 2,
-        x2: chosenX + pillW / 2 + 2,
-        y2: chosenY + pillH / 2 + 2,
-      };
-    }
-
-    placedBoxes.push(chosenBox);
     results.push({
       dest,
       mx,
@@ -338,6 +267,7 @@ function resolveLabelPositions(
       ly: chosenY,
       fontSizePx,
       compact,
+      showLabel: Boolean(chosenBox) || !isOverview,
     });
   });
 
@@ -363,6 +293,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
   });
 
   const [labels, setLabels] = useState<ProjectedLabelItem[]>([]);
+  const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 
   useEffect(() => {
     if (selectedRegionId === 'all') {
@@ -468,7 +399,15 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         }
       });
 
-      setLabels(resolveLabelPositions(raw, w, h, currentViewRef.current.distance));
+      setLabels(
+        resolveLabelPositions(
+          raw,
+          w,
+          h,
+          currentViewRef.current.distance,
+          selectedRegionId,
+        ),
+      );
     };
 
     const tick = () => {
@@ -578,47 +517,65 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
           aria-label="Kanvas Globe 3D Indonesia — seret untuk memutar, gulir untuk zoom"
         />
 
-        {/* Leader lines connecting outward ocean labels back to island pins */}
+        {/* Short subtle solid stems only when a label is offset from its pin */}
         <svg className="globe-leader-svg" aria-hidden="true">
-          {labels.map((item) => (
-            <line
-              key={`line-${item.dest.slug}`}
-              x1={item.mx}
-              y1={item.my}
-              x2={item.lx}
-              y2={item.ly}
-              stroke="rgba(253, 230, 138, 0.72)"
-              strokeWidth="1.25"
-              strokeDasharray="3 2"
-            />
-          ))}
+          {labels.map((item) => {
+            if (!item.showLabel) return null;
+            const dist = Math.hypot(item.lx - item.mx, item.ly - item.my);
+            if (dist < 15) return null;
+            return (
+              <line
+                key={`line-${item.dest.slug}`}
+                x1={item.mx}
+                y1={item.my}
+                x2={item.lx}
+                y2={item.ly}
+                stroke="rgba(254, 243, 199, 0.48)"
+                strokeWidth="1"
+              />
+            );
+          })}
         </svg>
 
-        {/* Direct 30 destination markers and clickable name labels (PRD v2.0 8.1 & 8.4) */}
+        {/* Direct 30 destination markers and focused name labels */}
         <div className="globe-pin-layer">
-          {labels.map((item) => (
-            <React.Fragment key={item.dest.slug}>
-              <button
-                type="button"
-                className="globe-marker-dot"
-                style={{ left: `${item.mx}px`, top: `${item.my}px` }}
-                aria-label={`Marker ${item.dest.name}`}
-                title={`${item.dest.name} — ${item.dest.province}`}
-                onClick={() => onSelectDestination(item.dest)}
-              />
-              <Link
-                to={`/destinasi/${item.dest.slug}?source=map`}
-                className={`globe-label-link ${item.compact ? 'compact' : ''}`}
-                style={{
-                  left: `${item.lx}px`,
-                  top: `${item.ly}px`,
-                  fontSize: `${item.fontSizePx}px`,
-                }}
-              >
-                {item.dest.name}
-              </Link>
-            </React.Fragment>
-          ))}
+          {labels.map((item) => {
+            const isHovered = hoveredSlug === item.dest.slug;
+            const visible = item.showLabel || isHovered;
+            const lx = item.showLabel ? item.lx : item.mx;
+            const ly = item.showLabel ? item.ly : Math.max(46, item.my - 20);
+            return (
+              <React.Fragment key={item.dest.slug}>
+                <button
+                  type="button"
+                  className="globe-marker-dot"
+                  style={{ left: `${item.mx}px`, top: `${item.my}px` }}
+                  aria-label={`Marker ${item.dest.name}`}
+                  title={`${item.dest.name} — ${item.dest.province}`}
+                  onMouseEnter={() => setHoveredSlug(item.dest.slug)}
+                  onMouseLeave={() => setHoveredSlug((s) => (s === item.dest.slug ? null : s))}
+                  onFocus={() => setHoveredSlug(item.dest.slug)}
+                  onBlur={() => setHoveredSlug((s) => (s === item.dest.slug ? null : s))}
+                  onClick={() => onSelectDestination(item.dest)}
+                />
+                {visible && (
+                  <Link
+                    to={`/destinasi/${item.dest.slug}?source=map`}
+                    className={`globe-label-link ${item.compact ? 'compact' : ''} ${isHovered ? 'hovered' : ''}`}
+                    style={{
+                      left: `${lx}px`,
+                      top: `${ly}px`,
+                      fontSize: `${isHovered ? 10.5 : item.fontSizePx}px`,
+                    }}
+                    onMouseEnter={() => setHoveredSlug(item.dest.slug)}
+                    onMouseLeave={() => setHoveredSlug((s) => (s === item.dest.slug ? null : s))}
+                  >
+                    {item.dest.name}
+                  </Link>
+                )}
+              </React.Fragment>
+            );
+          })}
         </div>
 
         <div className="globe-hud-top">

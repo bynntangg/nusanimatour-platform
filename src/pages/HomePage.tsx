@@ -22,6 +22,8 @@ import {
 } from '../services/dataService';
 import { computeEventStatus } from '../services/progressionService';
 import { t } from '../services/i18n';
+import type { CulturalEvent } from '../types/models';
+import { EventDetailModal } from '../components/EventDetailModal';
 import { IslandRegionCard } from '../components/IslandRegionCard';
 import { EventMediaSlot } from '../components/EventMediaSlot';
 import {
@@ -36,6 +38,7 @@ export const HomePage: React.FC = () => {
   const { state, levelInfo, exploredSlugs } = useApp();
   const lang = state.user.preferences.language;
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedEvent, setSelectedEvent] = useState<CulturalEvent | null>(null);
   const navigate = useNavigate();
 
   const completedQuestsCount = useMemo(
@@ -433,7 +436,7 @@ export const HomePage: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid grid-2">
+        <div className="grid quest-cards-grid">
           {featuredQuests.map((q) => {
             const uq = state.userQuests[q.id];
             const prog = uq?.progress ?? 0;
@@ -489,13 +492,20 @@ export const HomePage: React.FC = () => {
           </Link>
         </div>
 
-        <div className="grid grid-3">
+        <div className="grid events-featured-grid">
           {featuredEvents.map((ev) => {
             const status = computeEventStatus(ev);
             return (
               <article key={ev.id} className="card event-visual-card">
-                <EventMediaSlot event={ev} compact />
-                <div className="card-body stack-sm">
+                <button
+                  type="button"
+                  className="event-slot-trigger"
+                  aria-label={`Buka detail foto dan informasi ${ev.title}`}
+                  onClick={() => setSelectedEvent(ev)}
+                >
+                  <EventMediaSlot event={ev} compact />
+                </button>
+                <div className="card-body stack-sm" style={{ flex: 1 }}>
                   <div className="row-between">
                     <div className="chip-row">
                       <span className="badge badge-brand">{ev.region}</span>
@@ -503,7 +513,15 @@ export const HomePage: React.FC = () => {
                     </div>
                     <span className="badge badge-info">{status}</span>
                   </div>
-                  <h3 style={{ margin: 0, fontSize: '1.02rem' }}>{ev.title}</h3>
+                  <h3 style={{ margin: 0, fontSize: '1.02rem' }}>
+                    <button
+                      type="button"
+                      className="event-title-trigger"
+                      onClick={() => setSelectedEvent(ev)}
+                    >
+                      {ev.title}
+                    </button>
+                  </h3>
                   <p
                     style={{
                       margin: 0,
@@ -515,7 +533,7 @@ export const HomePage: React.FC = () => {
                     }}
                   >
                     <MapPin size={14} aria-hidden="true" />
-                    {ev.location} • {ev.province}
+                    {ev.province}
                   </p>
                   <p
                     style={{
@@ -529,22 +547,11 @@ export const HomePage: React.FC = () => {
                   >
                     <Calendar size={14} aria-hidden="true" />
                     {ev.event_date}
-                    {ev.end_date ? ` s.d. ${ev.end_date}` : ''} ({ev.startTime}–
-                    {ev.endTime})
+                    {ev.end_date ? ` s.d. ${ev.end_date}` : ''}
                   </p>
-                  <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-                    {ev.description}
+                  <p className="event-card-hint">
+                    Klik foto atau nama event untuk detail
                   </p>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    Penyelenggara: {ev.organizer}
-                  </div>
-                  <Link
-                    to={`/events/${ev.id}`}
-                    className="btn btn-secondary btn-sm"
-                    style={{ alignSelf: 'flex-start', marginTop: 'auto' }}
-                  >
-                    Detail Event
-                  </Link>
                 </div>
               </article>
             );
@@ -571,6 +578,8 @@ export const HomePage: React.FC = () => {
           </Link>
         </div>
       </section>
+
+      <EventDetailModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />
     </div>
   );
 };

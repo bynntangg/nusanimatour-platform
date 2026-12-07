@@ -246,15 +246,29 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
       screen.getByRole('heading', { name: /Event Discovery Nusantara/i }),
     ).toBeInTheDocument();
     expect(screen.getAllByText('Slot foto event kosong (belum diisi)')).toHaveLength(25);
-    expect(screen.getAllByText(/Tiket & Akses:/i)).toHaveLength(25);
+    expect(screen.queryByText(/Tiket & Akses/i)).not.toBeInTheDocument();
     expect(
       screen.getByText(/Data demonstrasi — bukan informasi event terverifikasi/i),
     ).toBeInTheDocument();
 
-    // Filter curated 2027 upcoming events cleanly
+    // Filter curated 2027 upcoming events cleanly and open modal from title & photo slot
     await user.click(screen.getByRole('button', { name: 'Kalender Terkurasi 2027' }));
     expect(screen.getByText(/Menampilkan 13 dari 25 event terdaftar/i)).toBeInTheDocument();
-    expect(screen.getByText(/Festival Pesona Bau Nyale 2027/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Festival Pesona Bau Nyale 2027/i }));
+    const titleModal = screen.getByRole('dialog');
+    expect(within(titleModal).getByText(/Tiket & Akses/i)).toBeInTheDocument();
+    expect(within(titleModal).getByText(/Penyelenggara/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Tutup detail event' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', {
+        name: /Buka detail foto dan informasi Festival Pesona Bau Nyale 2027/i,
+      }),
+    );
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Tutup detail event' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Semua Periode' }));
 
     await user.click(screen.getByRole('tab', { name: 'Dibatalkan' }));
@@ -280,5 +294,5 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     );
     expect(document.documentElement.getAttribute('data-text-size')).toBe('xlarge');
     expect(document.documentElement.getAttribute('data-contrast')).toBe('high');
-  });
+  }, 15000);
 });

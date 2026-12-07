@@ -744,7 +744,10 @@ export const NusaMascot: React.FC = () => {
   };
 
   return (
-    <div className="mascot-dock" aria-label="Maskot Interaktif Pemandu Website">
+    <div
+      className={`mascot-dock ${isOpen ? 'is-open' : ''}`}
+      aria-label="Maskot Interaktif Pemandu Website"
+    >
       {/* Expanded Duolingo-Style Coach Dialog */}
       {isOpen && (
         <section
@@ -753,11 +756,11 @@ export const NusaMascot: React.FC = () => {
           aria-label="Asisten Pemandu Maskot Nusa"
         >
           <div className="mascot-panel-header">
-            <div>
-              <div style={{ fontWeight: 800, fontSize: '1rem', color: '#FFFFFF' }}>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontWeight: 800, fontSize: '0.96rem', color: '#FFFFFF' }}>
                 Nusa • Pemandu Interaktif
               </div>
-              <div style={{ fontSize: '0.76rem', color: '#F7F3E9', opacity: 0.92 }}>
+              <div style={{ fontSize: '0.75rem', color: '#F7F3E9', opacity: 0.92 }}>
                 Siap memandu langkah demi langkah
               </div>
             </div>
@@ -780,6 +783,7 @@ export const NusaMascot: React.FC = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
+                flexShrink: 0,
               }}
             >
               <X size={16} aria-hidden="true" />
@@ -923,7 +927,7 @@ export const NusaMascot: React.FC = () => {
 
             {activeTab === 'qa' && (
               <div className="stack-sm">
-                <div className="chip-row">
+                <div className="chip-row mascot-qa-chips">
                   {QA_TOPICS.map((item) => (
                     <button
                       key={item.id}

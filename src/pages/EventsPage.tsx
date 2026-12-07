@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Ban,
   Bookmark,
@@ -7,16 +6,12 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
-  Compass,
-  ExternalLink,
   Info,
   MapPin,
   Search,
   Sparkles,
-  Ticket,
-  UserCheck,
 } from 'lucide-react';
-import type { EventStatus, RegionId } from '../types/models';
+import type { CulturalEvent, EventStatus, RegionId } from '../types/models';
 import { useApp } from '../context/AppContext';
 import {
   DESTINATIONS,
@@ -29,6 +24,7 @@ import { computeEventStatus } from '../services/progressionService';
 import { t } from '../services/i18n';
 import { EmptyState } from '../components/StateFeedback';
 import { EventMediaSlot } from '../components/EventMediaSlot';
+import { EventDetailModal } from '../components/EventDetailModal';
 import { PageHeroBanner } from '../components/PageVisuals';
 
 const STATUS_TABS: ('ALL' | EventStatus)[] = [
@@ -93,6 +89,7 @@ export const EventsPage: React.FC = () => {
   const [dateFilter, setDateFilter] = useState('');
   const [statusTab, setStatusTab] = useState<'ALL' | EventStatus>('ALL');
   const [periodTab, setPeriodTab] = useState<PeriodFilter>('ALL');
+  const [selectedEvent, setSelectedEvent] = useState<CulturalEvent | null>(null);
 
   const categories = useMemo(() => getAllEventCategories(), []);
   const provinces = useMemo(() => getAllEventProvinces(), []);
@@ -184,7 +181,11 @@ export const EventsPage: React.FC = () => {
       </div>
 
       <div className="stack-sm">
-        <div className="chip-row" role="tablist" aria-label="Filter status event">
+        <div
+          className="chip-row mobile-chip-scroll"
+          role="tablist"
+          aria-label="Filter status event"
+        >
           {STATUS_TABS.map((tab) => (
             <button
               key={tab}
@@ -199,7 +200,11 @@ export const EventsPage: React.FC = () => {
           ))}
         </div>
 
-        <div className="chip-row" role="group" aria-label="Filter periode waktu mendatang">
+        <div
+          className="chip-row mobile-chip-scroll"
+          role="group"
+          aria-label="Filter periode waktu mendatang"
+        >
           {PERIOD_TABS.map((pt) => (
             <button
               key={pt.id}
@@ -216,7 +221,7 @@ export const EventsPage: React.FC = () => {
 
       <section className="card" aria-label="Pencarian dan Filter Event">
         <div className="card-body stack-md">
-          <div className="grid grid-3">
+          <div className="grid events-filter-grid">
             <div>
               <label
                 htmlFor="event-search"
@@ -372,16 +377,23 @@ export const EventsPage: React.FC = () => {
           onAction={resetFilters}
         />
       ) : (
-        <div className="grid grid-2">
+        <div className="grid events-cards-grid">
           {filteredEvents.map((ev) => {
             const saved = isItemSaved('event', ev.id);
             const hasReminder = state.reminders.some((r) => r.eventId === ev.id);
             return (
               <article key={ev.id} className="card event-visual-card">
-                <EventMediaSlot event={ev} compact />
+                <button
+                  type="button"
+                  className="event-slot-trigger"
+                  aria-label={`Buka detail foto dan informasi ${ev.title}`}
+                  onClick={() => setSelectedEvent(ev)}
+                >
+                  <EventMediaSlot event={ev} compact />
+                </button>
                 <div className="card-body stack-sm" style={{ flex: 1 }}>
-                  <div className="row-between">
-                    <div className="chip-row">
+                  <div className="event-card-top">
+                    <div className="chip-row" style={{ flex: '1 1 auto', minWidth: 0 }}>
                       <span className={`badge ${ev.isDemo ? 'badge-neutral' : 'badge-gold'}`}>
                         {ev.isDemo ? 'Simulasi Prototipe' : 'Kalender 2027 • Terkurasi'}
                       </span>
@@ -391,7 +403,7 @@ export const EventsPage: React.FC = () => {
                     </div>
                     <button
                       type="button"
-                      className={`btn btn-sm ${saved ? 'btn-gold' : 'btn-secondary'}`}
+                      className={`btn btn-sm event-card-save-btn ${saved ? 'btn-gold' : 'btn-secondary'}`}
                       aria-pressed={saved}
                       aria-label={saved ? `Hapus simpanan ${ev.title}` : `Simpan ${ev.title}`}
                       onClick={() => toggleSavedItem('event', ev.id)}
@@ -405,100 +417,48 @@ export const EventsPage: React.FC = () => {
                     </button>
                   </div>
 
-                  <h2 style={{ margin: 0, fontSize: '1.15rem' }}>{ev.title}</h2>
+                  <h2 style={{ margin: 0, fontSize: '1.12rem' }}>
+                    <button
+                      type="button"
+                      className="event-title-trigger"
+                      onClick={() => setSelectedEvent(ev)}
+                    >
+                      {ev.title}
+                    </button>
+                  </h2>
 
                   <div
                     style={{
                       display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.28rem',
-                      fontSize: '0.86rem',
+                      flexWrap: 'wrap',
+                      gap: '0.5rem 0.9rem',
+                      fontSize: '0.84rem',
                       color: 'var(--text-muted)',
                     }}
                   >
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.32rem' }}>
                       <Calendar size={14} color="var(--brand-primary)" aria-hidden="true" />
-                      <strong>Jadwal:</strong> {ev.event_date}
-                      {ev.end_date ? ` s.d. ${ev.end_date}` : ''} ({ev.startTime}–
-                      {ev.endTime})
+                      {ev.event_date}
+                      {ev.end_date ? ` s.d. ${ev.end_date}` : ''}
                     </span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.32rem' }}>
                       <MapPin size={14} color="var(--brand-primary)" aria-hidden="true" />
-                      <span>
-                        <strong>Lokasi:</strong> {ev.location} • {ev.province}
-                      </span>
-                    </span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                      <Compass size={14} color="var(--brand-primary)" aria-hidden="true" />
-                      <span>
-                        <strong>Kawasan Wisata:</strong>{' '}
-                        <Link
-                          to={`/destinasi/${ev.destinationSlug}`}
-                          style={{ fontWeight: 700, color: 'var(--brand-primary)' }}
-                        >
-                          {ev.destination}
-                        </Link>
-                      </span>
+                      {ev.province}
                     </span>
                   </div>
 
-                  <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                    {ev.description}
+                  <p className="event-card-hint">
+                    Klik foto atau nama event untuk detail
+                    {hasReminder ? ' • Pengingat aktif' : ''}
                   </p>
-
-                  <div
-                    style={{
-                      background: 'var(--bg-subtle)',
-                      padding: '0.65rem 0.78rem',
-                      borderRadius: 'var(--radius-sm)',
-                      fontSize: '0.82rem',
-                      color: 'var(--text-secondary)',
-                      marginTop: 'auto',
-                    }}
-                    className="stack-sm"
-                  >
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.4rem' }}>
-                      <Ticket size={14} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
-                      <div>
-                        <strong>Tiket & Akses:</strong> {ev.ticketInformation}
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.4rem' }}>
-                      <UserCheck size={14} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
-                      <div>
-                        <strong>Penyelenggara:</strong> {ev.organizer}
-                        {hasReminder ? ' • Pengingat aktif' : ''}
-                      </div>
-                    </div>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.78rem' }}>
-                      Referensi: {ev.source} (diperbarui {ev.lastUpdated})
-                    </div>
-                  </div>
-
-                  <div className="row-between" style={{ marginTop: '0.25rem' }}>
-                    <div className="chip-row">
-                      {ev.officialUrl && (
-                        <a
-                          href={ev.officialUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="btn btn-secondary btn-sm"
-                        >
-                          Portal Resmi
-                          <ExternalLink size={13} aria-hidden="true" />
-                        </a>
-                      )}
-                    </div>
-                    <Link to={`/events/${ev.id}`} className="btn btn-primary btn-sm">
-                      Detail Event
-                    </Link>
-                  </div>
                 </div>
               </article>
             );
           })}
         </div>
       )}
+
+      <EventDetailModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />
     </div>
   );
 };

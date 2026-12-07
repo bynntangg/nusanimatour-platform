@@ -19,10 +19,10 @@ const LAT_MAX = 6.8;
 const LAT_MIN = -11.5;
 
 const SVG_W = 1120;
-const SVG_H = 560;
+const SVG_H = 500;
 const PAD_X = 48;
-const ARCH_Y_TOP = 152;
-const ARCH_Y_HEIGHT = 248;
+const ARCH_Y_TOP = 92;
+const ARCH_Y_HEIGHT = 308;
 
 function project2D(lat: number, lon: number): { x: number; y: number } {
   const x = ((lon - LON_MIN) / (LON_MAX - LON_MIN)) * (SVG_W - PAD_X * 2) + PAD_X;
@@ -94,57 +94,53 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     }));
 
     const northCandidates: [number, number][] = [
-      [0, -48],
-      [55, -52],
-      [-55, -52],
-      [0, -78],
-      [95, -72],
-      [-95, -72],
-      [35, -108],
-      [-35, -108],
-      [0, -134],
-      [130, -56],
-      [-130, -56],
-      [90, -130],
-      [-90, -130],
+      [0, -18],
+      [26, -15],
+      [-26, -15],
+      [0, -34],
+      [48, -26],
+      [-48, -26],
+      [28, -48],
+      [-28, -48],
+      [0, 20],
+      [48, 22],
+      [-48, 22],
     ];
 
     const southCandidates: [number, number][] = [
-      [0, 50],
-      [55, 54],
-      [-55, 54],
-      [0, 80],
-      [95, 74],
-      [-95, 74],
-      [35, 110],
-      [-35, 110],
-      [0, 136],
-      [130, 58],
-      [-130, 58],
-      [90, 132],
-      [-90, 132],
+      [0, 18],
+      [26, 15],
+      [-26, 15],
+      [0, 34],
+      [48, 26],
+      [-48, 26],
+      [28, 48],
+      [-28, 48],
+      [0, -20],
+      [48, -22],
+      [-48, -22],
     ];
 
     const sorted = [...raw].sort((a, b) => a.mx - b.mx);
 
     return sorted.map(({ dest, mx, my }) => {
-      const pillW = Math.max(76, dest.name.length * 6.1 + 18);
-      const pillH = 20;
+      const pillW = Math.max(70, dest.name.length * 5.6 + 14);
+      const pillH = 17;
       const isNorth = my <= avgY;
       const candidates = isNorth ? northCandidates : southCandidates;
 
       let lx = mx;
-      let ly = my + (isNorth ? -50 : 50);
+      let ly = my + (isNorth ? -20 : 20);
       let placed: Box2D | null = null;
 
       for (const [dx, dy] of candidates) {
         const cx = Math.max(pillW / 2 + 12, Math.min(SVG_W - pillW / 2 - 12, mx + dx));
-        const cy = Math.max(24, Math.min(SVG_H - 22, my + dy));
+        const cy = Math.max(22, Math.min(SVG_H - 20, my + dy));
         const box: Box2D = {
-          x1: cx - pillW / 2 - 4,
-          y1: cy - pillH / 2 - 4,
-          x2: cx + pillW / 2 + 4,
-          y2: cy + pillH / 2 + 4,
+          x1: cx - pillW / 2 - 3,
+          y1: cy - pillH / 2 - 3,
+          x2: cx + pillW / 2 + 3,
+          y2: cy + pillH / 2 + 3,
         };
         if (!placedBoxes.some((b) => overlaps2D(box, b))) {
           lx = cx;
@@ -156,15 +152,15 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
 
       if (!placed) {
         const dir = isNorth ? -1 : 1;
-        outer: for (let step = 42; step <= 230; step += 22) {
-          for (const sx of [0, 72, -72, 144, -144]) {
+        outer: for (let step = 36; step <= 130; step += 18) {
+          for (const sx of [0, 58, -58, 116, -116]) {
             const cx = Math.max(pillW / 2 + 12, Math.min(SVG_W - pillW / 2 - 12, mx + sx));
-            const cy = Math.max(24, Math.min(SVG_H - 22, my + dir * step));
+            const cy = Math.max(22, Math.min(SVG_H - 20, my + dir * step));
             const box: Box2D = {
-              x1: cx - pillW / 2 - 3,
-              y1: cy - pillH / 2 - 3,
-              x2: cx + pillW / 2 + 3,
-              y2: cy + pillH / 2 + 3,
+              x1: cx - pillW / 2 - 2,
+              y1: cy - pillH / 2 - 2,
+              x2: cx + pillW / 2 + 2,
+              y2: cy + pillH / 2 + 2,
             };
             if (!placedBoxes.some((b) => overlaps2D(box, b))) {
               lx = cx;
@@ -249,20 +245,22 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
             />
           ))}
 
-          {/* Leader lines connecting ocean-rim labels to island markers */}
-          {plotted.map(({ dest, mx, my, lx, ly }) => (
-            <line
-              key={`line-${dest.slug}`}
-              x1={mx}
-              y1={my}
-              x2={lx}
-              y2={ly}
-              stroke="#174C3C"
-              strokeWidth="1.1"
-              strokeDasharray="3 2"
-              opacity="0.58"
-            />
-          ))}
+          {/* Short subtle solid stems only when offset */}
+          {plotted.map(({ dest, mx, my, lx, ly }) => {
+            if (Math.hypot(lx - mx, ly - my) < 15) return null;
+            return (
+              <line
+                key={`line-${dest.slug}`}
+                x1={mx}
+                y1={my}
+                x2={lx}
+                y2={ly}
+                stroke="#174C3C"
+                strokeWidth="1"
+                opacity="0.4"
+              />
+            );
+          })}
 
           {/* Island Markers */}
           {plotted.map(({ dest, mx, my }) => (
@@ -296,16 +294,16 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
                 y={ly - pillH / 2}
                 width={pillW}
                 height={pillH}
-                rx="10"
-                fill="rgba(255, 255, 255, 0.94)"
+                rx="8"
+                fill="rgba(255, 255, 255, 0.92)"
                 stroke="#174C3C"
-                strokeWidth="1.2"
+                strokeWidth="1"
               />
               <text
                 x={lx}
-                y={ly + 3.5}
+                y={ly + 3.2}
                 textAnchor="middle"
-                fontSize="10"
+                fontSize="9"
                 fontWeight="700"
                 fill="#174C3C"
                 style={{ cursor: 'pointer' }}

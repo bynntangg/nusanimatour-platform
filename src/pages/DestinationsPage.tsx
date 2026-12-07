@@ -57,7 +57,7 @@ export const DestinationsPage: React.FC = () => {
             <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: '0.45rem' }}>
               Pilih Pulau / Wilayah Visual
             </div>
-            <div className="chip-row">
+            <div className="chip-row mobile-chip-scroll">
               <button
                 type="button"
                 className={`filter-chip ${regionFilter === 'all' ? 'active' : ''}`}
@@ -139,7 +139,7 @@ export const DestinationsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="chip-row" role="group" aria-label="Filter kategori destinasi">
+          <div className="chip-row mobile-chip-scroll" role="group" aria-label="Filter kategori destinasi">
             <button
               type="button"
               className={`filter-chip ${categoryFilter === 'all' ? 'active' : ''}`}
@@ -181,7 +181,7 @@ export const DestinationsPage: React.FC = () => {
             onAction={resetFilters}
           />
         ) : (
-          <div className="grid grid-3">
+          <div className="grid dest-catalog-grid">
             {filtered.map((dest) => (
               <DestinationCard key={dest.slug} destination={dest} />
             ))}
