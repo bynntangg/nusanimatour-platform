@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, RotateCcw } from 'lucide-react';
 import type { Destination, RegionId, RegionInfo } from '../types/models';
+import { REGION_COASTS, REGION_FILL_COLORS } from '../utils/indonesiaGeo';
 
 interface Map2DFallbackProps {
   regions: RegionInfo[];
@@ -12,15 +13,32 @@ interface Map2DFallbackProps {
   onResetMap: () => void;
 }
 
-const LON_MIN = 94;
-const LON_MAX = 142;
+const LON_MIN = 93.5;
+const LON_MAX = 142.5;
 const LAT_MAX = 6.8;
 const LAT_MIN = -11.5;
 
+const SVG_W = 1120;
+const SVG_H = 560;
+const PAD_X = 48;
+const ARCH_Y_TOP = 152;
+const ARCH_Y_HEIGHT = 248;
+
 function project2D(lat: number, lon: number): { x: number; y: number } {
-  const x = ((lon - LON_MIN) / (LON_MAX - LON_MIN)) * 940 + 30;
-  const y = ((LAT_MAX - lat) / (LAT_MAX - LAT_MIN)) * 380 + 30;
+  const x = ((lon - LON_MIN) / (LON_MAX - LON_MIN)) * (SVG_W - PAD_X * 2) + PAD_X;
+  const y = ((LAT_MAX - lat) / (LAT_MAX - LAT_MIN)) * ARCH_Y_HEIGHT + ARCH_Y_TOP;
   return { x, y };
+}
+
+interface Box2D {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+function overlaps2D(a: Box2D, b: Box2D): boolean {
+  return !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
 }
 
 export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
@@ -38,23 +56,141 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     [destinations, selectedRegionId],
   );
 
-  // Staggered label offsets in 2D SVG coordinates so all 30 destination names are directly visible
-  const plotted = useMemo(
-    () =>
-      visibleDestinations.map((dest, idx) => {
-        const { x, y } = project2D(dest.latitude, dest.longitude);
-        const dy = idx % 2 === 0 ? -16 : 18;
-        const dx = (idx % 3) * 6 - 6;
-        return {
-          dest,
-          mx: x,
-          my: y,
-          lx: Math.max(55, Math.min(945, x + dx)),
-          ly: Math.max(22, Math.min(418, y + dy)),
+  const islandPaths = useMemo(() => {
+    const items: { id: string; fill: string; d: string }[] = [];
+    (Object.keys(REGION_COASTS) as RegionId[]).forEach((regionId) => {
+      const cfg = REGION_COASTS[regionId];
+      const fill = REGION_FILL_COLORS[regionId] ?? '#92c7a4';
+      cfg.polys.forEach((poly, idx) => {
+        const d =
+          poly
+            .map(([lat, lon], pIdx) => {
+              const pt = project2D(lat, lon);
+              return `${pIdx === 0 ? 'M' : 'L'}${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+            })
+            .join(' ') + ' Z';
+        items.push({ id: `${regionId}-${idx}`, fill, d });
+      });
+    });
+    return items;
+  }, []);
+
+  // Ocean-rim collision-avoidance label solver so names radiate above/below without covering islands
+  const plotted = useMemo(() => {
+    const raw = visibleDestinations.map((dest) => {
+      const pt = project2D(dest.latitude, dest.longitude);
+      return { dest, mx: pt.x, my: pt.y };
+    });
+    const avgY =
+      raw.length > 0
+        ? raw.reduce((sum, item) => sum + item.my, 0) / raw.length
+        : SVG_H / 2;
+
+    const placedBoxes: Box2D[] = raw.map(({ mx, my }) => ({
+      x1: mx - 12,
+      y1: my - 10,
+      x2: mx + 12,
+      y2: my + 10,
+    }));
+
+    const northCandidates: [number, number][] = [
+      [0, -48],
+      [55, -52],
+      [-55, -52],
+      [0, -78],
+      [95, -72],
+      [-95, -72],
+      [35, -108],
+      [-35, -108],
+      [0, -134],
+      [130, -56],
+      [-130, -56],
+      [90, -130],
+      [-90, -130],
+    ];
+
+    const southCandidates: [number, number][] = [
+      [0, 50],
+      [55, 54],
+      [-55, 54],
+      [0, 80],
+      [95, 74],
+      [-95, 74],
+      [35, 110],
+      [-35, 110],
+      [0, 136],
+      [130, 58],
+      [-130, 58],
+      [90, 132],
+      [-90, 132],
+    ];
+
+    const sorted = [...raw].sort((a, b) => a.mx - b.mx);
+
+    return sorted.map(({ dest, mx, my }) => {
+      const pillW = Math.max(76, dest.name.length * 6.1 + 18);
+      const pillH = 20;
+      const isNorth = my <= avgY;
+      const candidates = isNorth ? northCandidates : southCandidates;
+
+      let lx = mx;
+      let ly = my + (isNorth ? -50 : 50);
+      let placed: Box2D | null = null;
+
+      for (const [dx, dy] of candidates) {
+        const cx = Math.max(pillW / 2 + 12, Math.min(SVG_W - pillW / 2 - 12, mx + dx));
+        const cy = Math.max(24, Math.min(SVG_H - 22, my + dy));
+        const box: Box2D = {
+          x1: cx - pillW / 2 - 4,
+          y1: cy - pillH / 2 - 4,
+          x2: cx + pillW / 2 + 4,
+          y2: cy + pillH / 2 + 4,
         };
-      }),
-    [visibleDestinations],
-  );
+        if (!placedBoxes.some((b) => overlaps2D(box, b))) {
+          lx = cx;
+          ly = cy;
+          placed = box;
+          break;
+        }
+      }
+
+      if (!placed) {
+        const dir = isNorth ? -1 : 1;
+        outer: for (let step = 42; step <= 230; step += 22) {
+          for (const sx of [0, 72, -72, 144, -144]) {
+            const cx = Math.max(pillW / 2 + 12, Math.min(SVG_W - pillW / 2 - 12, mx + sx));
+            const cy = Math.max(24, Math.min(SVG_H - 22, my + dir * step));
+            const box: Box2D = {
+              x1: cx - pillW / 2 - 3,
+              y1: cy - pillH / 2 - 3,
+              x2: cx + pillW / 2 + 3,
+              y2: cy + pillH / 2 + 3,
+            };
+            if (!placedBoxes.some((b) => overlaps2D(box, b))) {
+              lx = cx;
+              ly = cy;
+              placed = box;
+              break outer;
+            }
+          }
+        }
+      }
+
+      if (!placed) {
+        lx = Math.max(pillW / 2 + 12, Math.min(SVG_W - pillW / 2 - 12, lx));
+        ly = Math.max(24, Math.min(SVG_H - 22, ly));
+        placed = {
+          x1: lx - pillW / 2 - 3,
+          y1: ly - pillH / 2 - 3,
+          x2: lx + pillW / 2 + 3,
+          y2: ly + pillH / 2 + 3,
+        };
+      }
+
+      placedBoxes.push(placed);
+      return { dest, mx, my, lx, ly, pillW, pillH };
+    });
+  }, [visibleDestinations]);
 
   return (
     <div className="map-2d-shell" role="region" aria-label="Peta Kepulauan Indonesia 2D">
@@ -83,7 +219,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
 
       <div style={{ position: 'relative', width: '100%', overflow: 'hidden' }}>
         <svg
-          viewBox="0 0 1000 440"
+          viewBox={`0 0 ${SVG_W} ${SVG_H}`}
           role="img"
           aria-label="Peta interaktif 30 destinasi Indonesia"
           style={{
@@ -95,64 +231,88 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
           }}
         >
           <path
-            d="M0 165 H1000 M0 285 H1000 M250 0 V440 M520 0 V440 M790 0 V440"
+            d={`M0 140 H${SVG_W} M0 280 H${SVG_W} M0 420 H${SVG_W} M280 0 V${SVG_H} M560 0 V${SVG_H} M840 0 V${SVG_H}`}
             stroke="rgba(23, 76, 60, 0.1)"
             strokeDasharray="6 6"
           />
 
-          {/* Landmasses */}
-          <path d="M35 65 L95 95 L165 170 L245 245 L220 260 L130 185 L52 105 Z" fill="#9bcbb0" stroke="#174c3c" strokeWidth="1.8" />
-          <path d="M245 272 L320 282 L400 298 L442 306 L435 324 L340 314 L252 292 Z" fill="#b6d7a8" stroke="#174c3c" strokeWidth="1.8" />
-          <path d="M325 120 L425 88 L505 94 L518 155 L475 225 L368 215 L335 165 Z" fill="#92c7a4" stroke="#174c3c" strokeWidth="1.8" />
-          <path d="M542 155 L580 130 L655 125 L635 152 L585 170 L615 215 L635 255 L590 255 L560 222 L542 262 L532 210 Z" fill="#a8d5e2" stroke="#174c3c" strokeWidth="1.8" />
-          <path d="M452 318 L515 322 L575 325 L645 322 L645 340 L560 348 L452 332 Z" fill="#d9c6e8" stroke="#174c3c" strokeWidth="1.8" />
-          <path d="M690 145 L735 150 L732 225 L688 222 Z M758 168 L835 192 L945 208 L952 335 L885 322 L820 272 L772 232 Z" fill="#f2b8c0" stroke="#174c3c" strokeWidth="1.8" />
+          {/* Detailed Indonesian Islands */}
+          {islandPaths.map((poly) => (
+            <path
+              key={poly.id}
+              d={poly.d}
+              fill={poly.fill}
+              stroke="#174c3c"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+              opacity="0.92"
+            />
+          ))}
 
-          {/* Leader lines + clickable markers & direct destination labels */}
+          {/* Leader lines connecting ocean-rim labels to island markers */}
           {plotted.map(({ dest, mx, my, lx, ly }) => (
-            <g key={dest.slug}>
-              <line
-                x1={mx}
-                y1={my}
-                x2={lx}
-                y2={ly}
+            <line
+              key={`line-${dest.slug}`}
+              x1={mx}
+              y1={my}
+              x2={lx}
+              y2={ly}
+              stroke="#174C3C"
+              strokeWidth="1.1"
+              strokeDasharray="3 2"
+              opacity="0.58"
+            />
+          ))}
+
+          {/* Island Markers */}
+          {plotted.map(({ dest, mx, my }) => (
+            <circle
+              key={`dot-${dest.slug}`}
+              cx={mx}
+              cy={my}
+              r="5.5"
+              fill="#C7A45B"
+              stroke="#174C3C"
+              strokeWidth="2"
+              role="button"
+              tabIndex={0}
+              aria-label={`Marker ${dest.name}`}
+              onClick={() => onSelectDestination(dest)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectDestination(dest);
+                }
+              }}
+              style={{ cursor: 'pointer' }}
+            />
+          ))}
+
+          {/* Outward Non-Overlapping Label Pills */}
+          {plotted.map(({ dest, lx, ly, pillW, pillH }) => (
+            <Link key={`lbl-${dest.slug}`} to={`/destinasi/${dest.slug}?source=map`}>
+              <rect
+                x={lx - pillW / 2}
+                y={ly - pillH / 2}
+                width={pillW}
+                height={pillH}
+                rx="10"
+                fill="rgba(255, 255, 255, 0.94)"
                 stroke="#174C3C"
-                strokeWidth="1"
-                opacity="0.5"
+                strokeWidth="1.2"
               />
-              <circle
-                cx={mx}
-                cy={my}
-                r="6"
-                fill="#C7A45B"
-                stroke="#174C3C"
-                strokeWidth="2"
-                role="button"
-                tabIndex={0}
-                aria-label={`Marker ${dest.name}`}
-                onClick={() => onSelectDestination(dest)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectDestination(dest);
-                  }
-                }}
+              <text
+                x={lx}
+                y={ly + 3.5}
+                textAnchor="middle"
+                fontSize="10"
+                fontWeight="700"
+                fill="#174C3C"
                 style={{ cursor: 'pointer' }}
-              />
-              <Link to={`/destinasi/${dest.slug}?source=map`}>
-                <text
-                  x={lx}
-                  y={ly}
-                  textAnchor="middle"
-                  fontSize="9.5"
-                  fontWeight="700"
-                  fill="#174C3C"
-                  style={{ cursor: 'pointer' }}
-                >
-                  {dest.name}
-                </text>
-              </Link>
-            </g>
+              >
+                {dest.name}
+              </text>
+            </Link>
           ))}
         </svg>
       </div>
