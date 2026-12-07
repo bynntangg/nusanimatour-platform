@@ -1,0 +1,80 @@
+[
+  {
+    "id": "sample-borobudur-stupa",
+    "destinationId": "borobudur",
+    "objectName": "Stupa Induk & Relief Lalitavistara Candi Borobudur",
+    "category": "Cagar Budaya & Arsitektur",
+    "confidenceLabel": "Contoh hasil demonstrasi (Kecocokan visual demo)",
+    "description": "Susunan stupa berlubang berbentuk lonceng pada teras melingkar Arupadhatu yang melingkupi stupa induk di puncak Candi Borobudur, dibangun dari batu andesit dengan sistem kunci batu tanpa adukan semen.",
+    "culturalContext": "Borobudur dibangun pada masa Dinasti Syailendra sekitar abad ke-8 hingga ke-9 Masehi sebagai monumen Buddha Mahayana terbesar di dunia, memadukan konsep kosmologi Kamadhatu, Rupadhatu, dan Arupadhatu.",
+    "source": "Direktorat Pelindungan Kebudayaan Kemendikbudristek & UNESCO World Heritage Centre (Referensi Edukasi Demo)",
+    "keywords": ["borobudur", "stupa", "candi", "relief", "temple", "batu"],
+    "previewPalette": ["#3f2e21", "#a16207", "#e7d8c5"],
+    "iconType": "temple"
+  },
+  {
+    "id": "sample-toraja-tongkonan",
+    "destinationId": "tana-toraja",
+    "objectName": "Rumah Adat Tongkonan Tana Toraja",
+    "category": "Arsitektur Tradisional",
+    "confidenceLabel": "Contoh hasil demonstrasi (Kecocokan visual demo)",
+    "description": "Rumah panggung tradisional suku Toraja dengan atap melengkung menyerupai perahu atau tanduk kerbau (longa), dihiasi ukiran geometris Pa'ssura berwarna alami merah, kuning, hitam, dan putih.",
+    "culturalContext": "Tongkonan berasal dari kata 'tongkon' yang berarti duduk bersama. Bangunan ini bukan sekadar tempat tinggal, melainkan pusat kehidupan sosial, musyawarah adat, dan ikatan keluarga besar (rapu).",
+    "source": "Balai Pelestarian Kebudayaan Wilayah XIX & Arsip Budaya Toraja (Referensi Edukasi Demo)",
+    "keywords": ["tongkonan", "toraja", "rumah", "adat", "ukiran", "house"],
+    "previewPalette": ["#5c1d18", "#ca8a04", "#f3ead8"],
+    "iconType": "house"
+  },
+  {
+    "id": "sample-komodo-fauna",
+    "destinationId": "tn-komodo",
+    "objectName": "Komodo (Varanus komodoensis) di Savana Flores",
+    "category": "Satwa Endemik & Konservasi",
+    "confidenceLabel": "Contoh hasil demonstrasi (Kecocokan visual demo)",
+    "description": "Kadal terbesar di dunia yang masih hidup, mampu tumbuh hingga panjang sekitar 3 meter dengan kulit bersisik kasar berwarna abu-abu kecokelatan dan indra penciuman tajam melalui lidah bercabang.",
+    "culturalContext": "Bagi masyarakat lokal Pulau Komodo dan Rinca, komodo dikenal sebagai 'Ora' dan dihormati dalam cerita rakyat sebagai saudara kembar manusia yang perlu dijaga keseimbangan habitatnya bersama rusa timor.",
+    "source": "Balai Taman Nasional Komodo & IUCN Red List Summary (Referensi Edukasi Demo)",
+    "keywords": ["komodo", "ora", "kadal", "savana", "satwa", "lizard", "fauna"],
+    "previewPalette": ["#4a5d23", "#b45309", "#f0e6d2"],
+    "iconType": "fauna"
+  },
+  {
+    "id": "sample-jam-gadang",
+    "destinationId": "jam-gadang",
+    "objectName": "Menara Jam Gadang Bukittinggi",
+    "category": "Landmark Sejarah & Arsitektur",
+    "confidenceLabel": "Contoh hasil demonstrasi (Kecocokan visual demo)",
+    "description": "Menara jam setinggi sekitar 26 meter dengan empat sisi jam berangka Romawi unik (termasuk penulisan 'IIII' alih-alih 'IV') dan atap gonjong khas Rumah Gadang Minangkabau.",
+    "culturalContext": "Didirikan pada masa kolonial awal abad ke-20 (1926), atap Jam Gadang mengalami transformasi dari kubah awal menjadi bentuk limas hingga gonjong pascakemerdekaan sebagai simbol identitas budaya Minangkabau.",
+    "source": "Pemerintah Kota Bukittinggi & Catatan Cagar Budaya Sumatera Barat (Referensi Edukasi Demo)",
+    "keywords": ["jam", "gadang", "menara", "bukittinggi", "gonjong", "clock"],
+    "previewPalette": ["#134e3a", "#b45309", "#f8f4ea"],
+    "iconType": "tower"
+  },
+  {
+    "id": "sample-lok-baintan-jukung",
+    "destinationId": "pasar-terapung-lok-baintan",
+    "objectName": "Perahu Jukung Pasar Terapung Lok Baintan",
+    "category": "Tradisi Sungai & Ekonomi Lokal",
+    "confidenceLabel": "Contoh hasil demonstrasi (Kecocokan visual demo)",
+    "description": "Perahu kayu ramping khas Banjar (jukung) yang dikayuh para pedagang perempuan (acill) dengan penutup kepala tanggui dari daun rumbia sambil menjajakan hasil kebun dan kue tradisional.",
+    "culturalContext": "Pasar Terapung Lok Baintan di Sungai Martapura mencerminkan budaya sungai masyarakat Banjar yang telah berlangsung turun-temurun sejak era Kesultanan Banjar.",
+    "source": "Dinas Pariwisata Kalimantan Selatan & Kajian Budaya Sungai Banjar (Referensi Edukasi Demo)",
+    "keywords": ["jukung", "perahu", "pasar", "terapung", "tanggui", "banjar", "boat"],
+    "previewPalette": ["#0369a1", "#b45309", "#fef3c7"],
+    "iconType": "boat"
+  },
+  {
+    "id": "sample-bunaken-karang",
+    "destinationId": "bunaken",
+    "objectName": "Dinding Terumbu Karang Taman Laut Bunaken",
+    "category": "Ekosistem Laut & Segitiga Terumbu Karang",
+    "confidenceLabel": "Contoh hasil demonstrasi (Kecocokan visual demo)",
+    "description": "Formasi terumbu karang vertikal (drop-off) di perairan jernih Sulawesi Utara yang menjadi habitat ratusan spesies koral keras, spons laut, penyu hijau, dan ikan karang tropis.",
+    "culturalContext": "Bunaken berada di jantung Coral Triangle global. Pengelolaan taman laut melibatkan zonasi konservasi bersama masyarakat pesisir Manado Tua dan Bunaken agar aktivitas selam tetap ramah ekosistem.",
+    "source": "Balai Taman Nasional Bunaken & Arsip Konservasi Laut (Referensi Edukasi Demo)",
+    "keywords": ["bunaken", "karang", "terumbu", "laut", "coral", "raja", "ampat"],
+    "previewPalette": ["#0c4a6e", "#0d9488", "#e0f2fe"],
+    "iconType": "coral"
+  }
+]

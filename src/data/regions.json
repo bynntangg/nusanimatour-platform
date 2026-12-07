@@ -1,0 +1,68 @@
+[
+  {
+    "id": "sumatera",
+    "name": "Sumatera",
+    "tagline": "Kaldera Purba, Rimba Hujan & Pesona Pesisir Barat",
+    "description": "Membentang dari ujung barat Aceh hingga kepulauan Bangka Belitung, kawasan ini memadukan danau vulkanik raksasa, hutan hujan tropis warisan dunia, sejarah Minangkabau, dan gugusan pulau granit.",
+    "centerLat": 1.2,
+    "centerLon": 100.8,
+    "accentColor": "#0f766e",
+    "badgeCode": "SUM",
+    "highlightProvinces": ["Aceh", "Sumatera Utara", "Sumatera Barat", "Kepulauan Bangka Belitung"]
+  },
+  {
+    "id": "jawa",
+    "name": "Jawa",
+    "tagline": "Jejak Peradaban Agung, Kawah Belerang & Taman Bahari",
+    "description": "Menghadirkan mahakarya candi bersejarah, lanskap gunung api aktif yang ikonik, suaka badak jawa di ujung barat, hingga taman laut kepulauan di utara Jakarta.",
+    "centerLat": -7.3,
+    "centerLon": 110.2,
+    "accentColor": "#b45309",
+    "badgeCode": "JAW",
+    "highlightProvinces": ["DKI Jakarta", "Banten", "Jawa Tengah", "Jawa Timur"]
+  },
+  {
+    "id": "kalimantan",
+    "name": "Kalimantan",
+    "tagline": "Sungai Kehidupan, Orangutan & Danau Dua Rasa",
+    "description": "Jantung ekowisata hutan hujan tropis Indonesia, tempat pasar terapung tradisional bertahan di alur sungai, danau musiman membentang luas, dan terumbu karang timur menanti dijelajahi.",
+    "centerLat": 0.2,
+    "centerLon": 114.6,
+    "accentColor": "#15803d",
+    "badgeCode": "KAL",
+    "highlightProvinces": ["Kalimantan Barat", "Kalimantan Tengah", "Kalimantan Selatan", "Kalimantan Timur"]
+  },
+  {
+    "id": "sulawesi",
+    "name": "Sulawesi",
+    "tagline": "Segitiga Terumbu Karang & Tradisi Dataran Tinggi",
+    "description": "Pulau berbentuk anggrek yang kaya keanekaragaman laut di Bunaken, Wakatobi, dan Togean serta arsitektur Tongkonan dan tradisi leluhur yang hidup di Tana Toraja.",
+    "centerLat": -2.2,
+    "centerLon": 120.8,
+    "accentColor": "#0369a1",
+    "badgeCode": "SUL",
+    "highlightProvinces": ["Sulawesi Utara", "Sulawesi Tengah", "Sulawesi Selatan", "Sulawesi Tenggara"]
+  },
+  {
+    "id": "bali-nusa-tenggara",
+    "name": "Bali & Nusa Tenggara",
+    "tagline": "Pura Samudra, Puncak Vulkanik & Habitat Purba",
+    "description": "Gugusan pulau yang merangkai budaya spiritual pesisir Bali, puncak Rinjani di Lombok, danau tiga warna Kelimutu, serta habitat asli komodo di Nusa Tenggara Timur.",
+    "centerLat": -8.5,
+    "centerLon": 119.3,
+    "accentColor": "#9333ea",
+    "badgeCode": "BNT",
+    "highlightProvinces": ["Bali", "Nusa Tenggara Barat", "Nusa Tenggara Timur"]
+  },
+  {
+    "id": "maluku-papua",
+    "name": "Maluku & Papua",
+    "tagline": "Karst Zamrud, Jalur Rempah & Danau Timur Nusantara",
+    "description": "Beranda timur Indonesia dengan kekayaan hayati laut kelas dunia di Raja Ampat dan Teluk Cenderawasih, sejarah rempah Banda, hingga kekayaan seni Danau Sentani.",
+    "centerLat": -2.6,
+    "centerLon": 133.5,
+    "accentColor": "#be123c",
+    "badgeCode": "MLP",
+    "highlightProvinces": ["Maluku", "Papua Barat Daya", "Papua"]
+  }
+]

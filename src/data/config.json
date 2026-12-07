@@ -1,0 +1,90 @@
+{
+  "levelThresholds": [
+    {
+      "level": 1,
+      "minXp": 0,
+      "title": "Penjelajah Pemula",
+      "perks": "Akses penuh Peta 3D, video pembuka, QR Code, dan seluruh 30 destinasi."
+    },
+    {
+      "level": 2,
+      "minXp": 200,
+      "title": "Pengembara Nusantara",
+      "perks": "Telah menuntaskan tantangan eksplorasi pertama."
+    },
+    {
+      "level": 3,
+      "minXp": 450,
+      "title": "Penutur Budaya",
+      "perks": "Aktif mendalami cerita dan warisan budaya lintas kepulauan."
+    },
+    {
+      "level": 4,
+      "minXp": 750,
+      "title": "Duta Kepulauan",
+      "perks": "Menjelajahi beragam lanskap alam dan budaya Indonesia."
+    },
+    {
+      "level": 5,
+      "minXp": 1100,
+      "title": "Nusantara Master",
+      "perks": "Pencapaian tertinggi penjelajah digital NUSANIMATOUR."
+    }
+  ],
+  "badges": [
+    {
+      "id": "badge-jelajah-nusantara",
+      "name": "Badge Jelajah Nusantara",
+      "description": "Berhasil membuka 5 halaman destinasi Indonesia berbeda.",
+      "image": "island",
+      "accentColor": "#174C3C",
+      "questId": "quest-jelajah-nusantara",
+      "requirementLabel": "Selesaikan tantangan Jelajah Nusantara (5 destinasi)"
+    },
+    {
+      "id": "badge-pesona-sumatera",
+      "name": "Badge Pesona Sumatera",
+      "description": "Berhasil mengeksplorasi 3 destinasi di kawasan Sumatera.",
+      "image": "compass",
+      "accentColor": "#0f766e",
+      "questId": "quest-pesona-sumatera",
+      "requirementLabel": "Selesaikan tantangan Pesona Sumatera (3 destinasi Sumatera)"
+    },
+    {
+      "id": "badge-penjelajah-budaya",
+      "name": "Badge Penjelajah Budaya",
+      "description": "Berhasil mempelajari 3 destinasi kategori Budaya.",
+      "image": "culture",
+      "accentColor": "#b45309",
+      "questId": "quest-penjelajah-budaya",
+      "requirementLabel": "Selesaikan tantangan Penjelajah Budaya (3 destinasi Budaya)"
+    },
+    {
+      "id": "badge-pecinta-alam",
+      "name": "Badge Pecinta Alam",
+      "description": "Berhasil mempelajari 5 destinasi kategori Alam.",
+      "image": "nature",
+      "accentColor": "#15803d",
+      "questId": "quest-pecinta-alam",
+      "requirementLabel": "Selesaikan tantangan Pecinta Alam (5 destinasi Alam)"
+    },
+    {
+      "id": "badge-digital-explorer",
+      "name": "Badge Digital Explorer",
+      "description": "Berhasil membuka 10 halaman destinasi NUSANIMATOUR.",
+      "image": "scroll",
+      "accentColor": "#0369a1",
+      "questId": "quest-digital-explorer",
+      "requirementLabel": "Selesaikan tantangan Digital Explorer (10 destinasi)"
+    },
+    {
+      "id": "badge-nusantara-master",
+      "name": "Nusantara Master",
+      "description": "Mengeksplorasi minimal 15 destinasi di seluruh kepulauan Indonesia.",
+      "image": "crown",
+      "accentColor": "#C7A45B",
+      "minDestinations": 15,
+      "requirementLabel": "Buka 15 halaman destinasi berbeda"
+    }
+  ]
+}

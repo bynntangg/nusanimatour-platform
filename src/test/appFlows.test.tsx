@@ -1,0 +1,277 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { AppProvider } from '../context/AppContext';
+import { AppRoutes } from '../App';
+
+function renderApp(initialRoute = '/') {
+  return render(
+    <MemoryRouter initialEntries={[initialRoute]}>
+      <AppProvider>
+        <AppRoutes />
+      </AppProvider>
+    </MemoryRouter>,
+  );
+}
+
+describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('AT-01 / AT-02 / AT-28: renders Home with 6-menu desktop nav and mobile bottom nav', () => {
+    renderApp('/');
+
+    expect(
+      screen.getByRole('heading', {
+        name: /Eksplorasi Pariwisata Indonesia Melalui Peta 3D/i,
+      }),
+    ).toBeInTheDocument();
+
+    const desktopNav = screen.getByRole('navigation', { name: 'Navigasi Utama' });
+    ['Home', 'Explore', 'Destinasi', 'Quest', 'Events', 'Profile'].forEach((label) => {
+      expect(within(desktopNav).getByRole('link', { name: label })).toBeInTheDocument();
+    });
+
+    const mobileNav = screen.getByRole('navigation', { name: 'Navigasi Bawah Mobile' });
+    ['Explore', 'Destinasi', 'Quest', 'Events'].forEach((label) => {
+      expect(within(mobileNav).getByRole('link', { name: label })).toBeInTheDocument();
+    });
+
+    // Landing Page supporting visual showcase & 6 non-boxy real island-shaped cards
+    expect(
+      screen.getByRole('heading', { name: /Galeri Visual Pesona Nusantara/i }),
+    ).toBeInTheDocument();
+    const islandShapes = document.querySelectorAll('[data-island-shape="true"]');
+    expect(islandShapes).toHaveLength(6);
+    ['sumatera', 'jawa', 'kalimantan', 'sulawesi', 'bali-nusa-tenggara', 'maluku-papua'].forEach(
+      (id) => {
+        const el = document.querySelector(`[data-region-id="${id}"]`);
+        expect(el).toBeInTheDocument();
+        expect(el?.closest('a')).toHaveClass('island-region-card');
+        expect(el?.closest('a')).not.toHaveClass('card');
+      },
+    );
+    // Featured events on Home keep empty photo slots for user photos
+    expect(screen.getAllByText('Slot foto event kosong (belum diisi)')).toHaveLength(3);
+  });
+
+  it('AT-03 / AT-04 / AT-08 / AT-09 / AT-31* / AT-32* / AT-35*: Explore shows 30 direct labels/markers without opening island categories, supports filters & search', async () => {
+    const user = userEvent.setup();
+    renderApp('/explore');
+
+    const mapRegion = screen.getByRole('region', {
+      name: /Peta Kepulauan Indonesia 2D/i,
+    });
+    expect(mapRegion).toBeInTheDocument();
+
+    expect(within(mapRegion).getByText('Danau Toba')).toBeInTheDocument();
+    expect(within(mapRegion).getByText('Candi Borobudur')).toBeInTheDocument();
+    expect(within(mapRegion).getByText('Raja Ampat')).toBeInTheDocument();
+
+    const rajaLink = within(mapRegion).getByRole('link', { name: 'Raja Ampat' });
+    expect(rajaLink).toHaveAttribute('href', '/destinasi/raja-ampat?source=map');
+
+    await user.click(screen.getByRole('button', { name: 'Jawa' }));
+    expect(screen.getByText(/Menampilkan 5 destinasi/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Semua \(30\)/i }));
+    const searchInput = screen.getByRole('searchbox', { name: /Cari destinasi/i });
+    await user.type(searchInput, 'Borobudur');
+    expect(screen.getByText(/Menampilkan 1 destinasi/i)).toBeInTheDocument();
+  });
+
+  it('AT-10 through AT-18 / AT-23: Detail renders empty video slot + fallback, empty 10-slide photo carousel, location, and nearby exploration', async () => {
+    const user = userEvent.setup();
+    renderApp('/destinasi/raja-ampat');
+
+    // Empty video slot ready for user video URL + fallback simulation
+    const videoSection = screen.getByRole('region', {
+      name: /Video Pembuka Destinasi Raja Ampat/i,
+    });
+    expect(within(videoSection).getByText('Slot Video Kosong')).toBeInTheDocument();
+    expect(
+      within(videoSection).getByText(/Slot Video Pembuka — Raja Ampat/i),
+    ).toBeInTheDocument();
+
+    await user.click(
+      within(videoSection).getByRole('button', { name: /Simulasi Video Gagal/i }),
+    );
+    expect(
+      within(videoSection).getByText(/Video gagal dimuat — Tampilan alternatif ditampilkan/i),
+    ).toBeInTheDocument();
+    await user.click(within(videoSection).getByRole('button', { name: /Muat Ulang Video/i }));
+    expect(within(videoSection).getByText('Slot Video Kosong')).toBeInTheDocument();
+
+    // Photo Carousel with 10 empty formatted slots
+    const galleryHeading = screen.getByRole('heading', {
+      name: /Galeri Foto Destinasi \(Carousel\)/i,
+    });
+    expect(galleryHeading).toBeInTheDocument();
+    expect(screen.getByText('Slide 1 / 10')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Slot Foto Carousel 1 dari 10 — Raja Ampat/i),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Foto berikutnya' }));
+    expect(screen.getByText('Slide 2 / 10')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Slot Foto Carousel 2 dari 10 — Raja Ampat/i),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Slot 10 (Kosong)' }));
+    expect(screen.getByText('Slide 10 / 10')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Slot Foto Carousel 10 dari 10 — Raja Ampat/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText('image_gallery[9]')).toBeInTheDocument();
+
+    // Location & Nearby sections remain visible
+    expect(
+      screen.getByRole('heading', { name: 'Lokasi Geografis & Navigasi' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Buka Navigasi/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Eksplorasi Lanjutan/i }),
+    ).toBeInTheDocument();
+  });
+
+  it('NEW ADD: Interactive Mascot Nusa helps users understand current page, Q&A, and guided tour', async () => {
+    const user = userEvent.setup();
+    renderApp('/explore');
+
+    const openMascotBtn = screen.getByRole('button', {
+      name: /Buka pemandu maskot interaktif Nusa/i,
+    });
+    await user.click(openMascotBtn);
+
+    const dialog = screen.getByRole('dialog', {
+      name: /Asisten Pemandu Maskot Nusa/i,
+    });
+    expect(within(dialog).getByText(/Panduan Explore Peta 3D/i)).toBeInTheDocument();
+    expect(within(dialog).getByText('Mengamati 30 Titik')).toBeInTheDocument();
+
+    // Step forward inside page guide and verify pose changes per point!
+    await user.click(within(dialog).getByRole('button', { name: /Berikutnya/i }));
+    expect(within(dialog).getByText('Menunjuk Marker & Label')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /Berikutnya/i }));
+    expect(within(dialog).getByText('Membaca Daftar Alternatif')).toBeInTheDocument();
+
+    // Switch to Tanya Nusa Q&A tab and ask about empty photo/video format
+    await user.click(within(dialog).getByRole('tab', { name: /Tanya Nusa/i }));
+    await user.click(
+      within(dialog).getByRole('button', {
+        name: /Bagaimana cara mengisi foto & video yang masih kosong\?/i,
+      }),
+    );
+    expect(within(dialog).getByText('Membaca Panduan JSON')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/src\/data\/destinations\.json/i),
+    ).toBeInTheDocument();
+
+    // Switch to Tur Web tab and navigate to Home
+    await user.click(within(dialog).getByRole('tab', { name: /Tur Web/i }));
+    expect(within(dialog).getByText(/1\. Beranda \(Home\)/i)).toBeInTheDocument();
+    expect(within(dialog).getByText('Menyapa Hangat')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /Lanjut Tur/i }));
+    expect(
+      screen.getByRole('heading', { name: /Explore Peta 3D Indonesia/i }),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText('Menunjuk Peta 3D')).toBeInTheDocument();
+  });
+
+  it('AT-19 through AT-22 / AT-30: QR Hub lists 30 QR codes, opens Raja Ampat, and handles unknown slug', async () => {
+    const user = userEvent.setup();
+    renderApp('/qr');
+
+    expect(
+      screen.getByRole('heading', { name: /Katalog QR Code Unik \(30 dari 30 Destinasi\)/i }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Pindai QR Raja Ampat/i }));
+    expect(screen.getByRole('heading', { name: 'Raja Ampat' })).toBeInTheDocument();
+    expect(screen.getByText(/Akses via QR Code/i)).toBeInTheDocument();
+
+    renderApp('/destinasi/slug-tidak-dikenal');
+    expect(screen.getByText(/Destinasi tidak ditemukan/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /Kembali ke Explore/i }),
+    ).toBeInTheDocument();
+  });
+
+  it('AT-24 / AT-25 / AT-27 / AT-34*: tracks exploration anti-duplication, completes Pesona Sumatera Quest, and shows Badge on Profile', () => {
+    renderApp('/destinasi/danau-toba?source=qr');
+    cleanup();
+    renderApp('/destinasi/danau-toba?source=map');
+    cleanup();
+    renderApp('/destinasi/jam-gadang?source=map');
+    cleanup();
+    renderApp('/destinasi/pulau-weh?source=search');
+    cleanup();
+
+    renderApp('/quest');
+    const summarySection = screen.getByRole('region', {
+      name: /Ringkasan Level & XP Quest/i,
+    });
+    expect(within(summarySection).getByText('180 XP')).toBeInTheDocument();
+    expect(screen.getAllByText('3 / 5').length).toBeGreaterThan(0);
+    expect(screen.getByText(/Selesai \(\+180 XP\)/i)).toBeInTheDocument();
+    cleanup();
+
+    renderApp('/profile');
+    expect(
+      screen.getByRole('heading', { name: /Paspor Jelajah 6 Wilayah Nusantara/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Riwayat Eksplorasi \(3\)/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Badge Pesona Sumatera')).toBeInTheDocument();
+    expect(screen.getByText('Penjelajah Wilayah')).toBeInTheDocument();
+    expect(screen.getByText(/Sumber: Pindai QR Code/i)).toBeInTheDocument();
+  });
+
+  it('AT-26 / AT-29: filters Events consistently and handles accessibility settings', async () => {
+    const user = userEvent.setup();
+    renderApp('/events');
+
+    expect(
+      screen.getByRole('heading', { name: /Event Discovery Nusantara/i }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('Slot foto event kosong (belum diisi)')).toHaveLength(25);
+    expect(screen.getAllByText(/Tiket & Akses:/i)).toHaveLength(25);
+    expect(
+      screen.getByText(/Data demonstrasi — bukan informasi event terverifikasi/i),
+    ).toBeInTheDocument();
+
+    // Filter curated 2027 upcoming events cleanly
+    await user.click(screen.getByRole('button', { name: 'Kalender Terkurasi 2027' }));
+    expect(screen.getByText(/Menampilkan 13 dari 25 event terdaftar/i)).toBeInTheDocument();
+    expect(screen.getByText(/Festival Pesona Bau Nyale 2027/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Semua Periode' }));
+
+    await user.click(screen.getByRole('tab', { name: 'Dibatalkan' }));
+    expect(screen.getByText(/Menampilkan 1 dari 25 event terdaftar/i)).toBeInTheDocument();
+
+    // Check Destinasi catalog preserves empty photo slots alongside visual filter banner
+    cleanup();
+    renderApp('/destinasi');
+    expect(
+      screen.getByRole('heading', { name: /Daftar Destinasi Nusantara \(30\)/i }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('Slot foto kosong (belum diisi)')).toHaveLength(30);
+
+    cleanup();
+    renderApp('/pengaturan');
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: /Ukuran Teks/i }),
+      'xlarge',
+    );
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: /Mode Kontras/i }),
+      'high',
+    );
+    expect(document.documentElement.getAttribute('data-text-size')).toBe('xlarge');
+    expect(document.documentElement.getAttribute('data-contrast')).toBe('high');
+  });
+});

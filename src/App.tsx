@@ -1,0 +1,53 @@
+import React from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppProvider } from './context/AppContext';
+import { AppShell } from './components/AppShell';
+import { HomePage } from './pages/HomePage';
+import { ExplorePage } from './pages/ExplorePage';
+import { DestinationsPage } from './pages/DestinationsPage';
+import { DestinationDetailPage } from './pages/DestinationDetailPage';
+import { QrHubPage } from './pages/QrHubPage';
+import { QuestPage } from './pages/QuestPage';
+import { EventsPage } from './pages/EventsPage';
+import { EventDetailPage } from './pages/EventDetailPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { SettingsPage } from './pages/SettingsPage';
+import { HelpPage } from './pages/HelpPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+
+export const AppRoutes: React.FC = () => (
+  <AppShell>
+    <Routes>
+      {/* 6 Primary Routes per PRD v2.0 Section 6 & 19.2 */}
+      <Route path="/" element={<HomePage />} />
+      <Route path="/explore" element={<ExplorePage />} />
+      <Route path="/destinasi" element={<DestinationsPage />} />
+      <Route path="/destinasi/:slug" element={<DestinationDetailPage />} />
+      <Route path="/qr" element={<QrHubPage />} />
+      <Route path="/quest" element={<QuestPage />} />
+      <Route path="/events" element={<EventsPage />} />
+      <Route path="/events/:id" element={<EventDetailPage />} />
+      <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/pengaturan" element={<SettingsPage />} />
+      <Route path="/bantuan" element={<HelpPage />} />
+
+      {/* Backwards-compatible v1 path aliases */}
+      <Route path="/misi" element={<Navigate to="/quest" replace />} />
+      <Route path="/event" element={<Navigate to="/events" replace />} />
+      <Route path="/profil" element={<Navigate to="/profile" replace />} />
+      <Route path="/scan" element={<Navigate to="/qr" replace />} />
+
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  </AppShell>
+);
+
+export const App: React.FC = () => (
+  <BrowserRouter>
+    <AppProvider>
+      <AppRoutes />
+    </AppProvider>
+  </BrowserRouter>
+);
+
+export default App;

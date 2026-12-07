@@ -1,0 +1,55 @@
+[
+  {
+    "id": "quest-jelajah-nusantara",
+    "title": "Jelajah Nusantara",
+    "description": "Membuka dan mengeksplorasi 5 destinasi wisata berbeda di peta 3D atau daftar destinasi Indonesia.",
+    "target": 5,
+    "reward_xp": 200,
+    "status": true,
+    "ruleType": "total_destinations",
+    "targetLabel": "Membuka 5 destinasi"
+  },
+  {
+    "id": "quest-pesona-sumatera",
+    "title": "Pesona Sumatera",
+    "description": "Mengeksplorasi 3 destinasi unggulan yang berada di wilayah kepulauan Sumatera.",
+    "target": 3,
+    "reward_xp": 180,
+    "status": true,
+    "ruleType": "region_destinations",
+    "regionId": "sumatera",
+    "targetLabel": "Mengeksplorasi 3 destinasi Sumatera"
+  },
+  {
+    "id": "quest-penjelajah-budaya",
+    "title": "Penjelajah Budaya",
+    "description": "Membuka 3 destinasi bertema budaya dan warisan sejarah Nusantara.",
+    "target": 3,
+    "reward_xp": 180,
+    "status": true,
+    "ruleType": "category_destinations",
+    "categoryMatch": "Budaya",
+    "targetLabel": "Membuka 3 destinasi budaya"
+  },
+  {
+    "id": "quest-pecinta-alam",
+    "title": "Pecinta Alam",
+    "description": "Membuka 5 destinasi bertema kekayaan alam, konservasi, atau bahari Indonesia.",
+    "target": 5,
+    "reward_xp": 250,
+    "status": true,
+    "ruleType": "category_destinations",
+    "categoryMatch": "Alam",
+    "targetLabel": "Membuka 5 destinasi alam"
+  },
+  {
+    "id": "quest-digital-explorer",
+    "title": "Digital Explorer",
+    "description": "Membuka 10 halaman detail destinasi berbeda melalui Explore, daftar, pencarian, atau QR Code.",
+    "target": 10,
+    "reward_xp": 350,
+    "status": true,
+    "ruleType": "total_destinations",
+    "targetLabel": "Membuka 10 halaman destinasi"
+  }
+]

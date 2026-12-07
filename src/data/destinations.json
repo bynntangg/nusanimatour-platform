@@ -1,0 +1,3899 @@
+[
+  {
+    "id": 1,
+    "slug": "danau-toba",
+    "name": "Danau Toba",
+    "regionId": "sumatera",
+    "region": "Sumatera",
+    "province": "Sumatera Utara",
+    "latitude": 2.6845,
+    "longitude": 98.8756,
+    "category": [
+      "Alam",
+      "Budaya",
+      "Geopark"
+    ],
+    "summary": "Danau kaldera vulkanik terbesar di dunia dengan Pulau Samosir serta warisan budaya Batak di jantung Sumatera Utara.",
+    "description": "Danau Toba membentang sepanjang sekitar 100 kilometer di dataran tinggi Sumatera Utara dengan Pulau Samosir berdiri di bagian tengahnya. Kawasan ini diakui sebagai UNESCO Global Geopark yang memadukan bentang alam geologi kaldera purba dengan kampung adat Batak.",
+    "highlights": [
+      "Pulau Samosir & Huta Siallagan",
+      "Kaldera Supervulkan Toba",
+      "Pertunjukan Tari Sigale-gale & Kain Ulos"
+    ],
+    "history": "Terbentuk melalui rangkaian letusan supervulkan sekitar 74.000 tahun lalu, cekungan raksasa ini kemudian terisi air hingga membentuk danau vulkanik raksasa dan pengangkatan dasar kaldera yang melahirkan Pulau Samosir.",
+    "culture": "Masyarakat Batak Toba menjaga tradisi Rumah Bolon beratap melengkung, kain tenun Ulos, ansambel musik Gondang Sabangunan, dan pertunjukan Sigale-gale di kawasan Samosir.",
+    "activities": [
+      "Menyeberang ke Pulau Samosir",
+      "Mengunjungi Kampung Adat Tomok & Ambarita",
+      "Mengamati panorama dari Bukit Holbung atau Tele",
+      "Belajar menenun Ulos bersama perajin lokal"
+    ],
+    "bestTime": "Mei hingga September saat cuaca cerah dan angin danau relatif tenang.",
+    "accessTips": "Akses melalui Bandara Silangit (±1 jam ke Parapat) atau Medan; siapkan jaket tipis untuk udara sejuk dataran tinggi.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/danau-toba",
+    "status": true,
+    "facilities": [
+      "Dermaga penyeberangan Danau",
+      "Pusat informasi Geopark",
+      "Penginapan & homestay Samosir",
+      "Sentra tenun Ulos & kuliner"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Area pelataran dermaga Parapat, Tuk-tuk, dan sebagian museum terbuka relatif rata; beberapa jalan desa berbatu landai.",
+      "guidingPathInfo": "Papan informasi bilingual tersedia di titik utama UNESCO Global Geopark.",
+      "terrainLevel": "Mudah",
+      "notes": "Disarankan memakai kendaraan wisata atau kursi roda berbantuan pada jalan kampung adat yang sedikit miring."
+    },
+    "sources": [
+      {
+        "label": "UNESCO Global Geopark Kaldera Toba (Ringkasan Kurasi Awal)",
+        "reference": "Dokumen Referensi Geowisata Indonesia",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Cerita Kaldera Raksasa & Ulos Samosir",
+      "chapters": [
+        {
+          "id": "toba-1",
+          "title": "Bab 1 — Lahirnya Kaldera Purba",
+          "durationSec": 7,
+          "visualScene": "lake",
+          "caption": "Sekitar 74.000 tahun lalu, letusan supervulkan membentuk cekungan raksasa yang kini menjadi Danau Toba.",
+          "narration": "Sekitar tujuh puluh empat ribu tahun lalu, letusan gunung api purba membentuk cekungan raksasa yang kini menjadi Danau Toba, danau vulkanik terbesar di dunia.",
+          "highlightFact": "Panjang Danau Toba mencapai sekitar 100 km dengan kedalaman lebih dari 500 meter."
+        },
+        {
+          "id": "toba-2",
+          "title": "Bab 2 — Pulau Samosir & Legenda",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Legenda rakyat Toba dan kebangkitan Pulau Samosir mengajarkan pentingnya menjaga janji dan keharmonisan alam.",
+          "narration": "Di tengah danau berdiri Pulau Samosir. Kisah rakyat Toba diwariskan turun-temurun sebagai pengingat pentingnya menjaga janji dan keseimbangan alam.",
+          "highlightFact": "Huta Siallagan dan Tomok menyimpan batu persidangan bersejarah masyarakat Batak."
+        },
+        {
+          "id": "toba-3",
+          "title": "Bab 3 — Hangatnya Kain Ulos",
+          "durationSec": 7,
+          "visualScene": "heritage",
+          "caption": "Kain tenun Ulos dianugerahkan sebagai lambang restu, kasih sayang, dan pengikat persaudaraan.",
+          "narration": "Setiap helai Ulos yang ditenun di Samosir membawa simbol doa dan kasih sayang yang menyatukan keluarga dalam upacara adat.",
+          "highlightFact": "Ragam motif Ulos seperti Ragidup dan Sibolang memiliki makna sosial berbeda."
+        }
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "slug": "taman-nasional-gunung-leuser",
+    "legacySlugs": [
+      "gunung-leuser"
+    ],
+    "name": "Taman Nasional Gunung Leuser",
+    "regionId": "sumatera",
+    "region": "Sumatera",
+    "province": "Aceh / Sumatera Utara",
+    "latitude": 3.5681,
+    "longitude": 97.6214,
+    "category": [
+      "Alam",
+      "Konservasi"
+    ],
+    "summary": "Benteng rimba hujan tropis Sumatera yang menjadi habitat orangutan sumatera, harimau, gajah, dan badak sumatera.",
+    "description": "Taman Nasional Gunung Leuser merupakan bagian dari Warisan Dunia Hutan Hujan Tropis Sumatera yang mencakup perbukitan lebat hingga puncak pegunungan di perbatasan Aceh dan Sumatera Utara, termasuk kawasan ekowisata Bukit Lawang dan Tangkahan.",
+    "highlights": [
+      "Habitat Orangutan Sumatera",
+      "Warisan Dunia Hutan Hujan Tropis",
+      "Ekowisata Sungai Bukit Lawang & Tangkahan"
+    ],
+    "history": "Kawasan pelestarian Leuser telah dirintis sejak 1934 dan resmi ditetapkan sebagai taman nasional pada awal 1980-an untuk melindungi ekosistem hulu sungai serta satwa langka Pulau Sumatera.",
+    "culture": "Masyarakat lokal di sekitar Bohorok, Tangkahan, dan Gayo Alas mengembangkan pengelolaan ekowisata berbasis komunitas untuk menjaga kelestarian hutan penyangga.",
+    "activities": [
+      "Jelajah hutan terpandu di Bukit Lawang",
+      "Ekowisata sungai & konservasi Tangkahan",
+      "Pengamatan burung dan flora rimba tropis"
+    ],
+    "bestTime": "Juni hingga September saat curah hujan lebih rendah.",
+    "accessTips": "Gunakan sepatu trekking anti-selip, patuhi jarak aman satwa minimal 10 meter, dan wajib didampingi pemandu berizin.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/taman-nasional-gunung-leuser",
+    "status": true,
+    "facilities": [
+      "Pos informasi taman nasional",
+      "Jalur trekking resmi berlisensi",
+      "Pemandu ekowisata bersertifikat",
+      "Penginapan tepi sungai"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Area pusat informasi gerbang utama dan jembatan pengamatan tertentu datar; jalur hutan bersifat tanah alami dan berakar.",
+      "guidingPathInfo": "Pendampingan pemandu lokal diwajibkan untuk masuk ke jalur rimba.",
+      "terrainLevel": "Menantang",
+      "notes": "Kondisi lembap dan licin saat musim hujan; pilih jalur tepi sungai untuk mobilitas ringan."
+    },
+    "sources": [
+      {
+        "label": "UNESCO Tropical Rainforest Heritage of Sumatra (Kurasi Awal)",
+        "reference": "Ringkasan Konservasi TNGL",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Rimba Hujan Penjaga Empat Satwa Kunci",
+      "chapters": [
+        {
+          "id": "gl-1",
+          "title": "Bab 1 — Paru-Paru Hijau Sumatera",
+          "durationSec": 7,
+          "visualScene": "forest",
+          "caption": "Ekosistem Leuser menjadi salah satu tempat terakhir di bumi bagi empat mamalia besar langka hidup berdampingan.",
+          "narration": "Taman Nasional Gunung Leuser adalah salah satu benteng terakhir hutan hujan tropis tempat orangutan, gajah, harimau, dan badak sumatera berbagi ruang hidup.",
+          "highlightFact": "Termasuk dalam Situs Warisan Dunia Hutan Hujan Tropis Sumatera."
+        },
+        {
+          "id": "gl-2",
+          "title": "Bab 2 — Ekowisata Berbasis Warga",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Warga sekitar Tangkahan dan Bukit Lawang beralih menjadi penjaga hutan melalui ekowisata bertanggung jawab.",
+          "narration": "Masyarakat lokal di gerbang hutan menjadi garda terdepan pelestarian dengan memandu pengunjung menjaga jarak aman dari satwa liar.",
+          "highlightFact": "Dilarang keras memberi makan satwa liar agar naluri alaminya tetap terjaga."
+        }
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "slug": "jam-gadang",
+    "name": "Jam Gadang",
+    "regionId": "sumatera",
+    "region": "Sumatera",
+    "province": "Sumatera Barat",
+    "latitude": -0.3051,
+    "longitude": 100.3692,
+    "category": [
+      "Budaya",
+      "Sejarah"
+    ],
+    "summary": "Menara jam bersejarah ikon Kota Bukittinggi dengan atap gonjong Minangkabau dan angka Romawi unik 'IIII'.",
+    "description": "Berdiri tegak di pusat Taman Sabai Nan Aluih, Bukittinggi, Jam Gadang memiliki tinggi sekitar 26 meter dengan empat sisi jam besar yang menghadap ke seluruh penjuru kota dataran tinggi Minangkabau.",
+    "highlights": [
+      "Menara Jam Mekanik Tahun 1926",
+      "Atap Gonjong Khas Minangkabau",
+      "Penulisan Angka Romawi Unik 'IIII'"
+    ],
+    "history": "Dibangun pada 1926 pada era Hindia Belanda dengan mesin jam mekanik yang hanya dibuat dua unit di dunia. Atapnya berubah dari kubah ke bentuk limas hingga gonjong setelah Indonesia merdeka.",
+    "culture": "Kawasan pelataran Jam Gadang menjadi titik temu warga, panggung kesenian Minangkabau, serta pusat kuliner legendaris sekitar Pasar Atas.",
+    "activities": [
+      "Berfoto di Taman Sabai Nan Aluih",
+      "Menjelajah kuliner & songket Pasar Atas",
+      "Mengunjungi Ngarai Sianok dan Lubang Japang di dekatnya"
+    ],
+    "bestTime": "Pagi hari untuk cahaya sejuk atau sore hingga malam saat lampu taman menyala.",
+    "accessTips": "Berada di jantung Kota Bukittinggi; pelataran pedestrian nyaman dijelajahi dengan berjalan kaki.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/jam-gadang",
+    "status": true,
+    "facilities": [
+      "Taman pejalan kaki luas",
+      "Area kuliner Pasar Atas",
+      "Pusat informasi wisata kota",
+      "Bangku istirahat & toilet umum"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Plaza taman di sekitar Jam Gadang memiliki permukaan datar berubin yang ramah kursi roda dan kereta dorong.",
+      "guidingPathInfo": "Tersedia jalur pemandu taktil di sebagian koridor trotoar utama kawasan taman.",
+      "terrainLevel": "Mudah",
+      "notes": "Cocok untuk wisata keluarga dan lansia; akses naik ke dalam menara terbatas dan memerlukan izin pengelola."
+    },
+    "sources": [
+      {
+        "label": "Profil Cagar Budaya Kota Bukittinggi (Kurasi Awal)",
+        "reference": "Dinas Pariwisata Sumatera Barat",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Menara Waktu dan Tiga Perubahan Atap",
+      "chapters": [
+        {
+          "id": "jg-s1",
+          "title": "Bab 1 — Struktur Unik Tahun 1926",
+          "durationSec": 7,
+          "visualScene": "heritage",
+          "caption": "Menara setinggi 26 meter ini dibangun dari kapur, pasir putih, dan putih telur tanpa besi beton.",
+          "narration": "Dibangun pada tahun seribu sembilan ratus dua puluh enam, Jam Gadang berdiri kokoh dengan campuran batu kapur, pasir putih, dan putih telur.",
+          "highlightFact": "Mesin jam mekaniknya digerakkan secara manual dan masih terawat hingga kini."
+        },
+        {
+          "id": "jg-s2",
+          "title": "Bab 2 — Simbol Atap Gonjong",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Perubahan bentuk atap menjadi gonjong menegaskan identitas budaya masyarakat Minangkabau.",
+          "narration": "Setelah kemerdekaan, atap menara diubah menyerupai gonjong Rumah Gadang sebagai lambang keteguhan budaya Ranah Minang.",
+          "highlightFact": "Angka empat Romawi pada pelat jam ditulis sebagai 'IIII'."
+        }
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "slug": "pulau-belitung",
+    "name": "Pulau Belitung",
+    "regionId": "sumatera",
+    "region": "Sumatera",
+    "province": "Kep. Bangka Belitung",
+    "latitude": -2.5489,
+    "longitude": 107.6512,
+    "category": [
+      "Alam",
+      "Bahari",
+      "Geopark"
+    ],
+    "summary": "Gugusan pantai berpasir putih dengan formasi batu granit raksasa purba dan mercusuar Pulau Lengkuas.",
+    "description": "Pulau Belitung dikenal dengan perairan toska tenang dan formasi batu granit raksasa berusia ratusan juta tahun di Pantai Tanjung Tinggi serta pulau-pulau kecil di sekitarnya termasuk Pulau Lengkuas.",
+    "highlights": [
+      "Batu Granit Raksasa Tanjung Tinggi",
+      "Mercusuar Pulau Lengkuas 1882",
+      "Belitong UNESCO Global Geopark"
+    ],
+    "history": "Selain terkenal dengan sejarah pertambangan timah sejak abad ke-19, Belitung bertransformasi menjadi kawasan wisata bahari dan Belitong UNESCO Global Geopark.",
+    "culture": "Tradisi minum kopi di warung kopi Manggar serta kuliner khas seperti mi belitung dan gangan ikan mencerminkan akulturasi budaya Melayu dan Tionghoa.",
+    "activities": [
+      "Hopping island ke Pulau Lengkuas & Batu Berlayar",
+      "Snorkeling di perairan jernih Tanjung Kelayang",
+      "Wisata kopi Manggar & Museum Kata"
+    ],
+    "bestTime": "April hingga Oktober ketika laut tenang dan langit cerah.",
+    "accessTips": "Penerbangan langsung ke Bandara HAS Hanandjoeddin Tanjung Pandan; sewa perahu wisata resmi dari Pantai Tanjung Kelayang.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/pulau-belitung",
+    "status": true,
+    "facilities": [
+      "Dermaga perahu wisata Tanjung Kelayang",
+      "Pos sewa alat snorkeling",
+      "Rumah makan pesisir",
+      "Pusat informasi Geopark Belitong"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Area tepi jalan pesisir Tanjung Tinggi memiliki akses parkir dekat pantai; menaiki batu granit atau perahu memerlukan bantuan.",
+      "guidingPathInfo": "Papan peta informasi Geopark tersedia di kawasan gerbang Tanjung Kelayang.",
+      "terrainLevel": "Sedang",
+      "notes": "Ombak relatif tenang di luar musim angin barat; perhatikan kondisi pasang surut saat hopping island."
+    },
+    "sources": [
+      {
+        "label": "Belitong UNESCO Global Geopark (Kurasi Awal)",
+        "reference": "Ringkasan Geowisata Bangka Belitung",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Granit Raksasa & Sejarah Negeri Laskar Pelangi",
+      "chapters": [
+        {
+          "id": "bl-1",
+          "title": "Bab 1 — Batu Granit Trias",
+          "durationSec": 7,
+          "visualScene": "marine",
+          "caption": "Formasi batu granit di pesisir Belitung terbentuk dari pembekuan magma jauh di bawah bumi jutaan tahun silam.",
+          "narration": "Bongkahan granit raksasa di Pantai Tanjung Tinggi adalah jejak geologi purba yang tersingkap oleh erosi selama jutaan tahun.",
+          "highlightFact": "Belitong ditetapkan sebagai UNESCO Global Geopark pada 2021."
+        },
+        {
+          "id": "bl-2",
+          "title": "Bab 2 — Tradisi Kopi & Keramahan Melayu",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Budaya ngopi bersama warga setempat menjadi ruang dialog hangat lintas generasi di Belitung.",
+          "narration": "Di luar pesona pantainya, keramahan warga di kedai kopi tradisional dan sajian gangan kuning menjaga warisan budaya Melayu kepulauan.",
+          "highlightFact": "Mercusuar Pulau Lengkuas dibangun sejak 1882 dan masih berfungsi sebagai navigasi laut."
+        }
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "slug": "pulau-weh",
+    "name": "Pulau Weh",
+    "regionId": "sumatera",
+    "region": "Sumatera",
+    "province": "Aceh",
+    "latitude": 5.8897,
+    "longitude": 95.3164,
+    "category": [
+      "Alam",
+      "Bahari",
+      "Sejarah"
+    ],
+    "summary": "Pulau vulkanik di ujung barat Indonesia dengan Monumen Kilometer Nol, Pantai Iboih, dan taman laut jernih.",
+    "description": "Terletak di barat laut ujung Sumatera, Pulau Weh (Kota Sabang) menawarkan perpaduan perbukitan hijau, sumber air panas vulkanik, pelabuhan bersejarah, serta terumbu karang Iboih dan Pulau Rubiah.",
+    "highlights": [
+      "Monumen Kilometer Nol Indonesia",
+      "Taman Laut Pulau Rubiah & Iboih",
+      "Hukum Adat Maritim Panglima Laot"
+    ],
+    "history": "Sejak era pelayaran kuno hingga abad ke-19, Teluk Sabang menjadi pelabuhan alami strategis di gerbang Selat Malaka yang menyimpan peninggalan benteng dan tugu Kilometer Nol Indonesia.",
+    "culture": "Kehidupan masyarakat Sabang berakar pada adat pesisir Aceh yang religius dan ramah tamu (Peumulia Jamee), dengan tradisi nelayan panglima laot menjaga zonasi penangkapan ikan.",
+    "activities": [
+      "Mengunjungi Tugu Nol Kilometer Indonesia",
+      "Snorkeling atau menyelam di Pulau Rubiah",
+      "Menikmati senja di Pantai Gapang & Sumur Tiga"
+    ],
+    "bestTime": "Mei hingga Oktober saat perairan barat laut Aceh tenang.",
+    "accessTips": "Gunakan kapal cepat dari Pelabuhan Ulee Lheue Banda Aceh (±45 menit) menuju Balohan Sabang; hormati etika berpakaian sopan setempat.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/pulau-weh",
+    "status": true,
+    "facilities": [
+      "Tugu Nol Kilometer Indonesia",
+      "Pusat selam Iboih & Gapang",
+      "Pelabuhan penyeberangan Balohan",
+      "Warung kuliner pesisir"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Pelataran Monumen Kilometer Nol memiliki jalur landai dan area pandang yang mudah diakses kendaraan.",
+      "guidingPathInfo": "Papan informasi wisata dan etika berpakaian sopan tersedia di titik kedatangan.",
+      "terrainLevel": "Mudah",
+      "notes": "Penyeberangan kapal cepat dari Ulee Lheue Banda Aceh menuju Balohan memakan waktu sekitar 45–60 menit."
+    },
+    "sources": [
+      {
+        "label": "Profil Pariwisata Kota Sabang & Lembaga Adat Panglima Laot (Kurasi Awal)",
+        "reference": "Dinas Kebudayaan dan Pariwisata Aceh",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Titik Nol Nusantara & Penjaga Laut Panglima Laot",
+      "chapters": [
+        {
+          "id": "pw-1",
+          "title": "Bab 1 — Gerbang Barat Samudra Hindia",
+          "durationSec": 7,
+          "visualScene": "marine",
+          "caption": "Pulau Weh menjadi penanda geografis paling barat dalam imajinasi persatuan Nusantara dari Sabang sampai Merauke.",
+          "narration": "Berdiri di tebing Pulau Weh, pengunjung menatap pertemuan Selat Malaka dan Samudra Hindia dari Tugu Kilometer Nol Indonesia.",
+          "highlightFact": "Perairan Pulau Rubiah menjadi taman wisata alam laut sejak puluhan tahun lalu."
+        },
+        {
+          "id": "pw-2",
+          "title": "Bab 2 — Kearifan Adat Panglima Laot",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Hukum adat laut Panglima Laot mengatur hari pantang melaut dan melarang alat tangkap perusak karang.",
+          "narration": "Keindahan terumbu karang Sabang dijaga melalui hukum adat maritim Panglima Laot yang mengatur kelestarian laut bersama nelayan.",
+          "highlightFact": "Masyarakat menghormati hari-hari tertentu tanpa aktivitas melaut demi kelestarian pesisir."
+        }
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "slug": "candi-borobudur",
+    "legacySlugs": [
+      "borobudur"
+    ],
+    "name": "Candi Borobudur",
+    "regionId": "jawa",
+    "region": "Jawa",
+    "province": "Jawa Tengah",
+    "latitude": -7.6079,
+    "longitude": 110.2038,
+    "category": [
+      "Budaya",
+      "Sejarah"
+    ],
+    "summary": "Monumen candi Buddha terbesar di dunia dari abad ke-8 dengan ribuan panel relief kisah dan ratusan arca batu andesit.",
+    "description": "Terletak di Magelang, Jawa Tengah, Candi Borobudur menjulang dalam tata mandala berundak dengan pemandangan Gunung Merapi, Merbabu, dan Bukit Menoreh di kejauhan.",
+    "highlights": [
+      "72 Stupa Berlubang Teras Arupadhatu",
+      "2.672 Panel Relief Naratif",
+      "Situs Warisan Dunia UNESCO"
+    ],
+    "history": "Dibangun pada masa pemerintahan Wangsa Syailendra (sekitar 780–840 M), candi ini sempat terkubur abu vulkanik dan vegetasi selama berabad-abad sebelum ditemukan kembali dan dipugar secara menyeluruh.",
+    "culture": "Setiap perayaan Waisak, ribuan umat berkumpul dalam prosesi sakral dan pelepasan lentera, sementara desa-desa wisata sekitar melestarikan gerabah Klipoh dan tari rakyat Jawa.",
+    "activities": [
+      "Tur pembacaan relief pradaksina bersama pemandu",
+      "Mengunjungi Museum Karmawibhangga & Samudra Raksa",
+      "Menyusuri desa wisata sekitar Borobudur dengan sepeda"
+    ],
+    "bestTime": "April hingga Oktober; pesan tiket sesi naik struktur candi jauh hari secara daring.",
+    "accessTips": "Berjarak ±1 jam dari Yogyakarta; pengunjung struktur candi wajib mengenakan sandal khusus Upanat.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/candi-borobudur",
+    "status": true,
+    "facilities": [
+      "Pusat informasi & museum arkeologi",
+      "Kursi roda pinjam di area taman",
+      "Shuttle listrik kawasan",
+      "Pemandu wisata bersertifikat"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Taman zona II hingga pelataran dasar candi rata dan tersedia jalur landai; akses naik ke teras atas berupa tangga batu curam dan dibatasi kuota pelestarian.",
+      "guidingPathInfo": "Tersedia pemandu audio/visual dan pemandu lokal untuk pengunjung tunanetra maupun tuli dengan reservasi.",
+      "terrainLevel": "Sedang",
+      "notes": "Penggunaan alas kaki khusus (Upanat) diberlakukan untuk melindungi keausan batu candi."
+    },
+    "sources": [
+      {
+        "label": "UNESCO World Heritage Site No. 592 — Borobudur Temple Compounds",
+        "reference": "Balai Konservasi Borobudur (Kurasi Awal)",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Membaca Batu Andesit & Tiga Ranah Kosmos",
+      "chapters": [
+        {
+          "id": "br-1",
+          "title": "Bab 1 — Mahakarya Dinasti Syailendra",
+          "durationSec": 7,
+          "visualScene": "heritage",
+          "caption": "Lebih dari dua juta blok batu andesit disusun saling mengunci membentuk mandala raksasa di Lembah Kedu.",
+          "narration": "Pada abad kedelapan hingga kesembilan, para pengrajin Wangsa Syailendra menyusun jutaan batu vulkanik tanpa adukan semen hingga berdirilah Borobudur.",
+          "highlightFact": "Borobudur memiliki 2.672 panel relief dan 504 arca Buddha."
+        },
+        {
+          "id": "br-2",
+          "title": "Bab 2 — Kamadhatu hingga Arupadhatu",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Perjalanan naik menyusuri lorong relief menggambarkan perjalanan batin dari hasrat duniawi menuju kebijaksanaan.",
+          "narration": "Dari kaki Kamadhatu menuju dinding relief Rupadhatu hingga teras bundar Arupadhatu, setiap langkah pradaksina merupakan pelajaran filosofis.",
+          "highlightFact": "72 stupa berlubang mengelilingi stupa induk di puncak candi."
+        },
+        {
+          "id": "br-3",
+          "title": "Bab 3 — Menjaga Batu untuk Generasi Mendatang",
+          "durationSec": 7,
+          "visualScene": "heritage",
+          "caption": "Pelestarian modern membatasi jumlah pendaki struktur candi dan mewajibkan sandal upanat ramah batu.",
+          "narration": "Kini wisatawan ikut menjaga warisan dunia ini melalui pembatasan kunjungan struktur dan pemakaian alas kaki khusus upanat.",
+          "highlightFact": "Pemugaran besar kedua berlangsung pada 1973–1983 dengan dukungan UNESCO."
+        }
+      ]
+    }
+  },
+  {
+    "id": 7,
+    "slug": "kawah-ijen",
+    "name": "Kawah Ijen",
+    "regionId": "jawa",
+    "region": "Jawa",
+    "province": "Jawa Timur",
+    "latitude": -8.0583,
+    "longitude": 114.2422,
+    "category": [
+      "Alam",
+      "Geopark"
+    ],
+    "summary": "Danau kawah asam berwarna toska dengan fenomena cahaya biru gas belerang (Blue Fire) di Banyuwangi–Bondowoso.",
+    "description": "Kawah Ijen merupakan puncak gunung api aktif yang menampung danau asam terbesar di dunia serta fenomena pembakaran gas belerang yang tampak menyala biru pada kondisi gelap dini hari.",
+    "highlights": [
+      "Fenomena Api Biru Gas Belerang",
+      "Danau Kawah Asam Berwarna Toska",
+      "Ijen UNESCO Global Geopark"
+    ],
+    "history": "Kawasan ini telah lama menjadi bagian lanskap vulkanik ujung timur Jawa dan kini masuk jaringan Ijen UNESCO Global Geopark bersama cagar alam sekitarnya.",
+    "culture": "Masyarakat Osing di lereng Banyuwangi dan warga Bondowoso melestarikan tradisi kopi rakyat serta kerajinan lokal di sekitar jalur wisata Paltuding.",
+    "activities": [
+      "Pendakian dini hari dari Pos Paltuding",
+      "Menyaksikan matahari terbit di bibir kaldera",
+      "Wisata kopi & budaya Osing Banyuwangi"
+    ],
+    "bestTime": "Mei hingga Oktober pada musim kemarau.",
+    "accessTips": "Wajib cek status aktivitas vulkanik terbaru, bawa masker respirator filter gas belerang, senter kepala, dan jaket hangat.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/kawah-ijen",
+    "status": true,
+    "facilities": [
+      "Pos pendakian Paltuding",
+      "Penyewaan masker respirator",
+      "Warung hangat & toilet",
+      "Pos pemantauan status vulkanik"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Area basecamp Paltuding datar dan beraspal; jalur pendakian menuju bibir kawah sejauh ~3 km menanjak curam (tidak ramah kursi roda).",
+      "guidingPathInfo": "Tersedia jasa pemandu gunung dan layanan transportasi dorong gerobak wisata berizin oleh warga setempat.",
+      "terrainLevel": "Menantang",
+      "notes": "Wajib cek status aktivitas gunung api dan siapkan masker respirator serta jaket suhu dingin."
+    },
+    "sources": [
+      {
+        "label": "Ijen UNESCO Global Geopark & PVMBG Info Pendakian (Kurasi Awal)",
+        "reference": "Dinas Pariwisata Banyuwangi & Bondowoso",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Sains di Balik Api Biru & Danau Asam Ijen",
+      "chapters": [
+        {
+          "id": "ij-s1",
+          "title": "Bab 1 — Gas Belerang Bertemu Oksigen",
+          "durationSec": 7,
+          "visualScene": "volcano",
+          "caption": "Suhu gas belerang hingga ratusan derajat Celsius terbakar saat kontak dengan oksigen udara malam.",
+          "narration": "Fenomena api biru Kawah Ijen bukanlah lava, melainkan pembakaran gas sulfur panas yang keluar dari celah kawah sebelum fajar.",
+          "highlightFact": "Kawah Ijen merupakan salah satu dari sedikit lokasi di dunia dengan nyala gas sulfur alami sebesar ini."
+        },
+        {
+          "id": "ij-s2",
+          "title": "Bab 2 — Danau Toska & Keselamatan Pendaki",
+          "durationSec": 7,
+          "visualScene": "lake",
+          "caption": "Saat matahari terbit, kabut tersibak memperlihatkan danau kawah berwarna hijau toska yang ikonik.",
+          "narration": "Ketika mentari muncul, danau asam berwarna biru kehijauan tampak kontras dengan tebing kaldera. Masker pelindung selalu wajib dipakai demi keselamatan.",
+          "highlightFact": "Jarak pendakian dari Paltuding menuju bibir kawah sekitar 3 kilometer."
+        }
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "slug": "bromo",
+    "legacySlugs": [
+      "gunung-bromo"
+    ],
+    "name": "Gunung Bromo",
+    "regionId": "jawa",
+    "region": "Jawa",
+    "province": "Jawa Timur",
+    "latitude": -7.9425,
+    "longitude": 112.953,
+    "category": [
+      "Alam",
+      "Budaya"
+    ],
+    "summary": "Kaldera megah Tengger dengan lautan pasir luas, pemandangan matahari terbit Penanjakan, dan tradisi suku Tengger.",
+    "description": "Berada di Taman Nasional Bromo Tengger Semeru, Gunung Bromo terkenal dengan kawah berasap di tengah Lautan Pasir Segoro Wedi serta panorama fajar menghadap Gunung Batok dan Semeru.",
+    "highlights": [
+      "Fajar Penanjakan & Bukit Kingkong",
+      "Lautan Pasir Segoro Wedi & Pura Poten",
+      "Tradisi Yadnya Kasada Suku Tengger"
+    ],
+    "history": "Kaldera Tengger berusia puluhan ribu tahun melahirkan beberapa kerucut vulkanik baru termasuk Bromo yang tetap aktif dan menjadi pusat kosmologi masyarakat Tengger.",
+    "culture": "Suku Tengger melestarikan upacara Yadnya Kasada, menghormati keseimbangan alam melalui persembahan hasil bumi ke kawah Bromo serta memakai sarung tenun penahan hawa dingin.",
+    "activities": [
+      "Menyaksikan sunrise di Penanjakan atau Seruni Point",
+      "Melintasi Lautan Pasir & Savana Teletubbies",
+      "Mendaki tangga menuju bibir Kawah Bromo"
+    ],
+    "bestTime": "Mei hingga Oktober; cek reservasi tiket masuk TNBTS secara daring.",
+    "accessTips": "Bawa jaket tebal, masker penahan debu vulkanik, dan sarung tangan untuk suhu dini hari 5–12°C.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/bromo",
+    "status": true,
+    "facilities": [
+      "Titik pandang Penanjakan & Bukit Kingkong",
+      "Armada jip resmi desa wisata",
+      "Area parkir Cemoro Lawang",
+      "Pura Luhur Poten"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Beberapa titik pandang pinggir jalan beraspal di sekitar Seruni/Penanjakan dapat dijangkau mobil, sedangkan Lautan Pasir berpasir lepas dan puncak kawah bertangga.",
+      "guidingPathInfo": "Tersedia pemandu wisata lokal serta papan informasi keselamatan letusan dan suhu dingin.",
+      "terrainLevel": "Sedang",
+      "notes": "Gunakan masker debu di Lautan Pasir dan pakaian hangat untuk suhu dini hari sekitar 5–12°C."
+    },
+    "sources": [
+      {
+        "label": "Taman Nasional Bromo Tengger Semeru (Kurasi Awal)",
+        "reference": "Ringkasan Pengelolaan Kawasan Konservasi Jawa Timur",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Lautan Pasir Segoro Wedi & Yadnya Kasada",
+      "chapters": [
+        {
+          "id": "bm-1",
+          "title": "Bab 1 — Kaldera di Tengah Empat Wilayah",
+          "durationSec": 7,
+          "visualScene": "volcano",
+          "caption": "Kaldera Tengger menghubungkan wilayah Probolinggo, Pasuruan, Lumajang, dan Malang dalam satu lanskap vulkanik.",
+          "narration": "Di atas ketinggian lebih dari dua ribu meter, Lautan Pasir membentang luas mengelilingi kawah Bromo dan puncak Gunung Batok.",
+          "highlightFact": "Nama Bromo berasal dari pelafalan Dewa Brahma dalam tradisi masyarakat Tengger."
+        },
+        {
+          "id": "bm-2",
+          "title": "Bab 2 — Rasa Syukur Yadnya Kasada",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Setiap bulan Kasada, masyarakat Tengger memanjatkan syukur atas hasil panen dan keselamatan komunitas.",
+          "narration": "Upacara Yadnya Kasada menjadi perwujudan rasa syukur masyarakat Tengger sekaligus menjaga hubungan harmonis antara manusia, leluhur, dan alam.",
+          "highlightFact": "Pura Luhur Poten berdiri megah di tengah lautan pasir di kaki Gunung Bromo."
+        }
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "slug": "taman-nasional-ujung-kulon",
+    "legacySlugs": [
+      "ujung-kulon"
+    ],
+    "name": "Taman Nasional Ujung Kulon",
+    "regionId": "jawa",
+    "region": "Jawa",
+    "province": "Banten",
+    "latitude": -6.7847,
+    "longitude": 105.3338,
+    "category": [
+      "Alam",
+      "Konservasi"
+    ],
+    "summary": "Situs Warisan Dunia di ujung barat Pulau Jawa yang menjadi habitat alami terakhir badak jawa (Rhinoceros sondaicus).",
+    "description": "Taman Nasional Ujung Kulon meliputi Semenanjung Ujung Kulon, Pulau Peucang, Pulau Panaitan, dan gugusan Gunung Krakatau, menggabungkan hutan dataran rendah dan pesisir alami.",
+    "highlights": [
+      "Suaka Alami Badak Jawa Bercula Satu",
+      "Pulau Peucang & Padang Penggembalaan Cidaon",
+      "Situs Warisan Dunia UNESCO 1991"
+    ],
+    "history": "Pasca letusan dahsyat Gunung Krakatau 1883, kawasan pesisir ini kembali pulih menjadi hutan lebat alami dan ditetapkan sebagai cagar alam sejak awal abad ke-20 sebelum berstatus Warisan Dunia UNESCO.",
+    "culture": "Desa penyangga Tamanjaya mengembangkan wisata ramah konservasi, kerajinan anyaman bambu, dan edukasi pelestarian badak bercula satu.",
+    "activities": [
+      "Mengamati satwa di Padang Cidaon bersama ranger",
+      "Snorkeling perairan jernih Pulau Peucang",
+      "Berkayak menyusuri sungai Cigenter"
+    ],
+    "bestTime": "Mei hingga September ketika ombak Selat Sunda relatif bersahabat.",
+    "accessTips": "Berangkat melalui Pelabuhan Sumur atau Tamanjaya Pandeglang dengan perahu wisata resmi; zona inti habitat badak tertutup bagi wisatawan.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/taman-nasional-ujung-kulon",
+    "status": true,
+    "facilities": [
+      "Pusat informasi Tamanjaya",
+      "Dermaga Pulau Peucang",
+      "Pos penjagaan konservasi",
+      "Jalur pengamatan satwa Cidaon"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Area dermaga dan penginapan pantai Pulau Peucang cukup datar, sementara jalur jelajah rimba menuju Cidaon merupakan jalur alami tanah.",
+      "guidingPathInfo": "Setiap kunjungan wajib didampingi petugas taman nasional atau pemandu resmi.",
+      "terrainLevel": "Sedang",
+      "notes": "Zona inti habitat badak jawa tertutup bagi wisata umum demi perlindungan ketat satwa."
+    },
+    "sources": [
+      {
+        "label": "UNESCO World Heritage — Ujung Kulon National Park",
+        "reference": "Balai TN Ujung Kulon (Kurasi Awal)",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Suaka Terakhir Badak Bercula Satu",
+      "chapters": [
+        {
+          "id": "uk-1",
+          "title": "Bab 1 — Hutan Pesisir yang Pulih dari Krakatau",
+          "durationSec": 7,
+          "visualScene": "forest",
+          "caption": "Setelah letusan Krakatau 1883, hutan Ujung Kulon tumbuh kembali menjadi ekosistem dataran rendah terjaga.",
+          "narration": "Di ujung barat Pulau Jawa, rimba Taman Nasional Ujung Kulon bertahan sebagai rumah alami terakhir bagi badak jawa bercula satu.",
+          "highlightFact": "Ditetapkan sebagai Warisan Dunia UNESCO pada tahun 1991."
+        },
+        {
+          "id": "uk-2",
+          "title": "Bab 2 — Pulau Peucang & Etika Konservasi",
+          "durationSec": 7,
+          "visualScene": "marine",
+          "caption": "Pengunjung dapat mengamati rusa, banteng jawa di padang Cidaon, dan terumbu karang sambil menjaga zona inti.",
+          "narration": "Melalui pembagian zona konservasi, wisatawan menikmati keindahan Pulau Peucang tanpa mengganggu ruang hidup sensitif badak jawa.",
+          "highlightFact": "Badak jawa merupakan salah satu mamalia besar paling langka di dunia."
+        }
+      ]
+    }
+  },
+  {
+    "id": 10,
+    "slug": "kepulauan-seribu",
+    "name": "Kepulauan Seribu",
+    "regionId": "jawa",
+    "region": "Jawa",
+    "province": "DKI Jakarta",
+    "latitude": -5.6119,
+    "longitude": 106.5789,
+    "category": [
+      "Alam",
+      "Bahari",
+      "Sejarah"
+    ],
+    "summary": "Gugusan pulau karang di Teluk Jakarta dengan konservasi penyu sisik, hutan mangrove, dan pulau bersejarah Onrust.",
+    "description": "Kabupaten Administrasi Kepulauan Seribu terdiri atas lebih dari seratus pulau kecil di utara Jakarta, memadukan pulau berpenghuni seperti Pulau Pramuka dan Tidung dengan cagar sejarah Pulau Onrust.",
+    "highlights": [
+      "Penangkaran Penyu Sisik Pulau Pramuka",
+      "Museum Arkeologi Pulau Onrust",
+      "Jembatan Cinta & Konservasi Mangrove Tidung"
+    ],
+    "history": "Pulau Onrust, Kelor, dan Cipir menyimpan benteng serta peninggalan maritim abad ke-17 hingga awal abad ke-20 yang menjadi saksi sejarah pelayaran Teluk Jakarta.",
+    "culture": "Masyarakat pulau memiliki tradisi bahari khas Betawi Pesisir serta aktif dalam penangkaran penyu sisik dan rehabilitasi terumbu karang di Pulau Pramuka.",
+    "activities": [
+      "Snorkeling & penanaman mangrove di Pulau Pramuka/Pari",
+      "Napak tilas sejarah Pulau Onrust & Kelor",
+      "Bersepeda keliling Pulau Tidung"
+    ],
+    "bestTime": "April hingga Oktober dengan kondisi Laut Jawa lebih tenang.",
+    "accessTips": "Berangkat pagi hari melalui Pelabuhan Muara Angke atau Marina Ancol sesuai jadwal kapal.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/kepulauan-seribu",
+    "status": true,
+    "facilities": [
+      "Pelabuhan Muara Angke & Marina Ancol",
+      "Penangkaran penyu Pulau Pramuka",
+      "Jembatan Cinta Pulau Tidung",
+      "Museum Arkeologi Pulau Onrust"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Dermaga utama Pulau Pramuka dan Pulau Tidung berpermukaan paving cukup ramah kursi roda; naik turun kapal cepat membutuhkan pendampingan.",
+      "guidingPathInfo": "Tersedia papan edukasi konservasi mangrove dan penyu di pusat pembinaan Pulau Pramuka.",
+      "terrainLevel": "Mudah",
+      "notes": "Periksa jadwal kapal pagi dan prakiraan gelombang Laut Jawa sebelum menyeberang."
+    },
+    "sources": [
+      {
+        "label": "Profil Taman Nasional Laut Kepulauan Seribu & Museum Onrust (Kurasi Awal)",
+        "reference": "Dinas Parekraf DKI Jakarta",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Napak Tilas Onrust & Penangkaran Penyu Teluk Jakarta",
+      "chapters": [
+        {
+          "id": "ks-1",
+          "title": "Bab 1 — Seratus Pulau di Utara Ibu Kota",
+          "durationSec": 7,
+          "visualScene": "marine",
+          "caption": "Tidak jauh dari pesisir Jakarta, gugusan pulau karang menjadi ruang hidup terumbu, mangrove, dan penyu sisik.",
+          "narration": "Kepulauan Seribu menghadirkan oase bahari di utara Jakarta, tempat pelestarian mangrove dan penangkaran penyu sisik berjalan berdampingan.",
+          "highlightFact": "Taman Nasional Kepulauan Seribu melindungi puluhan pulau di kawasan utara."
+        },
+        {
+          "id": "ks-2",
+          "title": "Bab 2 — Pulau Onrust Sang Penjaga Sejarah",
+          "durationSec": 7,
+          "visualScene": "heritage",
+          "caption": "Situs Pulau Onrust menyimpan jejak galangan kapal kuno dan stasiun karantina haji bersejarah.",
+          "narration": "Di sisi selatan gugusan pulau, Pulau Onrust memelihara reruntuhan benteng dan sejarah panjang pelayaran Nusantara.",
+          "highlightFact": "Nama 'Onrust' berasal dari bahasa Belanda yang berarti 'tidak pernah beristirahat'."
+        }
+      ]
+    }
+  },
+  {
+    "id": 11,
+    "slug": "kepulauan-derawan",
+    "name": "Kepulauan Derawan",
+    "regionId": "kalimantan",
+    "region": "Kalimantan",
+    "province": "Kalimantan Timur",
+    "latitude": 2.2836,
+    "longitude": 118.2439,
+    "category": [
+      "Alam",
+      "Bahari",
+      "Konservasi"
+    ],
+    "summary": "Gugusan pulau eksotis di Berau yang terkenal dengan peneluran penyu hijau, ubur-ubur tak menyengat Kakaban, dan pari manta Sangalaki.",
+    "description": "Kepulauan Derawan di Kabupaten Berau mencakup Pulau Derawan, Maratua, Sangalaki, dan Kakaban yang menghadirkan keajaiban biodiversitas laut tropis kelas dunia.",
+    "highlights": [
+      "Danau Ubur-Ubur Tak Menyengat Kakaban",
+      "Konservasi Penyu Hijau Sangalaki",
+      "Perairan Pari Manta & Atol Maratua"
+    ],
+    "history": "Sejak awal 2000-an kawasan pesisir Berau ditetapkan sebagai kawasan konservasi laut untuk melindungi habitat bertelur penyu hijau terbesar di Asia Tenggara serta danau air payau purba Kakaban.",
+    "culture": "Masyarakat suku Bajau dan Berau membangun rumah panggung di atas air laut jernih dan bekerja sama menjaga pantai peneluran penyu dari perburuan telur.",
+    "activities": [
+      "Berenang ramah lingkungan di Danau Kakaban (tanpa fin)",
+      "Mengamati tukik penyu di Pulau Sangalaki",
+      "Menjelajah kampung atas air Derawan & Maratua"
+    ],
+    "bestTime": "Mei hingga Oktober dengan arus perairan relatif tenang.",
+    "accessTips": "Akses melalui Bandara Kalimarau Berau dilanjutkan jalur darat ke Tanjung Batu dan speedboat (±30 menit).",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/kepulauan-derawan",
+    "status": true,
+    "facilities": [
+      "Dermaga kayu & resor atas air",
+      "Pos konservasi penyu Sangalaki",
+      "Pusat selam Maratua",
+      "Jalur boardwalk Danau Kakaban"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Dermaga dan jembatan kayu di Pulau Derawan cukup rata; penyeberangan antar-pulau memakai speedboat dan jalur Kakaban memiliki anak tangga kayu.",
+      "guidingPathInfo": "Papan panduan larangan memakai tabir surya berbahan kimia keras dan fin selam di Danau Kakaban.",
+      "terrainLevel": "Sedang",
+      "notes": "Wisatawan di Danau Kakaban wajib menjaga kealamian air demi kelangsungan ubur-ubur tanpa sengat."
+    },
+    "sources": [
+      {
+        "label": "Profil Kawasan Konservasi Pesisir Kepulauan Derawan (Kurasi Awal)",
+        "reference": "Dinas Pariwisata Berau & Kaltim",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Danau Purba Kakaban & Rumah Penyu Hijau",
+      "chapters": [
+        {
+          "id": "dr-1",
+          "title": "Bab 1 — Ubur-Ubur Unik di Danau Kakaban",
+          "durationSec": 7,
+          "visualScene": "marine",
+          "caption": "Terperangkap ribuan tahun di laguna air payau, ubur-ubur Kakaban berevolusi kehilangan sel penyengatnya.",
+          "narration": "Di Pulau Kakaban, laguna air payau terisolasi ribuan tahun dan menjadi rumah bagi empat jenis ubur-ubur unik yang tidak menyengat.",
+          "highlightFact": "Pengunjung tidak diperkenankan memakai kaki katak atau menyentuh ubur-ubur secara kasar."
+        },
+        {
+          "id": "dr-2",
+          "title": "Bab 2 — Sangalaki & Tradisi Laut Suku Bajau",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Setiap malam, penyu hijau naik ke pantai berpasir lembut untuk bertelur di bawah pengawasan tim konservasi.",
+          "narration": "Warga pesisir dan pengawas konservasi menjaga siklus hidup penyu hijau di Sangalaki serta pari manta yang melintas di perairan Berau.",
+          "highlightFact": "Suku Bajau dikenal sebagai pelaut ulung yang hidup harmonis di atas perairan."
+        }
+      ]
+    }
+  },
+  {
+    "id": 12,
+    "slug": "taman-nasional-tanjung-puting",
+    "legacySlugs": [
+      "tanjung-puting"
+    ],
+    "name": "Taman Nasional Tanjung Puting",
+    "regionId": "kalimantan",
+    "region": "Kalimantan",
+    "province": "Kalimantan Tengah",
+    "latitude": -2.7421,
+    "longitude": 111.7582,
+    "category": [
+      "Alam",
+      "Konservasi"
+    ],
+    "summary": "Suaka hutan rawa gambut Kalimantan Tengah tempat wisata perahu klotok menyusuri Sungai Sekonyer dan pusat rehabilitasi orangutan.",
+    "description": "Taman Nasional Tanjung Puting melindungi ratusan ribu hektare hutan rawa gambut dan hutan tepi sungai di Kotawaringin Barat, rumah bagi orangutan Kalimantan (Pongo pygmaeus) dan bekantan.",
+    "highlights": [
+      "Pelayaran Perahu Klotok Sungai Sekonyer",
+      "Pusat Riset & Rehabilitasi Camp Leakey",
+      "Habitat Orangutan Kalimantan & Bekantan"
+    ],
+    "history": "Cagar alam ini mulai dibangun sejak 1930-an dan mendunia melalui pusat riset Camp Leakey yang didirikan pada 1971 sebagai pusat studi serta rehabilitasi orangutan tertua.",
+    "culture": "Perahu klotok tradisional dioperasikan warga Kumai yang merangkap kru sungai, juru masak, dan pemandu pelestarian hutan sepanjang Sungai Sekonyer.",
+    "activities": [
+      "Menyusuri Sungai Sekonyer dengan perahu klotok",
+      "Mengamati orangutan di Camp Leakey & Pondok Tanggui",
+      "Pengamatan kunang-kunang malam di tepi nipah"
+    ],
+    "bestTime": "Juni hingga September saat curah hujan lebih rendah.",
+    "accessTips": "Terbang ke Pangkalan Bun lalu ke Pelabuhan Kumai; dilarang menyentuh atau mendekati orangutan demi mencegah penularan penyakit.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/taman-nasional-tanjung-puting",
+    "status": true,
+    "facilities": [
+      "Dermaga Pelabuhan Kumai",
+      "Armada perahu klotok ekowisata",
+      "Pos pengamatan Camp Leakey & Tanjung Harapan",
+      "Pusat informasi konservasi"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Dek bawah perahu klotok luas untuk duduk menikmati panorama sungai; jalur papan kayu di beberapa camp membantu akses meski tetap perlu pendampingan.",
+      "guidingPathInfo": "Pemandu ekowisata menjelaskan etika pengamatan satwa secara lisan sepanjang pelayaran.",
+      "terrainLevel": "Sedang",
+      "notes": "Dilarang menyentuh atau memberi makan langsung satwa liar; jaga kebersihan sungai dari plastik."
+    },
+    "sources": [
+      {
+        "label": "Balai Taman Nasional Tanjung Puting & Camp Leakey History (Kurasi Awal)",
+        "reference": "Kementerian LHK / Konservasi Kalteng",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Menyusuri Sekonyer Bersama Penjaga Rimba Gambut",
+      "chapters": [
+        {
+          "id": "tp-s1",
+          "title": "Bab 1 — Hutan Gambut Penyangga Bumi",
+          "durationSec": 7,
+          "visualScene": "forest",
+          "caption": "Air sungai berwarna teh gelap di Sekonyer berasal dari tanin alami daun hutan rawa gambut yang kaya karbon.",
+          "narration": "Berlayar dengan perahu klotok menyusuri Sungai Sekonyer membawa pengunjung ke jantung hutan rawa gambut Kalimantan Tengah.",
+          "highlightFact": "Bekantan berhidung panjang sering terlihat bertengger di dahan tepi sungai pada sore hari."
+        },
+        {
+          "id": "tp-s2",
+          "title": "Bab 2 — Riset & Harapan Camp Leakey",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Sejak 1971, Camp Leakey menjadi pusat edukasi mengenai kecerdasan orangutan dan pentingnya menjaga rumah hutannya.",
+          "narration": "Dari pos Tanjung Harapan hingga Camp Leakey, setiap langkah mengingatkan bahwa hutan Kalimantan harus dijaga bersama warga lokal.",
+          "highlightFact": "Orangutan berperan sebagai 'petani hutan' alami karena menyebarkan biji buah."
+        }
+      ]
+    }
+  },
+  {
+    "id": 13,
+    "slug": "danau-sentarum",
+    "name": "Danau Sentarum",
+    "regionId": "kalimantan",
+    "region": "Kalimantan",
+    "province": "Kalimantan Barat",
+    "latitude": 0.8483,
+    "longitude": 112.1558,
+    "category": [
+      "Alam",
+      "Budaya",
+      "Konservasi"
+    ],
+    "summary": "Ekosistem lahan basah dan danau musiman unik di hulu Sungai Kapuas dengan rumah betang Dayak dan madu hutan alami.",
+    "description": "Taman Nasional Danau Sentarum di Kapuas Hulu merupakan jaringan danau banjir musiman (floodplain) yang penuh air saat musim hujan dan berubah menjadi padang rumput sungai saat kemarau.",
+    "highlights": [
+      "Lahan Basah Musiman Situs Ramsar",
+      "Rumah Betang Dayak Iban & Kampung Apung",
+      "Madu Hutan Organik Teknik Tikung"
+    ],
+    "history": "Ditetapkan sebagai situs lahan basah penting internasional (Konvensi Ramsar) pada 1994 sebelum menjadi taman nasional pada 1999.",
+    "culture": "Komunitas nelayan Melayu dan masyarakat Dayak Iban tinggal di rumah terapung serta Rumah Betang, menjaga panen madu hutan organik dengan teknik 'tikung' yang lestari.",
+    "activities": [
+      "Menikmati panorama danau dari Bukit Tekenang",
+      "Mengunjungi perkampungan terapung nelayan Kapuas Hulu",
+      "Melihat proses panen madu hutan lestari"
+    ],
+    "bestTime": "Oktober hingga April untuk pengalaman perairan danau luas; Juni–Agustus untuk lanskap sungai kering unik.",
+    "accessTips": "Akses melalui Putussibau atau Sintang menuju Lanjak; koordinasikan perjalanan dengan pokdarwis dan petugas taman nasional.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/danau-sentarum",
+    "status": true,
+    "facilities": [
+      "Dermaga Lanjak",
+      "Homestay rumah terapung warga",
+      "Pos pengamatan Bukit Tekenang",
+      "Sentra madu hutan organik"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Akses menuju pulau pengamatan dan rumah terapung bergantung pada perahu motor sungai dan tangga kayu dermaga.",
+      "guidingPathInfo": "Pendampingan kelompok sadar wisata setempat sangat dianjurkan.",
+      "terrainLevel": "Menantang",
+      "notes": "Wajah lanskap berubah drastis antara musim hujan (danau luas) dan musim kemarau (alur sungai kecil)."
+    },
+    "sources": [
+      {
+        "label": "Ramsar Wetland Site — Danau Sentarum National Park (Kurasi Awal)",
+        "reference": "Balai Besar TN Betung Kerihun & Danau Sentarum",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Danau Dua Wajah & Madu Hutan Kapuas Hulu",
+      "chapters": [
+        {
+          "id": "ds-1",
+          "title": "Bab 1 — Pengatur Alami Banjir Kapuas",
+          "durationSec": 7,
+          "visualScene": "lake",
+          "caption": "Danau Sentarum menampung luapan air hulu Sungai Kapuas di musim hujan lalu melepasnya perlahan saat kemarau.",
+          "narration": "Sebagai salah satu lahan basah terpenting di Asia, Danau Sentarum berperan vital sebagai penyangga air alami bagi aliran Sungai Kapuas.",
+          "highlightFact": "Menjadi habitat lebih dari 200 spesies ikan air tawar termasuk ikan arwana."
+        },
+        {
+          "id": "ds-2",
+          "title": "Bab 2 — Panen Madu Lestari",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Warga memanen madu lebah hutan (Apis dorsata) dengan metode tradisional tanpa menebang atau merusak sarang.",
+          "narration": "Kearifan lokal warga Sentarum memanen madu hutan di dahan pohon rendaman air memperlihatkan ekonomi lestari yang menjaga hutan tetap utuh.",
+          "highlightFact": "Madu hutan Danau Sentarum dipanen musiman mengikuti musim bunga pohon hutan."
+        }
+      ]
+    }
+  },
+  {
+    "id": 14,
+    "slug": "pasar-terapung-lok-baintan",
+    "name": "Pasar Terapung Lok Baintan",
+    "regionId": "kalimantan",
+    "region": "Kalimantan",
+    "province": "Kalimantan Selatan",
+    "latitude": -3.2939,
+    "longitude": 114.6717,
+    "category": [
+      "Budaya",
+      "Kuliner"
+    ],
+    "summary": "Pasar tradisional di atas aliran Sungai Martapura tempat transaksi pagi dilakukan dari perahu jukung.",
+    "description": "Setiap pagi sejak pukul 05.30 WITA, puluhan perahu jukung bermuatan buah tropis, sayur, dan kue wadai khas Banjar berjejer di pertemuan anak sungai di Desa Lok Baintan, Kabupaten Banjar.",
+    "highlights": [
+      "Perahu Jukung & Topi Tanggui Khas Banjar",
+      "Tradisi Barter 'Bapanduk' Pagi Hari",
+      "Kuliner Soto Banjar & Wadai Tradisional"
+    ],
+    "history": "Tradisi perdagangan sungai masyarakat Banjar ini berakar sejak era Kesultanan Banjar ketika sungai menjadi jalur transportasi utama pedalaman menuju pesisir.",
+    "culture": "Para pedagang perempuan mengenakan topi tanggui lebar dari daun rumbia dan tetap mempertahankan pola barter sesama pedagang di samping transaksi tunai modern.",
+    "activities": [
+      "Menyaksikan transaksi pasar subuh dengan kelotok wisata",
+      "Mencicipi sarapan soto banjar & kue tradisional di atas air",
+      "Mengenal tradisi kerajinan tanggui warga desa"
+    ],
+    "bestTime": "Sepanjang tahun pada pukul 05.45–08.30 WITA sebelum pasar bubar.",
+    "accessTips": "Berangkat sekitar pukul 05.15 WITA dari dermaga Banjarmasin atau langsung via jalur darat ke Desa Lok Baintan; selalu kenakan jaket pelampung.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/pasar-terapung-lok-baintan",
+    "status": true,
+    "facilities": [
+      "Dermaga wisata Sungai Martapura",
+      "Sewa perahu kelotok bermesin",
+      "Warung soto banjar tepi sungai",
+      "Area parkir kendaraan darat"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Pengunjung dapat menyaksikan keramaian pasar dari tepi dermaga desa yang relatif datar; naik perahu kelotok memerlukan bantuan keseimbangan.",
+      "guidingPathInfo": "Tersedia pemandu perahu lokal yang membantu mengatur posisi perahu agar nyaman bagi penumpang.",
+      "terrainLevel": "Sedang",
+      "notes": "Aktivitas puncak berlangsung pukul 06.00–08.30 pagi; gunakan jaket pelampung selama berada di perahu."
+    },
+    "sources": [
+      {
+        "label": "Warisan Budaya Takbenda Pasar Terapung Banjar (Kurasi Awal)",
+        "reference": "Dinas Pariwisata Kalimantan Selatan",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Jukung, Tanggui & Budaya Sungai Banjar",
+      "chapters": [
+        {
+          "id": "lb-s1",
+          "title": "Bab 1 — Cahaya Pagi di Martapura",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Sebelum fajar menyingsing sempurna, ratusan hasil bumi dari kebun desa mengalir menuju Lok Baintan di atas jukung.",
+          "narration": "Pasar Terapung Lok Baintan adalah denyut hidup budaya sungai Kalimantan Selatan yang telah berabad-abad mempertemukan warga di atas air.",
+          "highlightFact": "Lok Baintan terletak di Kecamatan Sungai Tabuk, Kabupaten Banjar."
+        },
+        {
+          "id": "lb-s2",
+          "title": "Bab 2 — Makna Pandang & Bapanduk",
+          "durationSec": 7,
+          "visualScene": "heritage",
+          "caption": "Istilah 'bapanduk' merujuk tradisi tukar-menukar hasil panen sesama pedagang sebelum pasar berakhir.",
+          "narration": "Selain jual beli dengan wisatawan, para acil jukung masih menjaga solidaritas 'bapanduk' atau barter buah dan sayuran untuk kebutuhan keluarga.",
+          "highlightFact": "Topi tanggui terbuat dari anyaman daun rumbia tahan air."
+        }
+      ]
+    }
+  },
+  {
+    "id": 15,
+    "slug": "labuan-cermin",
+    "name": "Labuan Cermin",
+    "regionId": "kalimantan",
+    "region": "Kalimantan",
+    "province": "Kalimantan Timur",
+    "latitude": 1.2471,
+    "longitude": 118.6869,
+    "category": [
+      "Alam",
+      "Bahari"
+    ],
+    "summary": "Danau dua rasa sejernih cermin di Biduk-Biduk dengan lapisan air tawar di permukaan dan air asin di bagian dasar.",
+    "description": "Terletak di Kecamatan Biduk-Biduk, Kabupaten Berau, Labuan Cermin menampilkan fenomena meromiktik langka di mana air tawar dan air laut tidak bercampur penuh sehingga perahu tampak seolah melayang di udara.",
+    "highlights": [
+      "Fenomena Danau Dua Rasa (Meromiktik)",
+      "Kejernihan Air Seperti Kaca",
+      "Wisata Perahu Dayung Ramah Lingkungan"
+    ],
+    "history": "Dikembangkan bersama masyarakat kampung Biduk-Biduk melalui kelompok sadar wisata lokal untuk melindungi kejernihan alami cekungan batu gamping yang dikelilingi pohon rindang.",
+    "culture": "Warga pesisir Biduk-Biduk menerapkan aturan bebas mesin kapal di inti danau dan membatasi perahu kayu dayung dari dermaga masuk.",
+    "activities": [
+      "Menyaksikan bayangan perahu melayang dari dermaga kayu",
+      "Berenang atau snorkeling ringan tanpa bahan kimia",
+      "Menikmati suasana hutan teduh Biduk-Biduk"
+    ],
+    "bestTime": "Pukul 09.00–14.00 WITA saat sinar matahari tegak menembus dasar danau.",
+    "accessTips": "Tidak memakai tabir surya berbahan kimia keras atau sabun di danau demi menjaga ekosistem alami.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/labuan-cermin",
+    "status": true,
+    "facilities": [
+      "Dermaga Biduk-Biduk",
+      "Perahu sewa resmi menuju danau",
+      "Gazebo istirahat tepi danau",
+      "Penyewaan pelampung & kacamata renang"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Jalur papan kayu menuju platform pandang tepi danau memudahkan observasi langsung tanpa harus masuk ke air.",
+      "guidingPathInfo": "Petugas dermaga membantu naik-turun perahu wisata tradisional.",
+      "terrainLevel": "Mudah",
+      "notes": "Hindari penggunaan tabir surya atau sabun saat berenang demi menjaga ekosistem mikrobiologi air."
+    },
+    "sources": [
+      {
+        "label": "Profil Wisata Alam Biduk-Biduk Berau (Kurasi Awal)",
+        "reference": "Dinas Kebudayaan dan Pariwisata Kalimantan Timur",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Rahasia Sains Danau Dua Rasa",
+      "chapters": [
+        {
+          "id": "lc-1",
+          "title": "Bab 1 — Perbedaan Massa Jenis Air",
+          "durationSec": 7,
+          "visualScene": "lake",
+          "caption": "Air tawar berdensitas lebih ringan mengapung di lapisan atas, sementara air laut lebih berat bertahan di dasar.",
+          "narration": "Kejernihan Labuan Cermin memukau pengunjung, dan di balik beningnya air terdapat batas alami antara air tawar di permukaan dan air asin di dasar.",
+          "highlightFact": "Ikan air tawar dan ikan air laut hidup pada kedalaman berbeda di satu cekungan."
+        },
+        {
+          "id": "lc-2",
+          "title": "Bab 2 — Dijaga Oleh Aturan Warga",
+          "durationSec": 7,
+          "visualScene": "forest",
+          "caption": "Pembatasan jumlah perahu dan larangan penggunaan bahan kimia menjaga warna biru kaca Labuan Cermin tetap lestari.",
+          "narration": "Melalui pengelolaan komunitas Biduk-Biduk, Labuan Cermin terjaga bersih dengan perahu bermuatan terbatas dan penanaman vegetasi penyangga.",
+          "highlightFact": "Kedalaman danau berkisar 4 hingga 5 meter namun tampak dangkal karena kejernihan air."
+        }
+      ]
+    }
+  },
+  {
+    "id": 16,
+    "slug": "bunaken",
+    "name": "Taman Laut Bunaken",
+    "regionId": "sulawesi",
+    "region": "Sulawesi",
+    "province": "Sulawesi Utara",
+    "latitude": 1.6214,
+    "longitude": 124.7568,
+    "category": [
+      "Alam",
+      "Bahari",
+      "Konservasi"
+    ],
+    "summary": "Taman nasional laut di Teluk Manado dengan dinding karang vertikal spektakuler di pusat Segitiga Terumbu Karang.",
+    "description": "Mencakup Pulau Bunaken, Manado Tua, Mantehage, Siladen, dan Nain, taman nasional ini terkenal dengan tebing karang bawah laut (drop-off) yang memikat penyelam dan penggemar snorkeling.",
+    "highlights": [
+      "Dinding Karang Vertikal (Drop-off)",
+      "Ratusan Jenis Koral di Segitiga Karang",
+      "Kapal Berdasar Kaca & Pengamatan Penyu"
+    ],
+    "history": "Resmi ditetapkan sebagai Taman Nasional Bunaken pada 1991 dan menjadi salah satu perintis pengelolaan zonasi konservasi bahari berbasis kolaborasi di Indonesia.",
+    "culture": "Masyarakat pulau di Teluk Manado hidup berdampingan dengan tradisi bahari Minahasa–Sangir serta terlibat dalam patroli jaga karang dan kuliner pesisir Manado.",
+    "activities": [
+      "Snorkeling & selam di Lekuan I–III",
+      "Mengamati karang lewat kapal kaca tanpa berenang",
+      "Menikmati panorama kerucut Pulau Manado Tua"
+    ],
+    "bestTime": "Mei hingga Oktober saat visibilitas air mencapai 20–30 meter.",
+    "accessTips": "Naik perahu dari Dermaga Marina Manado (±30–45 menit); dilarang menyentuh karang atau membuang jangkar sembarangan.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/bunaken",
+    "status": true,
+    "facilities": [
+      "Dermaga Marina Manado",
+      "Pusat informasi Taman Nasional",
+      "Kapal kaca (glass-bottom boat)",
+      "Homestay & dive center Pulau Bunaken"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Wisatawan yang tidak berenang tetap dapat menikmati karang melalui kapal berdasar kaca (glass-bottom boat) dari Manado.",
+      "guidingPathInfo": "Tersedia papan informasi zonasi serta pengarahan keselamatan kru kapal.",
+      "terrainLevel": "Mudah",
+      "notes": "Waktu visibilitas laut terbaik umumnya pada musim tenang Mei hingga Oktober."
+    },
+    "sources": [
+      {
+        "label": "Balai Taman Nasional Bunaken (Kurasi Awal)",
+        "reference": "Profil Kawasan Konservasi Sulawesi Utara",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Dinding Karang & Denyut Coral Triangle",
+      "chapters": [
+        {
+          "id": "bn-s1",
+          "title": "Bab 1 — Jurang Karang Penuh Kehidupan",
+          "durationSec": 7,
+          "visualScene": "marine",
+          "caption": "Dari perairan dangkal sepinggang, terumbu Bunaken tiba-tiba menukik menjadi dinding karang vertikal sedalam ratusan meter.",
+          "narration": "Di bawah permukaan Teluk Manado terbentang dinding karang vertikal yang dihuni ratusan jenis koral, penyu hijau, dan kawanan ikan kupu-kupu.",
+          "highlightFact": "Sekitar 390 spesies terumbu karang tercatat menghuni kawasan Taman Nasional Bunaken."
+        },
+        {
+          "id": "bn-s2",
+          "title": "Bab 2 — Menjaga Terumbu Bersama Warga Pulau",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Pemasangan pelampung tambat (mooring buoy) mencegah kapal membuang jangkar di atas karang hidup.",
+          "narration": "Kolaborasi penjaga taman nasional dan masyarakat lokal memastikan kapal wisata menambat pada pelampung khusus agar karang tidak patah.",
+          "highlightFact": "Kapal berdasar kaca memudahkan lansia dan anak-anak mengamati ekosistem laut."
+        }
+      ]
+    }
+  },
+  {
+    "id": 17,
+    "slug": "tana-toraja",
+    "name": "Tana Toraja",
+    "regionId": "sulawesi",
+    "region": "Sulawesi",
+    "province": "Sulawesi Selatan",
+    "latitude": -2.9879,
+    "longitude": 119.8654,
+    "category": [
+      "Budaya",
+      "Sejarah"
+    ],
+    "summary": "Dataran tinggi Sulawesi Selatan yang termasyhur dengan rumah adat Tongkonan, ukiran Pa'ssura, dan makam tebing Kete Kesu serta Londa.",
+    "description": "Tana Toraja dan Toraja Utara menampilkan bentang pegunungan hijau berkabut yang dihiasi kompleks Tongkonan berderet dengan lumbung padi Alang serta situs megalitik menhir Rante.",
+    "highlights": [
+      "Arsitektur Rumah Adat Tongkonan & Alang",
+      "Ukiran Geometris Pa'ssura",
+      "Desa Adat Kete Kesu & Situs Londa"
+    ],
+    "history": "Budaya megalitik dan tata adat Toraja (Aluk Todolo serta integrasi nilai modern) telah diwariskan secara lisan melalui sastra lisan, ukiran kayu, dan tradisi pemakaman batu.",
+    "culture": "Tradisi gotong royong tampak dalam pembangunan Tongkonan, upacara Rambu Solo', tenun ikat Toraja, dan kopi arabika dataran tinggi Toraja.",
+    "activities": [
+      "Menjelajah kompleks adat Kete Kesu & Pallawa",
+      "Menikmati lautan awan dari Lolai Negeri di Atas Awan",
+      "Mencicipi kopi arabika khas Toraja"
+    ],
+    "bestTime": "Juni hingga September saat musim kemarau sejuk dan banyak kegiatan budaya.",
+    "accessTips": "Berjarak ±7–8 jam perjalanan darat dari Makassar atau via Bandara Toraja (Buntu Kunik); hormati tata krama upacara adat setempat.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/tana-toraja",
+    "status": true,
+    "facilities": [
+      "Pusat informasi wisata Kete Kesu",
+      "Galeri ukiran & tenun tradisional",
+      "Kedai kopi lokal Toraja",
+      "Pemandu budaya resmi"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Pelataran utama desa adat Kete Kesu cukup datar dan nyaman; situs makam tebing batu atau gua memiliki anak tangga berbatu.",
+      "guidingPathInfo": "Sangat disarankan didampingi pemandu budaya lokal untuk memahami etika adat dan pantangan area sakral.",
+      "terrainLevel": "Sedang",
+      "notes": "Hormati prosesi keluarga setempat saat menghadiri upacara adat dan minta izin sebelum memotret."
+    },
+    "sources": [
+      {
+        "label": "UNESCO Tentative List — Tana Toraja Traditional Settlement (Kurasi Awal)",
+        "reference": "Balai Pelestarian Kebudayaan Sulawesi Selatan",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Tongkonan, Alang & Falsafah Hidup Toraja",
+      "chapters": [
+        {
+          "id": "tr-1",
+          "title": "Bab 1 — Atap Menjulang Menghadap Utara",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Setiap Tongkonan selalu berdiri sejajar menghadap utara dan berhadapan dengan lumbung padi Alang.",
+          "narration": "Di lembah hijau Toraja, lengkung atap Tongkonan menjadi penanda ikatan keluarga besar yang menghormati leluhur dan sang pencipta.",
+          "highlightFact": "Tongkonan dibangun tanpa paku besi menggunakan sistem pasak kayu."
+        },
+        {
+          "id": "tr-2",
+          "title": "Bab 2 — Membaca Ukiran Pa'ssura",
+          "durationSec": 7,
+          "visualScene": "heritage",
+          "caption": "Ukiran geometris di dinding Tongkonan merekam nilai keselarasan sosial, keberanian, dan kemakmuran.",
+          "narration": "Motif Pa'ssura dengan warna hitam, merah, kuning, dan putih menyampaikan nasihat hidup dan sejarah keluarga kepada generasi muda.",
+          "highlightFact": "Menhir batu di Rante merupakan warisan tradisi megalitik yang masih lestari."
+        }
+      ]
+    }
+  },
+  {
+    "id": 18,
+    "slug": "wakatobi",
+    "name": "Wakatobi",
+    "regionId": "sulawesi",
+    "region": "Sulawesi",
+    "province": "Sulawesi Tenggara",
+    "latitude": -5.4517,
+    "longitude": 123.6001,
+    "category": [
+      "Alam",
+      "Bahari",
+      "Budaya"
+    ],
+    "summary": "Gugusan empat pulau utama Wangi-Wangi, Kaledupa, Tomia, dan Binongko dengan Cagar Biosfer terumbu karang terkaya.",
+    "description": "Nama Wakatobi merupakan akronim empat pulau utamanya di Sulawesi Tenggara. Kawasan ini menyimpan ratusan jenis karang, atol Kaledupa yang panjang, serta kampung laut Suku Bajo Mola.",
+    "highlights": [
+      "Cagar Biosfer Dunia UNESCO",
+      "Kampung Bahari Suku Bajo Mola",
+      "Atol Karang & Tenun Tradisional Kaledupa"
+    ],
+    "history": "Ditetapkan sebagai taman nasional laut pada 1996 dan diakui sebagai Cagar Biosfer Dunia UNESCO sejak 2012 karena harmonisasi konservasi laut dan kehidupan masyarakat pulau.",
+    "culture": "Tradisi tenun Kaledupa, benteng batu Liya Togo, upacara Kariya, dan budaya bahari Suku Bajo di Desa Mola.",
+    "activities": [
+      "Snorkeling & selam di Pulau Tomia dan Hoga",
+      "Berkunjung ke Kampung Bajo Mola dengan perahu sampan",
+      "Menyaksikan matahari terbenam dari Puncak Kahyangan Tomia"
+    ],
+    "bestTime": "April hingga November dengan musim angin lebih teduh.",
+    "accessTips": "Penerbangan menuju Bandara Matahora Wangi-Wangi (via Kendari/Makassar) atau kapal laut antarpulau.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/wakatobi",
+    "status": true,
+    "facilities": [
+      "Pelabuhan antarpulau Wangi-Wangi",
+      "Pusat informasi Taman Nasional Wakatobi",
+      "Homestay desa bahari Mola",
+      "Sentra tenun tradisional Kaledupa"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Area pelataran dermaga Wangi-Wangi dan beberapa pantai landai cukup mudah dijangkau; akses antarpulau memakai kapal penumpang atau perahu kayu.",
+      "guidingPathInfo": "Pusat informasi taman nasional menyediakan peta zona wisata bahari dan budaya.",
+      "terrainLevel": "Sedang",
+      "notes": "Cek jadwal kapal atau penerbangan penghubung menuju Pulau Wangi-Wangi dan Tomia."
+    },
+    "sources": [
+      {
+        "label": "UNESCO Biosphere Reserve Wakatobi (Kurasi Awal)",
+        "reference": "Balai Taman Nasional Wakatobi",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Empat Pulau & Cagar Biosfer Karang",
+      "chapters": [
+        {
+          "id": "wk-1",
+          "title": "Bab 1 — Harmoni Wangi-Wangi hingga Binongko",
+          "durationSec": 7,
+          "visualScene": "marine",
+          "caption": "Perairan Wakatobi melindungi padang lamun, hutan mangrove, dan terumbu karang penghalang yang sangat luas.",
+          "narration": "Tersebar di Laut Banda, Wakatobi menjadi laboratorium alami kelautan tempat terumbu karang, padang lamun, dan pulau berbudaya saling menopang.",
+          "highlightFact": "Atol Karang Kapota dan Kaledupa merupakan salah satu gugusan atol terpanjang."
+        },
+        {
+          "id": "wk-2",
+          "title": "Bab 2 — Suku Bajo & Kearifan Laut",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Masyarakat Bajo di Desa Mola memiliki hubungan batin erat dengan arus pasang surut dan zona lindung laut.",
+          "narration": "Dari rumah panggung di atas terumbu dangkal, masyarakat Bajo menjaga perairan sekitar melalui kesepakatan wilayah tangkap ramah alam.",
+          "highlightFact": "Tenun khas Kaledupa ditenun dengan pewarna alami tumbuhan lokal."
+        }
+      ]
+    }
+  },
+  {
+    "id": 19,
+    "slug": "kepulauan-togean",
+    "name": "Kepulauan Togean",
+    "regionId": "sulawesi",
+    "region": "Sulawesi",
+    "province": "Sulawesi Tengah",
+    "latitude": -0.3712,
+    "longitude": 121.9794,
+    "category": [
+      "Alam",
+      "Bahari"
+    ],
+    "summary": "Gugusan pulau tenang di Teluk Tomini dengan hutan hujan tropis, terumbu karang beragam, dan danau ubur-ubur Mariona.",
+    "description": "Berada di jantung Teluk Tomini, Kepulauan Togean terdiri dari Pulau Kadidiri, Malenge, Una-Una, dan Batudaka yang menawarkan lanskap perairan tenang hampir sepanjang tahun.",
+    "highlights": [
+      "Jembatan Kayu Kampung Bajo Pulau Papan",
+      "Danau Ubur-Ubur Mariona",
+      "Tiga Tipe Terumbu Karang di Teluk Tomini"
+    ],
+    "history": "Kawasan perairan serta pulau-pulau kecil Togean ditetapkan sebagai Taman Nasional Kepulauan Togean pada 2004 untuk melindungi kombinasi terumbu penghalang, atol, dan satwa endemik darat.",
+    "culture": "Warga Pulau Papan dan Kabalutan membangun jembatan kayu panjang penghubung antar-kampung laut suku Bajo sekaligus menjaga tradisi musik dan kerajinan laut berkelanjutan.",
+    "activities": [
+      "Menyeberangi Jembatan Kayu Pulau Papan",
+      "Snorkeling di Karina Reef & Pulau Kadidiri",
+      "Mengunjungi Danau Mariona"
+    ],
+    "bestTime": "April hingga November saat perairan Teluk Tomini sangat tenang.",
+    "accessTips": "Berangkat dari Ampana (Tojo Una-Una) menggunakan speedboat atau kapal feri menuju Wakai; sinyal seluler terbatas di pulau terluar.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/kepulauan-togean",
+    "status": true,
+    "facilities": [
+      "Dermaga Wakai & Ampana",
+      "Pondok wisata Kadidiri & Malenge",
+      "Jembatan kayu Kampung Bajo Papan",
+      "Pos informasi TN Kepulauan Togean"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Akses utama menuju pulau mengandalkan kapal feri/speedboat; jembatan kayu Kampung Papan cukup lebar namun tanpa pengaman penuh di beberapa titik.",
+      "guidingPathInfo": "Pemandu lokal pulau dapat membantu penyesuaian rute aman di jalur pantai.",
+      "terrainLevel": "Menantang",
+      "notes": "Konektivitas jaringan terbatas di beberapa pulau terpencil—simpan informasi perjalanan secara luring."
+    },
+    "sources": [
+      {
+        "label": "Balai Taman Nasional Kepulauan Togean (Kurasi Awal)",
+        "reference": "Dinas Pariwisata Sulawesi Tengah",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Mutiara Tenang di Tengah Teluk Tomini",
+      "chapters": [
+        {
+          "id": "tg-1",
+          "title": "Bab 1 — Pertemuan Tiga Jenis Terumbu Karang",
+          "durationSec": 7,
+          "visualScene": "marine",
+          "caption": "Togean merupakan wilayah langka yang memiliki terumbu karang tepi, penghalang, sekaligus atol dalam satu teluk.",
+          "narration": "Terlindung di dalam lengkungan Teluk Tomini, perairan Togean yang tenang menyatukan tiga bentuk terumbu karang utama sekaligus.",
+          "highlightFact": "Danau Mariona di Togean juga menjadi habitat ubur-ubur tidak menyengat."
+        },
+        {
+          "id": "tg-2",
+          "title": "Bab 2 — Jembatan Kayu Pulau Papan",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Jembatan kayu sepanjang lebih dari satu kilometer menghubungkan kampung laut Pulau Papan ke daratan Pulau Malenge.",
+          "narration": "Langkah kaki di atas jembatan kayu Pulau Papan memperlihatkan semangat gotong royong warga pesisir dalam menjaga konektivitas hidup mereka.",
+          "highlightFact": "Hutan Malenge juga menjadi rumah bagi tarsius dan kepiting kenari."
+        }
+      ]
+    }
+  },
+  {
+    "id": 20,
+    "slug": "pantai-losari",
+    "name": "Pantai Losari",
+    "regionId": "sulawesi",
+    "region": "Sulawesi",
+    "province": "Sulawesi Selatan",
+    "latitude": -5.1436,
+    "longitude": 119.4076,
+    "category": [
+      "Budaya",
+      "Kuliner",
+      "Sejarah"
+    ],
+    "summary": "Anjungan tepi laut ikonik Kota Makassar yang terkenal sebagai ruang publik senja, kuliner pisang epe, dan perahu Pinisi.",
+    "description": "Membentang di pusat pesisir Kota Makassar, Anjungan Pantai Losari menyuguhkan pemandangan matahari terbenam Selat Makassar serta berdekatan dengan Benteng Fort Rotterdam dan Pelabuhan Paotere.",
+    "highlights": [
+      "Anjungan Empat Budaya Sulawesi Selatan",
+      "Panorama Senja & Perahu Layar Pinisi",
+      "Kuliner Khas Pisang Epe & Coto Makassar"
+    ],
+    "history": "Berawal dari tanggul pesisir pelabuhan di era kolonial hingga bertransformasi menjadi ruang publik modern Anjungan City of Makassar, Bugis, Mandar, dan Toraja.",
+    "culture": "Losari menjadi panggung perayaan tradisi maritim perahu Pinisi—warisan budaya takbenda UNESCO—serta ruang kuliner ikonik seperti Pisang Epe dan Coto Makassar.",
+    "activities": [
+      "Menikmati senja di Anjungan Pantai Losari",
+      "Menjelajah Benteng Fort Rotterdam & Pelabuhan Paotere",
+      "Kuliner malam Pisang Epe gula aren"
+    ],
+    "bestTime": "Sepanjang tahun pada pukul 16.30–21.00 WITA.",
+    "accessTips": "Terletak di pusat Kota Makassar; pelataran datar sangat ramah untuk semua usia dan pengguna kursi roda.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/pantai-losari",
+    "status": true,
+    "facilities": [
+      "Anjungan pejalan kaki luas",
+      "Masjid Terapung Amirul Mukminin",
+      "Deretan kuliner Pisang Epe",
+      "Akses dekat Fort Rotterdam"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Seluruh pelataran anjungan luas, datar, dan dilengkapi jalur landai yang sangat ramah pengguna kursi roda maupun keluarga.",
+      "guidingPathInfo": "Tersedia jalur taktil di sebagian trotoar tepi laut serta papan informasi anjungan budaya.",
+      "terrainLevel": "Mudah",
+      "notes": "Waktu paling nyaman berkunjung adalah menjelang senja hingga malam hari."
+    },
+    "sources": [
+      {
+        "label": "Profil Pariwisata Kota Makassar & UNESCO Pinisi Heritage (Kurasi Awal)",
+        "reference": "Dinas Pariwisata Kota Makassar",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Gerbang Maritim & Warisan Perahu Pinisi",
+      "chapters": [
+        {
+          "id": "pl-1",
+          "title": "Bab 1 — Empat Anjungan Sulawesi Selatan",
+          "durationSec": 7,
+          "visualScene": "heritage",
+          "caption": "Anjungan Pantai Losari merayakan keberagaman budaya Makassar, Bugis, Mandar, dan Toraja di satu ruang publik.",
+          "narration": "Berjalan di tepi Selat Makassar, Pantai Losari memadukan wajah kota maritim modern dengan simbol budaya empat etnis utama Sulawesi Selatan.",
+          "highlightFact": "Benteng Fort Rotterdam hanya berjarak beberapa menit di utara Pantai Losari."
+        },
+        {
+          "id": "pl-2",
+          "title": "Bab 2 — Layar Pinisi Penjelajah Samudra",
+          "durationSec": 7,
+          "visualScene": "marine",
+          "caption": "Seni pembuatan perahu Pinisi dari Bulukumba dan Makassar telah diakui UNESCO sebagai Warisan Budaya Takbenda.",
+          "narration": "Ketika perahu layar Pinisi melintas di cakrawala senja Losari, kita menyaksikan kelanjutan tradisi bahari Bugis-Makassar selama berabad-abad.",
+          "highlightFact": "Pisang Epe bakar beroles saus gula aren menjadi sajian senja favorit pengunjung."
+        }
+      ]
+    }
+  },
+  {
+    "id": 21,
+    "slug": "pura-luhur-uluwatu",
+    "legacySlugs": [
+      "uluwatu"
+    ],
+    "name": "Pura Luhur Uluwatu",
+    "regionId": "bali-nusa-tenggara",
+    "region": "Bali & Nusa Tenggara",
+    "province": "Bali",
+    "latitude": -8.8291,
+    "longitude": 115.0849,
+    "category": [
+      "Budaya",
+      "Sejarah"
+    ],
+    "summary": "Pura suci Sad Kahyangan di puncak tebing karang setinggi 70 meter menghadap Samudra Hindia dan panggung Tari Kecak senja.",
+    "description": "Berdiri dramatis di ujung selatan Semenanjung Bukit Pecatu, Pura Luhur Uluwatu memadukan kesucian arsitektur pura Bali, pemandangan tebing curam Samudra Hindia, dan hutan kecil habitat kera ekor panjang.",
+    "highlights": [
+      "Pura Sad Kahyangan di Atas Tebing 70m",
+      "Panggung Tari Kecak Ramayana Senja",
+      "Panorama Tebing Karang Samudra Hindia"
+    ],
+    "history": "Dipercaya berdiri sejak sekitar abad ke-11 atas prakarsa Mpu Kuturan dan kemudian diperluas oleh Dang Hyang Nirartha pada abad ke-16 sebagai salah satu dari enam pura penjuru utama Bali.",
+    "culture": "Setiap senja, tebing selatan Uluwatu menjadi panggung pementasan Tari Kecak bertema Ramayana yang memadukan paduan suara ritmis tanpa alat musik.",
+    "activities": [
+      "Menyusuri jalur pandang tebing selatan Uluwatu",
+      "Menonton pertunjukan Tari Kecak saat matahari terbenam",
+      "Mengenal sejarah Pura Sad Kahyangan Bali"
+    ],
+    "bestTime": "April hingga Oktober; tiba pukul 16.30 WITA agar sempat memilih posisi amfiteater Kecak.",
+    "accessTips": "Kenakan kain sarung & selendang yang disediakan di pintu masuk serta amankan kacamata/ponsel dari kera liar.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/pura-luhur-uluwatu",
+    "status": true,
+    "facilities": [
+      "Loket & penyediaan kain sarung/selendang",
+      "Jalur trotoar tepi tebing berpagar",
+      "Amfiteater Tari Kecak",
+      "Pusat informasi & pos keamanan"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Sebagian jalur pengamatan tebing menuju amfiteater cukup lebar, namun beberapa bagian menanjak serta memiliki anak tangga menuju kompleks pura utama.",
+      "guidingPathInfo": "Tersedia papan etika kunjungan pura suci dan peringatan barang bawaan di sekitar kera liar.",
+      "terrainLevel": "Sedang",
+      "notes": "Pengunjung wajib mengenakan kain/sarung dan selendang yang disediakan di pintu masuk."
+    },
+    "sources": [
+      {
+        "label": "Profil Cagar Budaya & Pura Sad Kahyangan Bali (Kurasi Awal)",
+        "reference": "Dinas Pariwisata Provinsi Bali",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Kesucian Tebing Karang & Irama Tari Kecak",
+      "chapters": [
+        {
+          "id": "ul-1",
+          "title": "Bab 1 — Pura di Ujung Batu Pecatu",
+          "durationSec": 7,
+          "visualScene": "heritage",
+          "caption": "Dalam bahasa Bali kuno, 'Ulu' berarti ujung atau puncak dan 'Watu' berarti batu karang.",
+          "narration": "Bertengger tujuh puluh meter di atas debur ombak Samudra Hindia, Pura Luhur Uluwatu menjaga keseimbangan spiritual bagian selatan Bali.",
+          "highlightFact": "Merupakan salah satu dari Pura Sad Kahyangan Jagat Bali."
+        },
+        {
+          "id": "ul-2",
+          "title": "Bab 2 — Paduan Suara Cak Saat Senja",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Puluhan penari menyuarakan irama 'cak-cak-cak' tanpa iringan gamelan sembari menuturkan kisah Hanoman.",
+          "narration": "Tari Kecak di tebing Uluwatu menghidupkan kembali tradisi vokal sakral Sanghyang yang dikemas menjadi drama epik Ramayana saat matahari tenggelam.",
+          "highlightFact": "Penonton disarankan memakai kain adat penghormatan kawasan suci."
+        }
+      ]
+    }
+  },
+  {
+    "id": 22,
+    "slug": "nusa-penida",
+    "name": "Nusa Penida",
+    "regionId": "bali-nusa-tenggara",
+    "region": "Bali & Nusa Tenggara",
+    "province": "Bali",
+    "latitude": -8.7278,
+    "longitude": 115.5444,
+    "category": [
+      "Alam",
+      "Bahari"
+    ],
+    "summary": "Pulau tebing kapur spektakuler di tenggara Bali dengan Pantai Kelingking, Angel's Billabong, dan suaka burung jalak bali.",
+    "description": "Nusa Penida adalah pulau terbesar dari gugusan Nusa di Kabupaten Klungkung, menawarkan tebing karst raksasa, perairan habitat ikan mola-mola dan pari manta, serta pura gua Giri Putri.",
+    "highlights": [
+      "Tebing Karst Pantai Kelingking",
+      "Perairan Pari Manta & Ikan Mola-Mola",
+      "Suaka Jalak Bali & Tenun Cepuk"
+    ],
+    "history": "Selain kekayaan geologi tebing kapur dan sejarah hubungan maritim Bali–Lombok di Selat Badung, Nusa Penida menjadi kawasan konservasi pulau penting bagi burung jalak bali (Leucopsar rothschildi).",
+    "culture": "Masyarakat Nusa Penida menjaga tradisi pertanian rumput laut, seni tenun cepuk khas Nusa Penida yang bermotif sakral, serta ritual pesisir Nyepi Segara.",
+    "activities": [
+      "Menikmati panorama tebing Kelingking & Broken Beach",
+      "Snorkeling bersama pari manta di Manta Bay (cuaca aman)",
+      "Mengunjungi Pura Goa Giri Putri & sentra tenun cepuk"
+    ],
+    "bestTime": "Mei hingga Oktober saat laut Selat Badung lebih tenang.",
+    "accessTips": "Penyeberangan kapal cepat dari Sanur (±40 menit); ikuti rambu aman tebing dan arus laut kuat.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/nusa-penida",
+    "status": true,
+    "facilities": [
+      "Pelabuhan Sampalan & Banjar Nyuh",
+      "Titik pandang tebing berpagar",
+      "Sentra konservasi Jalak Bali",
+      "Pelayanan tur darat dan laut"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Area pelataran pandang atas tebing Kelingking dan Crystal Bay datar setelah turun kendaraan; jalur turun menuju dasar pantai curam dengan tangga sempit.",
+      "guidingPathInfo": "Patuhi pembatas aman tebing dan rambu peringatan arus laut kuat.",
+      "terrainLevel": "Menantang",
+      "notes": "Tidak semua pantai aman untuk berenang karena ombak Samudra Hindia yang besar; utamakan observasi dari titik aman."
+    },
+    "sources": [
+      {
+        "label": "Profil Pariwisata & Konservasi Nusa Penida Klungkung (Kurasi Awal)",
+        "reference": "Dinas Pariwisata Kabupaten Klungkung",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Benteng Tebing Kapur & Kain Cepuk Penida",
+      "chapters": [
+        {
+          "id": "np-1",
+          "title": "Bab 1 — Bentang Karst Samudra",
+          "durationSec": 7,
+          "visualScene": "marine",
+          "caption": "Gelombang laut selatan membentuk tebing-tebing batu gamping dramatis seperti tanjung Kelingking dan lengkung batu Broken Beach.",
+          "narration": "Dipisahkan oleh Selat Badung, Nusa Penida menampilkan tebing kapur menjulang dan perairan dalam tempat pari manta berenang bebas.",
+          "highlightFact": "Perairan Nusa Penida menjadi titik pengamatan ikan mola-mola musiman."
+        },
+        {
+          "id": "np-2",
+          "title": "Bab 2 — Kain Cepuk & Jalak Bali",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Tenun cepuk Nusa Penida berpola geometris rumit hanya dipakai pada upacara khusus, sementara hutan pulau melindungi jalak bali.",
+          "narration": "Keindahan Nusa Penida tidak hanya di tepi tebingnya, tetapi juga pada usaha warga melindungi burung jalak bali dan tradisi tenun cepuk.",
+          "highlightFact": "Nyepi Segara adalah hari hening tahunan saat aktivitas laut dihentikan demi keseimbangan alam."
+        }
+      ]
+    }
+  },
+  {
+    "id": 23,
+    "slug": "gunung-rinjani",
+    "name": "Gunung Rinjani",
+    "regionId": "bali-nusa-tenggara",
+    "region": "Bali & Nusa Tenggara",
+    "province": "Nusa Tenggara Barat",
+    "latitude": -8.4113,
+    "longitude": 116.4573,
+    "category": [
+      "Alam",
+      "Geopark",
+      "Konservasi"
+    ],
+    "summary": "Gunung api tertinggi kedua di Indonesia dengan danau kaldera Segara Anak dan Geopark Rinjani di Pulau Lombok.",
+    "description": "Menjulang setinggi 3.726 meter di atas permukaan laut, Taman Nasional Gunung Rinjani memayungi kaldera luas berisi Danau Segara Anak yang berwarna biru kehijauan serta kerucut Gunung Barujari.",
+    "highlights": [
+      "Danau Kaldera Segara Anak",
+      "Rinjani-Lombok UNESCO Global Geopark",
+      "Lembah Sembalun & Desa Adat Senaru"
+    ],
+    "history": "Letusan besar Samalas purba sekitar tahun 1257 membentuk kaldera raksasa Rinjani yang kini menjadi bagian penting jaringan Rinjani-Lombok UNESCO Global Geopark.",
+    "culture": "Masyarakat adat Sasak di Desa Sembalun dan Senaru memandang Rinjani sebagai gunung suci; jalur tradisional seperti Desa Adat Beleq menyimpan arsitektur Sasak kuno.",
+    "activities": [
+      "Pendakian resmi via Sembalun/Senaru dengan e-Rinjani",
+      "Wisata lembah & Bukit Selong Sembalun (tanpa mendaki puncak)",
+      "Menjelajah Air Terjun Sendang Gile & Tiu Kelep"
+    ],
+    "bestTime": "April hingga November (jalur pendakian biasanya tutup saat puncak musim hujan Jan–Mar).",
+    "accessTips": "Wajib registrasi daring e-Rinjani, gunakan pemandu resmi, dan patuhi aturan bawa turun sampah.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/gunung-rinjani",
+    "status": true,
+    "facilities": [
+      "Pusat informasi pendakian Sembalun & Senaru",
+      "Registrasi e-Rinjani resmi",
+      "Desa wisata adat kaki gunung",
+      "Tim pemandu dan porter berlisensi"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Area lembah desa wisata Sembalun dan sudut pandang Bukit Selong datar dan ramah kendaraan; pendakian gunung bersifat ekstrem dan tidak untuk kursi roda.",
+      "guidingPathInfo": "Wajib registrasi daring e-Rinjani serta memakai pemandu resmi untuk pendakian.",
+      "terrainLevel": "Menantang",
+      "notes": "Pelajari informasi cuaca dan kuota harian taman nasional; jalur kadang ditutup pada musim hujan lebat."
+    },
+    "sources": [
+      {
+        "label": "Rinjani-Lombok UNESCO Global Geopark (Kurasi Awal)",
+        "reference": "Balai Taman Nasional Gunung Rinjani",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Kaldera Segara Anak & Lembah Sembalun",
+      "chapters": [
+        {
+          "id": "rj-1",
+          "title": "Bab 1 — Letusan Samalas & Danau di Puncak",
+          "durationSec": 7,
+          "visualScene": "volcano",
+          "caption": "Danau Segara Anak terbentuk di dalam kaldera raksasa pada ketinggian lebih dari dua ribu meter.",
+          "narration": "Di Pulau Lombok, Gunung Rinjani menyimpan danau kaldera Segara Anak yang namanya berarti 'anak lautan' karena luas dan warna birunya.",
+          "highlightFact": "Ketinggian puncak Rinjani mencapai 3.726 mdpl."
+        },
+        {
+          "id": "rj-2",
+          "title": "Bab 2 — Kaki Gunung Penuh Budaya",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Pengunjung tanpa mendaki tetap dapat belajar tradisi tenun dan rumah adat di Lembah Sembalun dan Senaru.",
+          "narration": "Di kaki Rinjani, warga Sembalun dan Senaru merawat tradisi tenun, pertanian dataran tinggi, dan aturan kelestarian lingkungan bebas sampah.",
+          "highlightFact": "Program bawa turun sampah diterapkan ketat bagi semua pendaki Rinjani."
+        }
+      ]
+    }
+  },
+  {
+    "id": 24,
+    "slug": "taman-nasional-komodo",
+    "legacySlugs": [
+      "tn-komodo"
+    ],
+    "name": "Taman Nasional Komodo",
+    "regionId": "bali-nusa-tenggara",
+    "region": "Bali & Nusa Tenggara",
+    "province": "Nusa Tenggara Timur",
+    "latitude": -8.5434,
+    "longitude": 119.4832,
+    "category": [
+      "Alam",
+      "Konservasi",
+      "Bahari"
+    ],
+    "summary": "Situs Warisan Dunia habitat asli kadal purba Varanus komodoensis, savana Pulau Padar, dan perairan kaya arus Flores.",
+    "description": "Mencakup Pulau Komodo, Pulau Rinca, Pulau Padar, dan perairan sekitarnya di Manggarai Barat, taman nasional ini menggabungkan sabana kering berbukit terjal dengan terumbu karang sangat kaya.",
+    "highlights": [
+      "Habitat Alami Varanus komodoensis",
+      "Puncak Savana Pulau Padar",
+      "Pantai Pasir Merah Muda & Manta Point"
+    ],
+    "history": "Ditetapkan sebagai taman nasional pada 1980 dan menjadi Situs Warisan Dunia UNESCO pada 1991 untuk melindungi populasi alami komodo beserta ekosistem pulau kering Wallacea.",
+    "culture": "Penduduk asli Kampung Komodo (Ata Modo) dan masyarakat pesisir Labuan Bajo memiliki legenda persaudaraan antara manusia dan 'Sebae' atau 'Ora' (komodo) sehingga hidup berdampingan.",
+    "activities": [
+      "Trekking pengamatan komodo di Loh Liang/Loh Buaya dengan ranger",
+      "Mendaki titik pandang Pulau Padar saat fajar",
+      "Snorkeling di Pink Beach & Taka Makassar"
+    ],
+    "bestTime": "April hingga November (April–Juni lanskap hijau, Agu–Okt sabana keemasan).",
+    "accessTips": "Berangkat dari Pelabuhan Labuan Bajo; wajib didampingi ranger dan ikuti aturan jarak aman.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/taman-nasional-komodo",
+    "status": true,
+    "facilities": [
+      "Pelabuhan Labuan Bajo",
+      "Pos pengamatan Loh Liang & Loh Buaya",
+      "Ranger pemandu wajib",
+      "Jalur boardwalk pengamatan satwa"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Area dermaga dan elevated boardwalk modern di Loh Buaya Pulau Rinca membantu pengunjung berkebutuhan khusus melihat habitat komodo dengan aman.",
+      "guidingPathInfo": "Pendampingan ranger bersertifikat diwajibkan bagi seluruh pengunjung di setiap jalur.",
+      "terrainLevel": "Sedang",
+      "notes": "Gunakan tabir surya ramah lingkungan, topi pelindung panas, dan ikuti seluruh instruksi keselamatan ranger."
+    },
+    "sources": [
+      {
+        "label": "UNESCO World Heritage Site — Komodo National Park (Kurasi Awal)",
+        "reference": "Balai TN Komodo",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Legenda Sebae & Konservasi Pulau Kering Wallacea",
+      "chapters": [
+        {
+          "id": "km-1",
+          "title": "Bab 1 — Penguasa Savana Purba",
+          "durationSec": 7,
+          "visualScene": "forest",
+          "caption": "Di antara sabana bukit karang dan hutan lontar NTT, komodo menempati puncak rantai makanan pulau.",
+          "narration": "Di ujung barat Flores, Taman Nasional Komodo melindungi Varanus komodoensis, kadal terbesar di bumi yang bertahan sejak zaman purba.",
+          "highlightFact": "Nama lokal komodo oleh masyarakat adat adalah 'Ora'."
+        },
+        {
+          "id": "km-2",
+          "title": "Bab 2 — Pulau Padar & Pantai Pink",
+          "durationSec": 7,
+          "visualScene": "marine",
+          "caption": "Empat teluk Pulau Padar dan pasir kemerahan hasil pecahan koral foraminifera menciptakan lanskap unik.",
+          "narration": "Di balik daratan sabananya, terumbu karang perairan Komodo menjadi jalur migrasi pari manta dan sumber pasir merah muda alami.",
+          "highlightFact": "Warna merah muda pasir berasal dari campuran pasir putih dengan cangkang mikroorganisme laut berwarna merah."
+        }
+      ]
+    }
+  },
+  {
+    "id": 25,
+    "slug": "danau-kelimutu",
+    "name": "Danau Kelimutu",
+    "regionId": "bali-nusa-tenggara",
+    "region": "Bali & Nusa Tenggara",
+    "province": "Nusa Tenggara Timur",
+    "latitude": -8.7654,
+    "longitude": 121.8141,
+    "category": [
+      "Alam",
+      "Budaya"
+    ],
+    "summary": "Tiga danau kawah vulkanik di puncak Gunung Kelimutu Flores yang warnanya dapat berubah alami sepanjang waktu.",
+    "description": "Berada di Kabupaten Ende, Pulau Flores, Taman Nasional Kelimutu memiliki tiga danau kawah berdekatan dengan warna yang berbeda satu sama lain dan sering berubah dari biru, hijau, hingga cokelat kemerahan.",
+    "highlights": [
+      "Tiga Danau Kawah Berubah Warna",
+      "Sunrise Monumen Puncak Kelimutu",
+      "Tradisi Ritual Pati Ka Suku Lio"
+    ],
+    "history": "Mulai dikenal luas secara internasional sejak awal abad ke-20 dan ditetapkan sebagai kawasan taman nasional pada 1992 untuk melindungi flora endemik Pegunungan Flores serta tiga kawahnya.",
+    "culture": "Masyarakat adat suku Lio di Desa Moni dan Koanara menyelenggarakan ritual tahunan Pati Ka Du'a Bapu Ata Mata sebagai ungkapan syukur dan penghormatan kepada arwah leluhur.",
+    "activities": [
+      "Menyaksikan fajar di puncak Kelimutu",
+      "Mengunjungi Desa Wisata Moni & sentra tenun ikat Lio",
+      "Mendengarkan kicauan burung endemik Garugiwa"
+    ],
+    "bestTime": "Mei hingga Oktober saat langit pagi puncak lebih jernih.",
+    "accessTips": "Menginap di Desa Moni (±45 menit dari Ende) agar mudah berangkat pukul 04.30 WITA; siapkan jaket hangat dan senter.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/danau-kelimutu",
+    "status": true,
+    "facilities": [
+      "Pos gerbang Moni & area parkir",
+      "Jalur setapak beraspal dan tangga batu",
+      "Gardu pandang puncak",
+      "Homestay & galeri tenun ikat Lio"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Jalan beraspal berlanjut dari tempat parkir menuju sebagian jalur taman, namun titik pandang puncak utama memerlukan menaiki puluhan anak tangga.",
+      "guidingPathInfo": "Tersedia papan informasi makna tiga danau dan penjelasan ilmiah perubahan warna.",
+      "terrainLevel": "Sedang",
+      "notes": "Datang menjelang fajar sebelum kabut tebal menyelimuti kawah; bawa jaket hangat."
+    },
+    "sources": [
+      {
+        "label": "Balai Taman Nasional Kelimutu Flores (Kurasi Awal)",
+        "reference": "Profil Ekowisata Ende NTT",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Tiga Kawah, Mineral Bumi & Tradisi Lio",
+      "chapters": [
+        {
+          "id": "kl-s1",
+          "title": "Bab 1 — Kimia Alami Dasar Kawah",
+          "durationSec": 7,
+          "visualScene": "volcano",
+          "caption": "Meski berada pada satu gunung api yang sama, tiap kawah Kelimutu memiliki komposisi mineral dan gas vulkanik berbeda.",
+          "narration": "Perubahan warna air Kelimutu terjadi secara ilmiah akibat reaksi oksidasi mineral terlarut dan aktivitas fumarol di dasar masing-masing kawah.",
+          "highlightFact": "Ketiga danau bernama Tiwu Ata Mbupu, Tiwu Nuwa Muri Koo Fai, dan Tiwu Ata Polo."
+        },
+        {
+          "id": "kl-s2",
+          "title": "Bab 2 — Ritual Pati Ka Suku Lio",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Tenun ikat Lio berwarna bumi melengkapi upacara adat menghormati kesatuan alam dan leluhur.",
+          "narration": "Bagi masyarakat adat Lio, Kelimutu adalah tempat suci yang dirawat melalui upacara Pati Ka serta kelestarian tenun ikat tradisional.",
+          "highlightFact": "Burung endemik Flores seperti garugiwa sering terdengar berkicau di hutan sekitar kawah."
+        }
+      ]
+    }
+  },
+  {
+    "id": 26,
+    "slug": "raja-ampat",
+    "name": "Raja Ampat",
+    "regionId": "maluku-papua",
+    "region": "Maluku & Papua",
+    "province": "Papua Barat Daya",
+    "latitude": -0.5067,
+    "longitude": 130.5204,
+    "category": [
+      "Alam",
+      "Bahari",
+      "Geopark"
+    ],
+    "summary": "Kepulauan karst zamrud dengan keanekaragaman karang laut tertinggi di dunia serta kampung adat Arborek dan Piaynemo.",
+    "description": "Terdiri atas empat pulau besar—Waigeo, Batanta, Salawati, dan Misool—beserta lebih dari seribu pulau karst kecil, Raja Ampat menjadi ikon wisata bahari dan geopark dunia dari Papua Barat Daya.",
+    "highlights": [
+      "Laguna Karst Piaynemo & Wayag",
+      "75% Spesies Karang Dunia",
+      "Desa Wisata Adat Arborek & Tradisi Sasi"
+    ],
+    "history": "Nama Raja Ampat berakar dari cerita rakyat empat raja penguasa pulau. Sejak 2000-an, riset ilmiah membuktikan perairan ini memiliki konsentrasi spesies karang keras dan ikan karang tertinggi di planet.",
+    "culture": "Masyarakat adat menjaga kawasan laut melalui tradisi Sasi serta mengembangkan desa wisata budaya seperti Kampung Arborek dengan seni tari Cenderawasih dan anyaman daun pandan.",
+    "activities": [
+      "Mendaki anjungan kayu Piaynemo",
+      "Snorkeling ramah karang di Kampung Arborek & Yenbuba",
+      "Pengamatan Cenderawasih Merah di Waigeo"
+    ],
+    "bestTime": "Oktober hingga April ketika angin selatan mereda dan perairan sangat tenang.",
+    "accessTips": "Berangkat dari Sorong ke Waisai dengan kapal cepat (±2 jam); miliki Kartu Jasa Lingkungan Konservasi resmi.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/raja-ampat",
+    "status": true,
+    "facilities": [
+      "Pelabuhan Waisai",
+      "Tangga kayu titik pandang Piaynemo",
+      "Homestay masyarakat lokal",
+      "Pos Kartu Jasa Lingkungan Konservasi"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Dermaga desa wisata seperti Arborek memiliki jalur jalan kampung yang rata; puncak pengamatan Piaynemo dan Wayag diakses melalui ratusan anak tangga kayu/batu karst.",
+      "guidingPathInfo": "Tersedia pemandu kampung adat dan informasi aturan Sasi laut.",
+      "terrainLevel": "Menantang",
+      "notes": "Gunakan kapal resmi dan patuhi zona konservasi bebas penangkapan ikan."
+    },
+    "sources": [
+      {
+        "label": "UNESCO Global Geopark Raja Ampat (Kurasi Awal)",
+        "reference": "UPTD Kawasan Konservasi Perairan Raja Ampat",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Pusat Karang Dunia & Kearifan Adat Sasi",
+      "chapters": [
+        {
+          "id": "ra-s1",
+          "title": "Bab 1 — Jantung Keanekaragaman Hayati Laut",
+          "durationSec": 7,
+          "visualScene": "marine",
+          "caption": "Lebih dari 75 persen spesies terumbu karang yang dikenal di dunia dapat dijumpai di perairan Raja Ampat.",
+          "narration": "Di ujung barat Pulau Papua, gugusan karst Raja Ampat menaungi taman laut paling beragam di dunia dan tempat bermain pari manta.",
+          "highlightFact": "Mencakup kawasan Taman Pulau Kecil Misool hingga Teluk Kabui dan Wayag."
+        },
+        {
+          "id": "ra-s2",
+          "title": "Bab 2 — Sasi & Desa Wisata Arborek",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Aturan adat Sasi menutup area laut tertentu pada musim tertentu agar stok ikan tetap melimpah.",
+          "narration": "Kelestarian laut Raja Ampat berakar kuat pada hukum adat Sasi dan pengelolaan homestay oleh masyarakat adat setempat.",
+          "highlightFact": "Anyaman topi khas Arborek dibuat dari daun pandan laut oleh ibu-ibu kampung."
+        }
+      ]
+    }
+  },
+  {
+    "id": 27,
+    "slug": "taman-nasional-teluk-cenderawasih",
+    "legacySlugs": [
+      "teluk-cenderawasih"
+    ],
+    "name": "Taman Nasional Teluk Cenderawasih",
+    "regionId": "maluku-papua",
+    "region": "Maluku & Papua",
+    "province": "Papua Barat / Papua",
+    "latitude": -2.4167,
+    "longitude": 134.8167,
+    "category": [
+      "Alam",
+      "Bahari",
+      "Konservasi"
+    ],
+    "summary": "Taman nasional laut terbesar di Indonesia yang dikenal sebagai habitat ramah hiu paus (Rhincodon typus) di perairan Nabire dan Kwatisore.",
+    "description": "Membentang di antara Teluk Wondama dan Nabire, Teluk Cenderawasih memiliki ekosistem terumbu karang, padang lamun, hutan mangrove, dan pulau-pulau kecil yang tenang.",
+    "highlights": [
+      "Taman Nasional Laut Terluas Indonesia",
+      "Pengamatan Alami Hiu Paus Kwatisore",
+      "Terumbu Karang & Pulau Roon"
+    ],
+    "history": "Ditetapkan sejak 1993 sebagai cagar laut dan menjadi taman nasional perairan terluas di Indonesia, terkenal pula berkat kemunculan alami hiu paus yang berinteraksi di sekitar bagan nelayan.",
+    "culture": "Nelayan tradisional menggunakan perahu bagan tetap dan mematuhi kode etik interaksi jarak aman tanpa menyentuh tubuh hiu paus.",
+    "activities": [
+      "Pengamatan hiu paus sesuai kode etik di Kwatisore",
+      "Snorkeling di Pulau Rumberpon & Pulau Roon",
+      "Mengunjungi sumber air panas alami pesisir"
+    ],
+    "bestTime": "Mei hingga Oktober saat perairan teluk sangat teduh.",
+    "accessTips": "Akses via Bandara Douw Aturure Nabire atau Manokwari–Wasior; dilarang menyentuh hiu paus atau memakai kilat kamera.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/taman-nasional-teluk-cenderawasih",
+    "status": true,
+    "facilities": [
+      "Akses pelabuhan Nabire & Wasior",
+      "Pos pemantauan taman nasional",
+      "Kapal riset & wisata berizin",
+      "Pondok singgah pesisir"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Perjalanan dilakukan dengan kapal laut; wisatawan berkursi roda dapat menyaksikan hiu paus langsung dari geladak kapal dan bagan yang cukup luas.",
+      "guidingPathInfo": "Tersedia penjelasan kode etik pengamatan hiu paus (jarak minimal, tanpa kilat kamera).",
+      "terrainLevel": "Sedang",
+      "notes": "Hormati larangan menyentuh hiu paus atau berenang memotong jalur renangnya."
+    },
+    "sources": [
+      {
+        "label": "Balai Besar Taman Nasional Teluk Cenderawasih (Kurasi Awal)",
+        "reference": "Profil Konservasi Laut Papua",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Raksasa Lembut di Teluk Terluas Indonesia",
+      "chapters": [
+        {
+          "id": "tc-1",
+          "title": "Bab 1 — Hiu Paus di Sekitar Bagan",
+          "durationSec": 7,
+          "visualScene": "marine",
+          "caption": "Ikan terbesar di laut ini memakan plankton dan ikan kecil di sekitar bagan apung nelayan Kwatisore.",
+          "narration": "Di perairan tenang Teluk Cenderawasih, hiu paus berbintik putih muncul alami mencari ikan puri kecil di sekitar bagan nelayan lokal.",
+          "highlightFact": "Luas Taman Nasional Teluk Cenderawasih mencapai lebih dari 1,4 juta hektare."
+        },
+        {
+          "id": "tc-2",
+          "title": "Bab 2 — Kode Etik Pengamatan",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Menjaga jarak aman minimal 3 meter dari tubuh dan 4 meter dari ekor menjaga kenyamanan satwa.",
+          "narration": "Wisatawan diajarkan untuk hanya mengamati dengan tenang tanpa menyentuh, agar hiu paus tetap nyaman kembali ke teluk.",
+          "highlightFact": "Setiap hiu paus memiliki pola titik unik bagaikan sidik jari."
+        }
+      ]
+    }
+  },
+  {
+    "id": 28,
+    "slug": "kepulauan-banda",
+    "name": "Kepulauan Banda",
+    "regionId": "maluku-papua",
+    "region": "Maluku & Papua",
+    "province": "Maluku",
+    "latitude": -4.5253,
+    "longitude": 129.8981,
+    "category": [
+      "Budaya",
+      "Sejarah",
+      "Bahari"
+    ],
+    "summary": "Gugusan pulau bersejarah Jalur Rempah dunia di Laut Banda dengan Benteng Belgica, kebun pala, dan Gunung Api Banda.",
+    "description": "Kepulauan Banda di Maluku Tengah memadukan sejarah perdagangan pala dunia yang dramatis, arsitektur benteng kolonial abad ke-17, dan terumbu karang vulkanik yang pulih cepat.",
+    "highlights": [
+      "Benteng Belgica & Sejarah Jalur Rempah",
+      "Kebun Pala Tradisional Banda Neira",
+      "Karang Aliran Lava Gunung Api Banda"
+    ],
+    "history": "Selama ratusan tahun, Kepulauan Banda adalah satu-satunya penghasil pala dunia, memicu pelayaran lintas samudra dari Nusantara, Timur Tengah, hingga Eropa dan meninggalkan situs Benteng Belgica, Nassau, dan Istana Mini.",
+    "culture": "Masyarakat Banda Neira melestarikan tari Cakalele, perlombaan perahu adat Kora-Kora, serta tradisi kuliner manisan dan sirup pala.",
+    "activities": [
+      "Menelusuri Benteng Belgica & Rumah Budaya Banda",
+      "Snorkeling di Lava Flow Gunung Api Banda & Pulau Hatta",
+      "Tur kebun pala serta kuliner sirup pala"
+    ],
+    "bestTime": "Maret–April dan Oktober–November saat Laut Banda paling teduh.",
+    "accessTips": "Akses dari Ambon dengan kapal cepat, kapal PELNI, atau penerbangan perintis; periksa jadwal musiman sebelum berangkat.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/kepulauan-banda",
+    "status": true,
+    "facilities": [
+      "Pelabuhan Banda Neira",
+      "Museum Rumah Budaya Banda",
+      "Situs Benteng Belgica",
+      "Homestay bangunan heritage"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Jalan kota kecil Banda Neira rata dan tenang; masuk ke dinding atas Benteng Belgica menggunakan tangga batu bersejarah.",
+      "guidingPathInfo": "Tersedia pemandu sejarah lokal yang mengisahkan jejak Jalur Rempah.",
+      "terrainLevel": "Sedang",
+      "notes": "Pencapaian ke Banda Neira bergantung jadwal kapal PELNI atau penerbangan perintis dari Ambon sesuai musim."
+    },
+    "sources": [
+      {
+        "label": "UNESCO Tentative List — Banda Islands (Kurasi Awal)",
+        "reference": "Direktorat Pelestarian Cagar Budaya & Jalur Rempah",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Pala Emas & Kisah Jalur Rempah Maluku",
+      "chapters": [
+        {
+          "id": "bd-s1",
+          "title": "Bab 1 — Ketika Pala Lebih Berharga dari Emas",
+          "durationSec": 7,
+          "visualScene": "heritage",
+          "caption": "Buah pala dan fulinya dari Banda pernah menjadi komoditas paling dicari pedagang dunia.",
+          "narration": "Dari kebun-kebun hijau di lereng Banda Neira dan Pulau Run, biji pala berlayar ribuan mil menghubungkan Maluku dengan sejarah dunia.",
+          "highlightFact": "Pulau Run pernah ditukar dalam perjanjian bersejarah abad ke-17."
+        },
+        {
+          "id": "bd-s2",
+          "title": "Bab 2 — Benteng Belgica & Karang Gunung Api",
+          "durationSec": 7,
+          "visualScene": "marine",
+          "caption": "Di bawah bayangan Benteng Belgica, terumbu karang di aliran lava Gunung Api Banda tumbuh subur luar biasa.",
+          "narration": "Kini Kepulauan Banda memeluk sejarahnya sekaligus menjaga teluk yang menjadi rumah karang sehat dan atraksi perahu adat Kora-Kora.",
+          "highlightFact": "Karang di bekas aliran lava 1988 pulih menjadi salah satu titik selam terbaik."
+        }
+      ]
+    }
+  },
+  {
+    "id": 29,
+    "slug": "pantai-ora",
+    "name": "Pantai Ora",
+    "regionId": "maluku-papua",
+    "region": "Maluku & Papua",
+    "province": "Maluku",
+    "latitude": -2.9718,
+    "longitude": 129.1528,
+    "category": [
+      "Alam",
+      "Bahari"
+    ],
+    "summary": "Teluk tenang berair kristal di utara Pulau Seram yang berpadu dengan tebing karst Taman Nasional Manusela.",
+    "description": "Terletak di Desa Saleman, Pulau Seram, Maluku Tengah, Pantai Ora terkenal dengan deretan pondok kayu di atas air jernih dan latar belakang hutan tebing kapur hijau Taman Nasional Manusela.",
+    "highlights": [
+      "Pondok Kayu di Atas Teluk Air Kristal",
+      "Tebing Hatupia & Gua Burung Lusiala",
+      "Latar Taman Nasional Manusela"
+    ],
+    "history": "Dikembangkan bersama masyarakat Negeri Saleman sebagai kawasan ekowisata teluk yang memadukan keindahan pantai dengan pengamatan burung endemik Seram.",
+    "culture": "Warga Negeri Saleman menjaga kearifan adat Pela Gandong khas Maluku serta seni menyambut tamu dengan kuliner sagu dan ikan bakar segar.",
+    "activities": [
+      "Snorkeling di terumbu dangkal Teluk Saleman",
+      "Menyaksikan burung Lusiala keluar dari tebing gua saat senja",
+      "Mengunjungi Mata Air Belanda di sisi tebing"
+    ],
+    "bestTime": "April hingga Oktober dengan air teluk jernih dan tenang.",
+    "accessTips": "Berangkat dari Pelabuhan Tulehu Ambon menuju Amahai (Pulau Seram), lalu lanjut jalur darat ke Desa Saleman (±2 jam).",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/pantai-ora",
+    "status": true,
+    "facilities": [
+      "Dermaga Desa Saleman",
+      "Pondok penginapan di atas laut",
+      "Perahu wisata menuju Mata Air Belanda & Tebing Hatupia",
+      "Pemandu wisata lokal"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Akses antar-spot di teluk mengandalkan perahu motor kecil dan jembatan kayu; suasana sangat tenang dan tidak ramai kendaraan.",
+      "guidingPathInfo": "Warga lokal mendampingi wisatawan selama tur teluk dan pengamatan burung senja.",
+      "terrainLevel": "Sedang",
+      "notes": "Waktu tempuh dari Ambon melibatkan penyeberangan feri ke Pulau Seram dan jalur darat lintas pegunungan."
+    },
+    "sources": [
+      {
+        "label": "Profil Pariwisata Pulau Seram & Maluku Tengah (Kurasi Awal)",
+        "reference": "Dinas Pariwisata Provinsi Maluku",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Kristal Teluk Saleman & Tebing Manusela",
+      "chapters": [
+        {
+          "id": "po-1",
+          "title": "Bab 1 — Pertemuan Karst dan Laut Tenang",
+          "durationSec": 7,
+          "visualScene": "marine",
+          "caption": "Air teluk di Desa Saleman memungkinkan wisatawan melihat karang dan ikan hias langsung dari atas dermaga kayu.",
+          "narration": "Berada di pelukan tebing kapur Taman Nasional Manusela, Pantai Ora menawarkan kejernihan laut bagaikan cermin alami di Pulau Seram.",
+          "highlightFact": "Di sekitar Tebing Hatupia terdapat sumber mata air tawar dingin yang bermuara langsung ke laut."
+        },
+        {
+          "id": "po-2",
+          "title": "Bab 2 — Burung Lusiala & Tradisi Saleman",
+          "durationSec": 7,
+          "visualScene": "forest",
+          "caption": "Menjelang petang di gua tebing dekat Saleman, kawanan burung endemik kembali ke sarang batu kapur.",
+          "narration": "Penduduk Negeri Saleman menjaga harmoni antara wisata pantai dan kelestarian hutan Seram yang kaya burung endemik Maluku.",
+          "highlightFact": "Semangat persaudaraan adat Pela Gandong menjadi jiwa keramahan warga Maluku."
+        }
+      ]
+    }
+  },
+  {
+    "id": 30,
+    "slug": "danau-sentani",
+    "name": "Danau Sentani",
+    "regionId": "maluku-papua",
+    "region": "Maluku & Papua",
+    "province": "Papua",
+    "latitude": -2.6075,
+    "longitude": 140.5784,
+    "category": [
+      "Alam",
+      "Budaya"
+    ],
+    "summary": "Danau vulkanik-tektonik luas di kaki Pegunungan Cyclops dengan kampung atas air dan tradisi lukisan kulit kayu Kampung Asei.",
+    "description": "Terletak tidak jauh dari Jayapura, Danau Sentani dihiasi sekitar dua puluh pulau kecil berpenghuni termasuk Pulau Asei, Ayapo, dan Putali di bawah lindungan lereng hijau Pegunungan Cyclops.",
+    "highlights": [
+      "Lukisan Kulit Kayu Khombow Pulau Asei",
+      "Bukit Tungku Wiri & Panorama Pegunungan Cyclops",
+      "Tradisi Perahu & Kuliner Papeda Kuah Kuning"
+    ],
+    "history": "Masyarakat Sentani telah bermukim di tepi danau dan pulau-pulau kecilnya selama berabad-abad, meninggalkan peninggalan batu megalitik Tutari serta tradisi gerabah dan seni lukis kulit kayu.",
+    "culture": "Kampung Asei terkenal dengan lukisan kulit kayu 'Khombow' bermotif spiral khas Sentani, tarian penyambutan di atas perahu, dan olahan ikan gabus serta papeda kuah kuning.",
+    "activities": [
+      "Menyeberang ke Pulau Seni Asei melihat lukisan kulit kayu",
+      "Menikmati pemandangan sabana Bukit Tungku Wiri",
+      "Menikmati kuliner khas papeda & ikan gabus sentani"
+    ],
+    "bestTime": "Mei hingga Oktober saat cuaca cerah dengan panorama Pegunungan Cyclops jelas.",
+    "accessTips": "Berjarak ±15 menit dari Bandara Sentani Jayapura; gunakan perahu resmi dermaga Khalkote menuju Pulau Asei.",
+    "video_url": "",
+    "thumbnail_url": "",
+    "image_gallery": [
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      },
+      {
+        "url": "",
+        "alt": "",
+        "caption": ""
+      }
+    ],
+    "qr_url": "https://nusanimatour.id/destinasi/danau-sentani",
+    "status": true,
+    "facilities": [
+      "Dermaga Khalkote",
+      "Galeri lukisan kulit kayu Pulau Asei",
+      "Bukit Tungku Wiri",
+      "Rumah makan tepi danau"
+    ],
+    "accessibility": {
+      "wheelchairInfo": "Area dermaga wisata Khalkote dan taman tepi danau memiliki jalur beraspal datar; penyeberangan ke Pulau Asei menggunakan perahu kayu dalam waktu ~10 menit.",
+      "guidingPathInfo": "Pengelola kampung seni Asei menyambut rombongan dengan penjelasan makna setiap motif lukisan kulit kayu.",
+      "terrainLevel": "Mudah",
+      "notes": "Lokasi sangat strategis karena berdekatan dengan Bandara Sentani Jayapura."
+    },
+    "sources": [
+      {
+        "label": "Profil Budaya Sentani & Cagar Alam Cyclops (Kurasi Awal)",
+        "reference": "Dinas Kebudayaan dan Pariwisata Provinsi Papua",
+        "year": "2024"
+      }
+    ],
+    "storytelling": {
+      "title": "Kanvas Kulit Kayu Asei & Kaki Gunung Cyclops",
+      "chapters": [
+        {
+          "id": "sn-1",
+          "title": "Bab 1 — Dua Puluh Pulau di Atas Danau",
+          "durationSec": 7,
+          "visualScene": "lake",
+          "caption": "Danau Sentani menjadi sumber pangan, transportasi perahu, dan ruang budaya bagi puluhan kampung adat di Jayapura.",
+          "narration": "Terbentang di kaki Pegunungan Cyclops, Danau Sentani memadukan perbukitan sabana hijau dengan pulau-pulau kampung yang penuh karya seni.",
+          "highlightFact": "Menampung puluhan spesies ikan air tawar termasuk ikan gabus sentani endemik."
+        },
+        {
+          "id": "sn-2",
+          "title": "Bab 2 — Seni Lukis Kulit Kayu Khombow",
+          "durationSec": 7,
+          "visualScene": "culture",
+          "caption": "Seniman Kampung Asei melukis di atas kulit pohon kombhouw menggunakan pewarna alami tanah liat dan arang.",
+          "narration": "Setiap goresan garis lengkung pada lukisan kulit kayu Asei menuturkan kisah persatuan klan, ekosistem danau, serta rasa syukur masyarakat Sentani.",
+          "highlightFact": "Motif utama sering terinspirasi dari riak air danau, ikan, dan bentuk perisai tradisional."
+        }
+      ]
+    }
+  }
+]

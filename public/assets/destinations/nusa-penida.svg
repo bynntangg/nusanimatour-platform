@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Nusa Penida">
+  <defs>
+    <linearGradient id="sky-nusa-penida" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="65%" stop-color="#0284c7" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#0c4a6e" stop-opacity="0.85" />
+    </linearGradient>
+    <linearGradient id="sun-nusa-penida" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky-nusa-penida)" />
+  <circle cx="620" cy="112" r="52" fill="url(#sun-nusa-penida)" opacity="0.9" />
+  <circle cx="620" cy="112" r="72" fill="#fef3c7" opacity="0.22" />
+  
+      <path d="M0 285 Q180 250 360 285 T760 285 L800 450 L0 450 Z" fill="#0369a1" opacity="0.82" />
+      <path d="M110 280 Q150 205 215 245 Q265 185 315 280 Z" fill="#134e3a" />
+      <path d="M510 280 Q560 195 620 250 Q670 210 705 280 Z" fill="#0f766e" />
+      <path d="M0 330 Q200 305 400 330 T800 330 L800 450 L0 450 Z" fill="#0284c7" opacity="0.65" />
+      <circle cx="230" cy="365" r="22" fill="#f59e0b" opacity="0.75" />
+      <circle cx="268" cy="378" r="14" fill="#fb7185" opacity="0.8" />
+      <path d="M460 266 L520 266 L505 282 L475 282 Z" fill="#fef3c7" />
+      <path d="M490 232 L490 266 L516 254 Z" fill="#9333ea" />
+    
+  <rect x="28" y="26" width="160" height="30" rx="15" fill="rgba(19,78,58,0.88)" />
+  <text x="108" y="46" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#fef3c7">BALI &amp; NUSA TENGGARA</text>
+  <rect x="28" y="388" width="744" height="42" rx="10" fill="rgba(15,23,20,0.72)" />
+  <text x="46" y="414" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#ffffff">Nusa Penida</text>
+  <text x="754" y="414" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#fde68a">Bali</text>
+</svg>

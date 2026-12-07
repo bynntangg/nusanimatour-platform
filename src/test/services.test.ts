@@ -1,0 +1,194 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  BADGES,
+  DESTINATIONS,
+  EVENTS,
+  LEVEL_THRESHOLDS,
+  QUESTS,
+  REGIONS,
+  filterDestinations,
+  getDestinationBySlug,
+  getDestinationsByRegion,
+  getNearbyDestinations,
+} from '../services/dataService';
+import {
+  calculateLevelInfo,
+  computeEventStatus,
+  evaluateBadges,
+  syncQuestsFromExplorations,
+} from '../services/progressionService';
+import {
+  STORAGE_KEY,
+  clearProgressState,
+  createDefaultState,
+  loadProgressState,
+  saveProgressState,
+} from '../services/storageService';
+import { generateQrMatrix, generateQrSvgString } from '../utils/qrMatrix';
+
+describe('PRD v2.0 Dataset, QR Matrix, and Quest Engine', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('contains exact 6 regions and 30 v2.0 destination slugs (5 per region)', () => {
+    expect(REGIONS).toHaveLength(6);
+    expect(DESTINATIONS).toHaveLength(30);
+    REGIONS.forEach((r) => {
+      expect(getDestinationsByRegion(r.id)).toHaveLength(5);
+    });
+
+    const expectedSlugs = [
+      'danau-toba',
+      'taman-nasional-gunung-leuser',
+      'candi-borobudur',
+      'bromo',
+      'taman-nasional-ujung-kulon',
+      'taman-nasional-tanjung-puting',
+      'pura-luhur-uluwatu',
+      'taman-nasional-komodo',
+      'raja-ampat',
+      'taman-nasional-teluk-cenderawasih',
+    ];
+    expectedSlugs.forEach((slug) => {
+      const found = getDestinationBySlug(slug);
+      expect(found?.slug).toBe(slug);
+      expect(found?.video_url).toBe('');
+      expect(found?.thumbnail_url).toBe('');
+      expect(found?.image_gallery).toHaveLength(10);
+      expect(found?.image_gallery.every((g) => g.url === '' && g.alt === '' && g.caption === '')).toBe(true);
+    });
+    // Every destination carries 10 empty carousel slots ready for user photos
+    DESTINATIONS.forEach((dest) => {
+      expect(dest.image_gallery).toHaveLength(10);
+    });
+    // Legacy slug alias resolves to canonical v2.0 slug
+    expect(getDestinationBySlug('borobudur')?.slug).toBe('candi-borobudur');
+  });
+
+  it('generates distinct ECC-M QR codes with quiet zones for all 30 destinations (AT-19)', () => {
+    const svgs = new Set<string>();
+    DESTINATIONS.forEach((d) => {
+      const matrix = generateQrMatrix(d.qr_url);
+      expect(matrix.length).toBeGreaterThanOrEqual(21);
+      // Top-left 7x7 finder outer corners are dark
+      expect(matrix[0][0]).toBe(true);
+      expect(matrix[0][6]).toBe(true);
+      expect(matrix[6][0]).toBe(true);
+      const svg = generateQrSvgString(d.qr_url, 4);
+      expect(svg).toContain('<svg');
+      svgs.add(svg);
+    });
+    expect(svgs.size).toBe(30);
+  });
+
+  it('filters destinations and resolves 3 nearby recommendations', () => {
+    expect(filterDestinations('raja ampat')).toHaveLength(1);
+    expect(filterDestinations('', 'sumatera')).toHaveLength(5);
+    const rajaAmpat = getDestinationBySlug('raja-ampat')!;
+    const nearby = getNearbyDestinations(rajaAmpat, 3);
+    expect(nearby).toHaveLength(3);
+    expect(nearby.every((n) => n.slug !== rajaAmpat.slug)).toBe(true);
+  });
+
+  it('calculates levels and prevents duplicate quest XP on repeated explorations', () => {
+    expect(calculateLevelInfo(0, LEVEL_THRESHOLDS).level).toBe(1);
+    expect(calculateLevelInfo(200, LEVEL_THRESHOLDS).level).toBe(2);
+    expect(calculateLevelInfo(1100, LEVEL_THRESHOLDS).level).toBe(5);
+
+    const state = createDefaultState();
+    // 3 Sumatera destinations (including duplicate danau-toba)
+    state.explorations = [
+      {
+        id: 'e1',
+        user_id: state.user.id,
+        destination_id: 1,
+        destination_slug: 'danau-toba',
+        explored_at: '2026-12-06T00:00:00Z',
+        source: 'qr',
+      },
+      {
+        id: 'e1-dup',
+        user_id: state.user.id,
+        destination_id: 1,
+        destination_slug: 'danau-toba',
+        explored_at: '2026-12-06T00:05:00Z',
+        source: 'map',
+      },
+      {
+        id: 'e2',
+        user_id: state.user.id,
+        destination_id: 3,
+        destination_slug: 'jam-gadang',
+        explored_at: '2026-12-06T00:10:00Z',
+        source: 'map',
+      },
+      {
+        id: 'e3',
+        user_id: state.user.id,
+        destination_id: 5,
+        destination_slug: 'pulau-weh',
+        explored_at: '2026-12-06T00:15:00Z',
+        source: 'search',
+      },
+    ];
+
+    const sync1 = syncQuestsFromExplorations(state, QUESTS, DESTINATIONS);
+    expect(sync1.userQuests['quest-pesona-sumatera'].progress).toBe(3);
+    expect(sync1.userQuests['quest-pesona-sumatera'].completed_at).not.toBeNull();
+    expect(sync1.userQuests['quest-jelajah-nusantara'].progress).toBe(3); // deduplicated from 4 records
+    expect(sync1.xpGainedNow).toBe(180);
+
+    // Second sync with reward_claimed=true awards 0 extra XP
+    const stateAfter = {
+      ...state,
+      userQuests: sync1.userQuests,
+    };
+    const sync2 = syncQuestsFromExplorations(stateAfter, QUESTS, DESTINATIONS);
+    expect(sync2.xpGainedNow).toBe(0);
+
+    const badgeRes = evaluateBadges(stateAfter, QUESTS, DESTINATIONS, BADGES);
+    expect(badgeRes.newlyUnlocked.map((b) => b.badge_id)).toContain(
+      'badge-pesona-sumatera',
+    );
+  });
+
+  it('computes event statuses consistently including explicit cancellation', () => {
+    const refNow = new Date('2026-12-06T18:30:00');
+    const ongoing = EVENTS.find((e) => e.id === 'evt-uluwatu-kecak')!;
+    const upcoming = EVENTS.find((e) => e.id === 'evt-borobudur-lantern')!;
+    const finished = EVENTS.find((e) => e.id === 'evt-bromo-kasada-sim')!;
+    const cancelled = EVENTS.find((e) => e.id === 'evt-sentani-craft-cancelled')!;
+
+    expect(computeEventStatus(ongoing, refNow)).toBe('Sedang Berlangsung');
+    expect(computeEventStatus(upcoming, refNow)).toBe('Akan Datang');
+    expect(computeEventStatus(finished, refNow)).toBe('Selesai');
+    expect(computeEventStatus(cancelled, refNow)).toBe('Dibatalkan');
+
+    // All 25 events (12 demo + 13 curated upcoming 2027) keep complete metadata with empty image_url
+    expect(EVENTS).toHaveLength(25);
+    expect(EVENTS.filter((ev) => !ev.isDemo)).toHaveLength(13);
+    EVENTS.forEach((ev) => {
+      expect(ev.image_url).toBe('');
+      expect(ev.title.length).toBeGreaterThan(5);
+      expect(ev.location.length).toBeGreaterThan(5);
+      expect(ev.description.length).toBeGreaterThan(10);
+      expect(ev.ticketInformation.length).toBeGreaterThan(5);
+      expect(ev.organizer.length).toBeGreaterThan(3);
+      expect(ev.source.length).toBeGreaterThan(5);
+    });
+  });
+
+  it('persists and resets state via localStorage cleanly', () => {
+    const state = createDefaultState();
+    state.user.total_xp = 450;
+    saveProgressState(state);
+
+    expect(window.localStorage.getItem(STORAGE_KEY)).not.toBeNull();
+    const restored = loadProgressState();
+    expect(restored.user.total_xp).toBe(450);
+
+    const cleared = clearProgressState();
+    expect(cleared.user.total_xp).toBe(0);
+  });
+});

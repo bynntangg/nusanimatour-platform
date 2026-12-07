@@ -1,0 +1,189 @@
+import React, { useState } from 'react';
+import { ChevronDown, ChevronUp, HelpCircle, ScrollText, Shield } from 'lucide-react';
+import { LEVEL_THRESHOLDS } from '../services/dataService';
+
+const FAQS = [
+  {
+    q: 'Apakah saya harus membuka kategori pulau dulu untuk melihat nama destinasi pada peta 3D?',
+    a: 'Tidak. Pada NUSANIMATOUR v2.0, seluruh 30 nama destinasi tampil langsung di peta 3D bersama marker lokasinya. Kategori wilayah hanya berfungsi sebagai pengelompokan dan filter tambahan.',
+  },
+  {
+    q: 'Apa yang terjadi ketika saya memindai QR Code destinasi atau mengeklik marker/nama destinasi?',
+    a: 'Keduanya mengarah ke halaman detail destinasi yang sama (/destinasi/{slug}), menampilkan Video Pembuka sebagai bagian pertama yang dilihat pengguna, diikuti Informasi Destinasi, Galeri, Lokasi, dan Eksplorasi Lanjutan.',
+  },
+  {
+    q: 'Mengapa video pembuka dimulai tanpa suara (muted)?',
+    a: 'Browser modern membatasi pemutaran otomatis bersuara. Video pembuka memulai pemutaran otomatis dalam kondisi muted dan menyediakan tombol "Ketuk: Aktifkan Suara" serta fallback poster apabila video gagal dimuat.',
+  },
+  {
+    q: 'Bagaimana sistem QUEST menghitung aktivitas eksplorasi?',
+    a: 'Membuka halaman destinasi melalui Explore, daftar, pencarian, atau QR Code dicatat sebagai eksplorasi digital dengan pencegahan duplikasi—destinasi yang sama tidak dihitung dua kali dan pemindaian QR tidak diklaim sebagai kehadiran fisik.',
+  },
+  {
+    q: 'Apakah progres saya tersimpan bila halaman di-refresh?',
+    a: 'Ya. Progres eksplorasi, XP, badge, item tersimpan, pengingat lokal, serta preferensi aksesibilitas disimpan pada Local Storage browser perangkat yang sama.',
+  },
+];
+
+export const HelpPage: React.FC = () => {
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  return (
+    <div className="stack-lg">
+      <div>
+        <span className="badge badge-brand">Panduan v2.0</span>
+        <h1 style={{ margin: '0.35rem 0 0', fontSize: '1.75rem' }}>
+          Bantuan, Aturan Eksplorasi & FAQ
+        </h1>
+        <p style={{ margin: '0.25rem 0 0', color: 'var(--text-secondary)' }}>
+          Informasi penggunaan Globe 3D, QR Code destinasi, pengalaman video-first,
+          dan sistem NUSANIMATOUR QUEST.
+        </p>
+      </div>
+
+      <div className="grid grid-2">
+        <section className="card" aria-labelledby="rules-heading">
+          <div className="card-body stack-sm">
+            <h2
+              id="rules-heading"
+              style={{
+                margin: 0,
+                fontSize: '1.18rem',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+              }}
+            >
+              <Shield size={19} aria-hidden="true" />
+              Ketentuan Utama Prototipe v2.0
+            </h2>
+            <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+              <li>
+                <strong>Sumber Data Tunggal:</strong> Marker 3D, label nama, daftar,
+                halaman detail, dan QR Code mengambil data destinasi dari sumber
+                terpusat yang sama.
+              </li>
+              <li>
+                <strong>QR URL Permanen:</strong> Setiap QR menyimpan URL{' '}
+                <code>/destinasi/{'{slug}'}</code> (bukan file video) sehingga konten
+                dapat diperbarui tanpa mencetak ulang QR.
+              </li>
+              <li>
+                <strong>Video-First + Fallback:</strong> Video tampil pertama dengan
+                poster cadangan jika koneksi bermasalah.
+              </li>
+              <li>
+                <strong>Inklusivitas:</strong> Daftar destinasi alternatif, kontrol
+                keyboard, mode kontras tinggi, dan ukuran teks besar tersedia.
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section className="card" aria-labelledby="level-rules-heading">
+          <div className="card-body stack-sm">
+            <h2
+              id="level-rules-heading"
+              style={{
+                margin: 0,
+                fontSize: '1.18rem',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.45rem',
+              }}
+            >
+              <ScrollText size={19} aria-hidden="true" />
+              Ambang Level & Penghargaan XP
+            </h2>
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+                <thead>
+                  <tr style={{ borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>
+                    <th style={{ padding: '0.4rem' }}>Level</th>
+                    <th style={{ padding: '0.4rem' }}>Minimal XP</th>
+                    <th style={{ padding: '0.4rem' }}>Gelar</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {LEVEL_THRESHOLDS.map((row) => (
+                    <tr key={row.level} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                      <td style={{ padding: '0.4rem', fontWeight: 700 }}>Lv.{row.level}</td>
+                      <td style={{ padding: '0.4rem' }}>{row.minXp} XP</td>
+                      <td style={{ padding: '0.4rem' }}>{row.title}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section className="card" aria-labelledby="faq-heading">
+        <div className="card-body stack-md">
+          <h2
+            id="faq-heading"
+            style={{
+              margin: 0,
+              fontSize: '1.2rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.45rem',
+            }}
+          >
+            <HelpCircle size={20} aria-hidden="true" />
+            Pertanyaan yang Sering Diajukan (FAQ)
+          </h2>
+
+          <div className="stack-sm">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={item.q}
+                  style={{
+                    border: '1px solid var(--border-color)',
+                    borderRadius: 'var(--radius-sm)',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    style={{
+                      width: '100%',
+                      padding: '0.85rem 1rem',
+                      background: isOpen ? 'var(--bg-subtle)' : 'var(--bg-surface)',
+                      border: 'none',
+                      font: 'inherit',
+                      fontWeight: 700,
+                      textAlign: 'left',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: '0.75rem',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <span>{item.q}</span>
+                    {isOpen ? (
+                      <ChevronUp size={18} aria-hidden="true" />
+                    ) : (
+                      <ChevronDown size={18} aria-hidden="true" />
+                    )}
+                  </button>
+                  {isOpen && (
+                    <div style={{ padding: '0.85rem 1rem', color: 'var(--text-secondary)' }}>
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};

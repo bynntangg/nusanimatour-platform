@@ -1,0 +1,698 @@
+[
+  {
+    "id": "misi-borobudur",
+    "title": "Penjelajah Warisan Borobudur",
+    "destinationId": "borobudur",
+    "regionId": "jawa",
+    "category": "HISTORY",
+    "difficulty": "Mudah",
+    "estimatedMinutes": 5,
+    "description": "Pelajari sejarah pembangunan Candi Borobudur oleh Dinasti Syailendra, struktur kosmologi tiga tingkatan, dan kisah pada panel reliefnya.",
+    "xpReward": 150,
+    "pointReward": 300,
+    "passingScore": 60,
+    "status": "available",
+    "sourceNote": "Kurasi edukasi awal merujuk publikasi Balai Konservasi Borobudur & UNESCO World Heritage Centre.",
+    "steps": [
+      {
+        "id": "b1",
+        "title": "1. Konstruksi Batu Andesit & Dinasti Syailendra",
+        "content": "Candi Borobudur diperkirakan dibangun pada akhir abad ke-8 hingga awal abad ke-9 Masehi di Lembah Kedu, Magelang. Ribuan blok batu andesit vulkanik disusun menggunakan teknik kunci batu (interlocking) tanpa adukan semen.",
+        "takeaway": "Sistem drainase batu dan sambungan kunci membuat candi mampu bertahan menghadapi curah hujan tropis selama lebih dari seribu tahun."
+      },
+      {
+        "id": "b2",
+        "title": "2. Tiga Tingkatan Kosmologi",
+        "content": "Arsitektur candi terbagi menjadi tiga zona simbolis: Kamadhatu di bagian kaki (dunia keinginan), Rupadhatu di teras persegi berrelief (dunia wujud), dan Arupadhatu di teras bundar dengan 72 stupa berlubang (dunia tanpa wujud).",
+        "takeaway": "Pengunjung berjalan searah jarum jam (pradaksina) dari dasar hingga stupa induk di puncak."
+      }
+    ],
+    "questions": [
+      {
+        "id": "qb1",
+        "prompt": "Teknik penyusunan batu utama yang digunakan saat membangun Candi Borobudur adalah...",
+        "options": [
+          "Penguncian blok batu andesit (interlocking) tanpa adukan semen",
+          "Pengecoran kapur dan tanah liat bakar",
+          "Rangka kayu jati berlapis batu bata",
+          "Perekat aspal alam dari pesisir utara Jawa"
+        ],
+        "correctIndex": 0,
+        "explanation": "Blok-blok batu andesit Borobudur dipahat dengan alur dan tonjolan saling mengunci tanpa perekat semen modern."
+      },
+      {
+        "id": "qb2",
+        "prompt": "Zona teratas Candi Borobudur yang berbentuk teras melingkar dan menampung 72 stupa berlubang disebut...",
+        "options": [
+          "Kamadhatu",
+          "Rupadhatu",
+          "Arupadhatu",
+          "Pradaksina"
+        ],
+        "correctIndex": 2,
+        "explanation": "Arupadhatu melambangkan alam tanpa bentuk (dunia pencerahan tertinggi) dengan tiga teras melingkar dan satu stupa induk."
+      },
+      {
+        "id": "qb3",
+        "prompt": "Arah berjalan tradisional saat membaca panel relief di Candi Borobudur dikenal sebagai...",
+        "options": [
+          "Pradaksina (searah jarum jam)",
+          "Prasawya (berlawanan jarum jam)",
+          "Melompati langsung ke stupa puncak",
+          "Diagonal dari sisi utara ke selatan"
+        ],
+        "correctIndex": 0,
+        "explanation": "Pradaksina menempatkan dinding candi di sisi kanan pembaca sehingga alur cerita relief terbaca berurutan."
+      }
+    ]
+  },
+  {
+    "id": "misi-toraja",
+    "title": "Penjaga Cerita Toraja",
+    "destinationId": "tana-toraja",
+    "regionId": "sulawesi",
+    "category": "CULTURE",
+    "difficulty": "Menengah",
+    "estimatedMinutes": 6,
+    "description": "Kenali arsitektur rumah adat Tongkonan, filosofi ukiran Pa'ssura, dan makna penghormatan leluhur dalam budaya masyarakat Toraja.",
+    "xpReward": 200,
+    "pointReward": 400,
+    "passingScore": 60,
+    "status": "available",
+    "sourceNote": "Referensi etnografi awal berdasarkan dokumentasi kebudayaan Sulawesi Selatan.",
+    "steps": [
+      {
+        "id": "t1",
+        "title": "1. Tongkonan Sebagai Pusat Keluarga",
+        "content": "Dalam bahasa Toraja, 'tongkon' berarti duduk. Tongkonan selalu menghadap ke utara sebagai simbol arah kehidupan dan Sang Pencipta, sementara lumbung padi (Alang) berdiri berhadapan di depannya.",
+        "takeaway": "Orientasi utara-selatan pada kompleks Tongkonan mencerminkan tata ruang kosmologis masyarakat Toraja."
+      },
+      {
+        "id": "t2",
+        "title": "2. Bahasa Simbol Ukiran Pa'ssura",
+        "content": "Dinding kayu Tongkonan dipenuhi ukiran Pa'ssura dalam empat warna utama: hitam (kematian/kegelapan), merah (darah/kehidupan), kuning (anugerah ilahi), dan putih (kesucian).",
+        "takeaway": "Setiap motif ukiran—seperti Pa'barre Allo (matahari) atau Pa'tedong (kepala kerbau)—menyampaikan doa kemakmuran dan persatuan."
+      }
+    ],
+    "questions": [
+      {
+        "id": "qt1",
+        "prompt": "Secara tradisional, bangunan utama rumah adat Tongkonan selalu menghadap ke arah...",
+        "options": [
+          "Barat, menghadap laut",
+          "Utara, sebagai simbol arah sumber kehidupan",
+          "Timur laut, mengikuti arah angin musim",
+          "Tidak memiliki orientasi baku"
+        ],
+        "correctIndex": 1,
+        "explanation": "Tongkonan dibangun menghadap ke utara (ulunna lino), berhadapan langsung dengan deretan lumbung padi (Alang)."
+      },
+      {
+        "id": "qt2",
+        "prompt": "Bangunan berhadap-hadapan dengan Tongkonan yang berfungsi menyimpan hasil panen padi disebut...",
+        "options": [
+          "Alang",
+          "Bale Lumbung",
+          "Gonjong",
+          "Pendopo"
+        ],
+        "correctIndex": 0,
+        "explanation": "Alang adalah lumbung padi tradisional Toraja yang menjadi pasangan tak terpisahkan dari rumah Tongkonan."
+      },
+      {
+        "id": "qt3",
+        "prompt": "Empat warna dasar alami yang umum dipakai pada ukiran Pa'ssura Toraja adalah...",
+        "options": [
+          "Hijau, biru, ungu, perak",
+          "Hitam, merah, kuning, putih",
+          "Oranye, biru laut, cokelat, abu-abu",
+          "Emas dan perak saja"
+        ],
+        "correctIndex": 1,
+        "explanation": "Pigmen alami tradisional Toraja menggunakan empat warna simbolis: hitam, merah, kuning, dan putih."
+      }
+    ]
+  },
+  {
+    "id": "misi-bunaken",
+    "title": "Petualang Bawah Laut",
+    "destinationId": "bunaken",
+    "regionId": "sulawesi",
+    "category": "NATURE",
+    "difficulty": "Mudah",
+    "estimatedMinutes": 5,
+    "description": "Pelajari keanekaragaman hayati laut Taman Nasional Bunaken di jantung Coral Triangle serta praktik wisata bahari berkelanjutan.",
+    "xpReward": 150,
+    "pointReward": 300,
+    "passingScore": 60,
+    "status": "available",
+    "sourceNote": "Referensi konservasi awal merujuk ringkasan Balai Taman Nasional Bunaken.",
+    "steps": [
+      {
+        "id": "bn1",
+        "title": "1. Keunikan Dinding Karang Vertikal",
+        "content": "Berbeda dari terumbu landai, perairan Bunaken terkenal dengan dinding karang curam (vertical drop-off) yang turun hingga ratusan meter, menciptakan celah arus kaya nutrisi bagi ikan pelagis, penyu, dan ratusan jenis koral.",
+        "takeaway": "Bunaken berada dalam kawasan Coral Triangle yang menjadi pusat keanekaragaman hayati laut dunia."
+      },
+      {
+        "id": "bn2",
+        "title": "2. Etika Snorkeling & Selam Ramah Karang",
+        "content": "Satu sentuhan sirip selam atau jangkar kapal dapat merusak koloni karang yang membutuhkan waktu bertahun-tahun untuk tumbuh kembali. Wisatawan dianjurkan menjaga jarak apung (neutral buoyancy) dan memakai tabir surya ramah terumbu.",
+        "takeaway": "Konservasi dimulai dari kebiasaan wisatawan: tidak menyentuh karang, tidak memberi makan ikan sembarangan, dan bebas sampah plastik."
+      }
+    ],
+    "questions": [
+      {
+        "id": "qbn1",
+        "prompt": "Karakteristik topografi bawah laut yang membuat Taman Nasional Bunaken terkenal di dunia adalah...",
+        "options": [
+          "Laguna air tawar dangkal",
+          "Dinding terumbu karang vertikal (drop-off) yang dalam dan jernih",
+          "Hutan bakau tanpa terumbu karang",
+          "Palung vulkanik bersuhu dingin"
+        ],
+        "correctIndex": 1,
+        "explanation": "Dinding karang vertikal Bunaken dihuni ratusan spesies koral dan satwa laut di perairan bervisibilitas tinggi."
+      },
+      {
+        "id": "qbn2",
+        "prompt": "Mengapa wisatawan diminta tidak menyentuh atau menginjak terumbu karang saat berenang?",
+        "options": [
+          "Karena karang adalah hewan koloni hidup yang sangat rapuh dan tumbuh lambat",
+          "Karena warna karang hanya cat buatan taman laut",
+          "Agar air tidak berubah asin",
+          "Supaya arus laut berhenti"
+        ],
+        "correctIndex": 0,
+        "explanation": "Terumbu karang tersusun atas polip hewan hidup; sentuhan fisik merusak jaringan lunaknya dan memicu pemutihan/kematian."
+      }
+    ]
+  },
+  {
+    "id": "misi-komodo",
+    "title": "Jejak Sang Komodo",
+    "destinationId": "tn-komodo",
+    "regionId": "bali-nusa-tenggara",
+    "category": "NATURE",
+    "difficulty": "Tantangan",
+    "estimatedMinutes": 6,
+    "description": "Jawab tantangan konservasi mengenai ekologi Varanus komodoensis, rantai makanan savana, dan keterlibatan masyarakat di Nusa Tenggara Timur.",
+    "xpReward": 250,
+    "pointReward": 500,
+    "passingScore": 65,
+    "status": "available",
+    "sourceNote": "Referensi edukasi konservasi berdasarkan data publik Taman Nasional Komodo.",
+    "steps": [
+      {
+        "id": "k1",
+        "title": "1. Satwa Endemik Garis Wallacea",
+        "content": "Taman Nasional Komodo mencakup Pulau Komodo, Rinca, Padar, dan gugusan pulau kecil di antara Sumbawa dan Flores. Wilayah ini merupakan zona peralihan Wallacea dengan ekosistem savana kering yang unik sekaligus perairan laut kaya.",
+        "takeaway": "Komodo adalah kadal terbesar di dunia yang hanya hidup alami di sebagian kecil kepulauan Nusa Tenggara Timur."
+      },
+      {
+        "id": "k2",
+        "title": "2. Perlindungan Habitat & Keseimbangan Mangsa",
+        "content": "Keberlangsungan komodo bergantung pada kelestarian mangsanya seperti rusa timor serta perlindungan hutan bakau dan pesisir tempat komodo muda berlindung dari predator.",
+        "takeaway": "Menjaga populasi satwa mangsa dan mematuhi aturan jarak aman bersama pemandu resmi (ranger) sangat krusial bagi konservasi."
+      }
+    ],
+    "questions": [
+      {
+        "id": "qk1",
+        "prompt": "Taman Nasional Komodo terletak di wilayah peralihan biogeografi yang dikenal sebagai...",
+        "options": [
+          "Paparan Sunda Barat",
+          "Zona Wallacea",
+          "Dataran Tinggi Dieng",
+          "Lembah Baliem"
+        ],
+        "correctIndex": 1,
+        "explanation": "Kepulauan Nusa Tenggara termasuk dalam kawasan Wallacea yang memiliki fauna endemik unik hasil isolasi geografis."
+      },
+      {
+        "id": "qk2",
+        "prompt": "Mengapa menjaga populasi rusa timor di Pulau Komodo dan Rinca penting bagi pelestarian komodo?",
+        "options": [
+          "Rusa timor adalah salah satu sumber mangsa alami utama komodo dewasa",
+          "Rusa membantu komodo membangun sarang batu",
+          "Rusa menurunkan suhu savana pada malam hari",
+          "Rusa membersihkan sisik komodo"
+        ],
+        "correctIndex": 0,
+        "explanation": "Keseimbangan rantai makanan menuntut perlindungan tidak hanya pada predator puncak, tetapi juga pada populasi mangsanya."
+      },
+      {
+        "id": "qk3",
+        "prompt": "Sikap berkunjung yang benar saat melihat komodo di jalur trekking taman nasional adalah...",
+        "options": [
+          "Mendekat tanpa pemandu untuk mengambil swafoto jarak dekat",
+          "Memberi makanan ringan agar komodo mendekat",
+          "Mengikuti arahan ranger resmi dan menjaga jarak aman yang ditentukan",
+          "Berlari melintasi semak belukar secara terpisah"
+        ],
+        "correctIndex": 2,
+        "explanation": "Komodo adalah satwa liar yang dilindungi dan berbahaya; wisatawan wajib didampingi ranger dan menjaga jarak aman."
+      }
+    ]
+  },
+  {
+    "id": "misi-toba",
+    "title": "Legenda Danau Toba",
+    "destinationId": "danau-toba",
+    "regionId": "sumatera",
+    "category": "CULTURE",
+    "difficulty": "Mudah",
+    "estimatedMinutes": 5,
+    "description": "Pelajari cerita rakyat Danau Toba, keunikan kaldera vulkanik raksasa, serta tradisi tenun ulos dan rumah adat Bolon di Sumatera Utara.",
+    "xpReward": 150,
+    "pointReward": 300,
+    "passingScore": 60,
+    "status": "available",
+    "sourceNote": "Referensi geowisata & budaya awal dari materi informasi Kaldera Toba UNESCO Global Geopark.",
+    "steps": [
+      {
+        "id": "tb1",
+        "title": "1. Kaldera Supervulkan & Pulau Samosir",
+        "content": "Danau Toba adalah danau vulkanik terbesar di dunia yang terbentuk dari letusan dahsyat sekitar 74.000 tahun lalu. Di tengahnya muncul Pulau Samosir akibat pengangkatan magma di dasar kaldera.",
+        "takeaway": "Danau Toba diakui sebagai UNESCO Global Geopark yang memadukan nilai geologi, biologi, dan budaya Batak."
+      },
+      {
+        "id": "tb2",
+        "title": "2. Ulos & Nilai Kekeluargaan Batak",
+        "content": "Kain tenun Ulos dalam budaya Batak bukan sekadar sandang penghangat di dataran tinggi, melainkan simbol kasih sayang, doa restu, dan ikatan antar-generasi pada upacara kelahiran, pernikahan, hingga duka.",
+        "takeaway": "Mempelajari makna motif ulos membantu wisatawan menghargai nilai filosofis di balik kerajinan lokal Samosir."
+      }
+    ],
+    "questions": [
+      {
+        "id": "qtb1",
+        "prompt": "Secara geologis, Danau Toba merupakan danau yang terbentuk dari...",
+        "options": [
+          "Bendungan sungai purba",
+          "Kaldera letusan gunung api raksasa (supervulkan)",
+          "Patahan gletser es",
+          "Terumbu karang yang terangkat"
+        ],
+        "correctIndex": 1,
+        "explanation": "Danau Toba adalah danau kaldera terbesar di dunia dengan Pulau Samosir di bagian tengahnya."
+      },
+      {
+        "id": "qtb2",
+        "prompt": "Dalam tradisi masyarakat Batak di sekitar Danau Toba, pemberian kain Ulos terutama melambangkan...",
+        "options": [
+          "Alat tukar logam",
+          "Simbol restu, kasih sayang, dan ikatan sosial budaya",
+          "Seragam nelayan danau",
+          "Penanda batas wilayah administratif"
+        ],
+        "correctIndex": 1,
+        "explanation": "Ulos menyertai berbagai siklus kehidupan masyarakat Batak sebagai wujud penghormatan dan doa."
+      }
+    ]
+  },
+  {
+    "id": "misi-banda-history",
+    "title": "Jejak Pala Kepulauan Banda",
+    "destinationId": "kepulauan-banda",
+    "regionId": "maluku-papua",
+    "category": "HISTORY",
+    "difficulty": "Menengah",
+    "estimatedMinutes": 6,
+    "description": "Telusuri kisah Kepulauan Banda di Maluku sebagai pusat perdagangan pala dunia dan benteng bersejarah Jalur Rempah Nusantara.",
+    "xpReward": 180,
+    "pointReward": 360,
+    "passingScore": 60,
+    "status": "available",
+    "sourceNote": "Kurasi awal merujuk dokumentasi Jalur Rempah Kemendikbudristek.",
+    "steps": [
+      {
+        "id": "bd1",
+        "title": "1. Rempah yang Mengubah Peta Dunia",
+        "content": "Selama berabad-abad sebelum era pelayaran modern, Kepulauan Banda merupakan satu-satunya tempat tumbuhnya pohon pala (Myristica fragrans) secara alami di dunia, menjadikan pulau-pulau kecil ini persimpangan pelayaran global.",
+        "takeaway": "Permintaan pala dan bunga pala (fuli) mendorong interaksi dagang antara pelaut Nusantara, Asia, hingga Eropa."
+      },
+      {
+        "id": "bd2",
+        "title": "2. Benteng Belgica & Warisan Maritim",
+        "content": "Di Pulau Banda Neira berdiri Benteng Belgica berbentuk segi lima yang menghadap Gunung Api Banda. Kini kawasan ini melestarikan memori sejarah sekaligus tradisi perahu adat Kora-Kora.",
+        "takeaway": "Mempelajari sejarah Banda membantu memahami peran penting Indonesia Timur dalam sejarah maritim global."
+      }
+    ],
+    "questions": [
+      {
+        "id": "qbd1",
+        "prompt": "Komoditas rempah endemik yang membuat Kepulauan Banda terkenal dalam sejarah Jalur Rempah dunia adalah...",
+        "options": [
+          "Pala dan fuli",
+          "Lada hitam Sumatera",
+          "Kayu manis Kerinci",
+          "Kopi dataran tinggi Gayo"
+        ],
+        "correctIndex": 0,
+        "explanation": "Banda Neira dan gugusan pulau sekitarnya pernah menjadi sumber tunggal pala dunia."
+      },
+      {
+        "id": "qbd2",
+        "prompt": "Benteng bersejarah berbentuk segi lima yang menjadi ikon Banda Neira bernama...",
+        "options": [
+          "Benteng Rotterdam",
+          "Benteng Belgica",
+          "Benteng Marlborough",
+          "Benteng Vredeburg"
+        ],
+        "correctIndex": 1,
+        "explanation": "Benteng Belgica terletak di perbukitan Banda Neira dan menghadap teluk serta Gunung Api Banda."
+      }
+    ]
+  },
+  {
+    "id": "misi-jam-gadang",
+    "title": "Menara Waktu Jam Gadang",
+    "destinationId": "jam-gadang",
+    "regionId": "sumatera",
+    "category": "HISTORY",
+    "difficulty": "Mudah",
+    "estimatedMinutes": 4,
+    "description": "Ungkap sejarah pembangunan Menara Jam Gadang Bukittinggi, keunikan mesin jam kembar London, dan perubahan bentuk atapnya.",
+    "xpReward": 150,
+    "pointReward": 300,
+    "passingScore": 60,
+    "status": "available",
+    "sourceNote": "Referensi cagar budaya kota Bukittinggi (kurasi awal).",
+    "steps": [
+      {
+        "id": "jg1",
+        "title": "1. Dibangun Tanpa Besi Beton",
+        "content": "Jam Gadang dibangun sekitar tahun 1926 di pusat Kota Bukittinggi. Struktur menaranya disusun dari batu kapur, pasir putih, dan putih telur tanpa kerangka besi tulangan modern.",
+        "takeaway": "Keunikan lainnya tampak pada penulisan angka Romawi empat sebagai 'IIII' pada keempat sisi jam."
+      },
+      {
+        "id": "jg2",
+        "title": "2. Transformasi Atap Menuju Gonjong",
+        "content": "Atap Jam Gadang pernah berganti tiga kali: kubah bulat pada masa kolonial Belanda, bentuk kelenteng pada masa pendudukan Jepang, hingga atap gonjong khas Rumah Gadang setelah kemerdekaan Indonesia.",
+        "takeaway": "Bentuk atap gonjong menjadikan Jam Gadang simbol kebanggaan identitas budaya Minangkabau."
+      }
+    ],
+    "questions": [
+      {
+        "id": "qjg1",
+        "prompt": "Bentuk atap Jam Gadang yang terlihat saat ini terinspirasi dari...",
+        "options": [
+          "Atap kubah observatorium",
+          "Atap gonjong Rumah Gadang Minangkabau",
+          "Atap joglo Jawa",
+          "Atap limas bertingkat Palembang"
+        ],
+        "correctIndex": 1,
+        "explanation": "Setelah kemerdekaan Indonesia, atap Jam Gadang diubah menjadi gonjong khas arsitektur Minangkabau."
+      },
+      {
+        "id": "qjg2",
+        "prompt": "Keunikan tipografi pada pelat angka Romawi Jam Gadang adalah angka empat ditulis sebagai...",
+        "options": [
+          "IV",
+          "IIII",
+          "4",
+          "VI"
+        ],
+        "correctIndex": 1,
+        "explanation": "Jam Gadang memakai penulisan klasik 'IIII' alih-alih 'IV' seperti tradisi banyak jam menara antik Eropa."
+      }
+    ]
+  },
+  {
+    "id": "misi-lok-baintan",
+    "title": "Denyut Pasar Terapung Lok Baintan",
+    "destinationId": "pasar-terapung-lok-baintan",
+    "regionId": "kalimantan",
+    "category": "CULTURE",
+    "difficulty": "Mudah",
+    "estimatedMinutes": 5,
+    "description": "Kenali tradisi niaga sungai masyarakat Banjar di Kalimantan Selatan, perahu jukung, topi tanggui, dan interaksi subuh di Sungai Martapura.",
+    "xpReward": 160,
+    "pointReward": 320,
+    "passingScore": 60,
+    "status": "available",
+    "sourceNote": "Referensi budaya sungai Banjar Kalimantan Selatan (kurasi awal).",
+    "steps": [
+      {
+        "id": "lb1",
+        "title": "1. Transaksi Pagi di Alur Sungai",
+        "content": "Sejak sebelum matahari terbit, puluhan perahu kayu (jukung) berkumpul di muara Sungai Martapura di Lok Baintan. Sebagian besar pedagang adalah perempuan Banjar yang menata hasil kebun tropis dan kue tradisional di perahu mereka.",
+        "takeaway": "Wisatawan disarankan datang pagi hari dan menjaga ketertiban jalur air agar aktivitas ekonomi warga tidak terganggu."
+      },
+      {
+        "id": "lb2",
+        "title": "2. Tanggui & Kearifan Budaya Sungai",
+        "content": "Topi lebar berbentuk kerucut bernama 'tanggui' terbuat dari anyaman daun rumbia/nipah melindungi pedagang dari terik matahari dan hujan gerimis di sungai terbuka.",
+        "takeaway": "Budaya sungai membuktikan bahwa sungai di Kalimantan berfungsi sebagai urat nadi transportasi, pangan, dan interaksi sosial."
+      }
+    ],
+    "questions": [
+      {
+        "id": "qlb1",
+        "prompt": "Perahu kayu ramping yang digunakan para pedagang di Pasar Terapung Lok Baintan disebut...",
+        "options": [
+          "Pinisi",
+          "Jukung",
+          "Kora-kora",
+          "Jolloro"
+        ],
+        "correctIndex": 1,
+        "explanation": "Jukung adalah perahu kayu tradisional khas masyarakat Banjar di Kalimantan Selatan."
+      },
+      {
+        "id": "qlb2",
+        "prompt": "Penutup kepala anyaman lebar yang khas dipakai para pedagang Pasar Terapung Lok Baintan bernama...",
+        "options": [
+          "Blangkon",
+          "Tanggui",
+          "Udeng",
+          "Saluak"
+        ],
+        "correctIndex": 1,
+        "explanation": "Tanggui dibuat dari daun rumbia/nipah dan menjadi ikon visual pedagang Pasar Terapung Banjar."
+      }
+    ]
+  },
+  {
+    "id": "misi-tanjung-puting",
+    "title": "Penjaga Rimba Tanjung Puting",
+    "destinationId": "tanjung-puting",
+    "regionId": "kalimantan",
+    "category": "NATURE",
+    "difficulty": "Menengah",
+    "estimatedMinutes": 5,
+    "description": "Pelajari ekosistem hutan rawa gambut Kalimantan Tengah, konservasi orangutan Kalimantan (Pongo pygmaeus), dan ekowisata klotok di Sungai Sekonyer.",
+    "xpReward": 180,
+    "pointReward": 360,
+    "passingScore": 60,
+    "status": "available",
+    "sourceNote": "Referensi konservasi awal Taman Nasional Tanjung Puting.",
+    "steps": [
+      {
+        "id": "tp1",
+        "title": "1. Hutan Rawa Gambut & Penyerap Karbon",
+        "content": "Taman Nasional Tanjung Puting melindungi ekosistem hutan rawa gambut, hutan kerangas, dan hutan bakau di Kalimantan Tengah. Lahan gambut menyimpan cadangan karbon sangat besar sekaligus menjadi habitat orangutan Kalimantan dan bekantan.",
+        "takeaway": "Melindungi hutan gambut berarti menjaga stabilitas iklim sekaligus rumah bagi primata endemik."
+      },
+      {
+        "id": "tp2",
+        "title": "2. Rehabilitasi di Camp Leakey",
+        "content": "Didirikan sejak 1971 sebagai pusat riset dan rehabilitasi orangutan, Camp Leakey mengajarkan bahwa pengamatan satwa harus menjaga jarak aman, tidak menyentuh satwa karena risiko penularan penyakit manusia ke primata.",
+        "takeaway": "Ekowisata perahu klotok membantu ekonomi warga lokal sekaligus mendukung pengawasan kawasan konservasi."
+      }
+    ],
+    "questions": [
+      {
+        "id": "qtp1",
+        "prompt": "Mengapa wisatawan dilarang menyentuh atau terlalu dekat dengan orangutan saat berkunjung ke Tanjung Puting?",
+        "options": [
+          "Karena kedekatan genetik membuat penyakit manusia mudah menular ke orangutan dan mengganggu perilaku liarnya",
+          "Karena orangutan tidak bisa melihat wisatawan",
+          "Agar air Sungai Sekonyer tetap jernih",
+          "Karena kapal klotok hanya boleh berlayar malam hari"
+        ],
+        "correctIndex": 0,
+        "explanation": "Orangutan sangat rentan terhadap infeksi saluran pernapasan manusia; menjaga jarak melindungi kesehatan satwa."
+      },
+      {
+        "id": "qtp2",
+        "prompt": "Transportasi sungai tradisional bertingkat yang digunakan menyusuri Sungai Sekonyer bernama...",
+        "options": [
+          "Klotok",
+          "Katamaran",
+          "Lepa-lepa",
+          "Sampan Bali"
+        ],
+        "correctIndex": 0,
+        "explanation": "Klotok adalah perahu kayu khas Kalimantan yang menjadi sarana ekowisata Sungai Sekonyer."
+      }
+    ]
+  },
+  {
+    "id": "misi-raja-ampat",
+    "title": "Karst Zamrud Raja Ampat",
+    "destinationId": "raja-ampat",
+    "regionId": "maluku-papua",
+    "category": "EXPLORATION",
+    "difficulty": "Menengah",
+    "estimatedMinutes": 5,
+    "description": "Eksplorasi gugusan pulau karst Piaynemo, tradisi konservasi adat 'Sasi', serta keanekaragaman laut Papua Barat Daya.",
+    "xpReward": 180,
+    "pointReward": 360,
+    "passingScore": 60,
+    "status": "available",
+    "sourceNote": "Referensi ekowisata awal Papua Barat Daya & konservasi adat Sasi.",
+    "steps": [
+      {
+        "id": "ra1",
+        "title": "1. Kearifan Lokal Sasi Laut",
+        "content": "Jauh sebelum zona konservasi modern ditetapkan, masyarakat pesisir Papua dan Maluku menerapkan 'Sasi'—aturan adat yang menutup sementara pemanfaatan sumber daya laut tertentu agar populasi ikan dan biota laut pulih.",
+        "takeaway": "Sasi merupakan contoh nyata pelestarian alam berbasis kearifan masyarakat adat."
+      },
+      {
+        "id": "ra2",
+        "title": "2. Gugusan Karst & Tanggung Jawab Pengunjung",
+        "content": "Pulau-pulau batu gamping seperti Wayag dan Piaynemo memiliki vegetasi rapuh di atas tebing karst. Wisatawan diimbau tetap pada jalur tangga kayu resmi dan membawa kembali seluruh sampah kemasan.",
+        "takeaway": "Kontribusi jasa lingkungan membantu patroli laut dan pemberdayaan kampung wisata setempat."
+      }
+    ],
+    "questions": [
+      {
+        "id": "qra1",
+        "prompt": "Tradisi hukum adat di Maluku dan Papua yang mengatur pembatasan sementara pengambilan hasil laut demi kelestarian ekosistem disebut...",
+        "options": [
+          "Subak",
+          "Sasi",
+          "Awig-awig",
+          "Lubuk Larangan"
+        ],
+        "correctIndex": 1,
+        "explanation": "Sasi adalah aturan adat untuk menjaga keseimbangan panen sumber daya laut maupun darat."
+      },
+      {
+        "id": "qra2",
+        "prompt": "Kepulauan Raja Ampat terletak di provinsi...",
+        "options": [
+          "Papua Barat Daya",
+          "Maluku Utara",
+          "Sulawesi Tenggara",
+          "Nusa Tenggara Timur"
+        ],
+        "correctIndex": 0,
+        "explanation": "Raja Ampat secara administratif berada di Provinsi Papua Barat Daya."
+      }
+    ]
+  },
+  {
+    "id": "misi-kawah-ijen",
+    "title": "Api Biru Kawah Ijen",
+    "destinationId": "kawah-ijen",
+    "regionId": "jawa",
+    "category": "EXPLORATION",
+    "difficulty": "Menengah",
+    "estimatedMinutes": 5,
+    "description": "Pahami fenomena ilmiah Blue Fire di Kawah Ijen, danau asam terbesar, serta keselamatan pendakian di kawasan Ijen Geopark.",
+    "xpReward": 170,
+    "pointReward": 340,
+    "passingScore": 60,
+    "status": "available",
+    "sourceNote": "Referensi edukasi Ijen UNESCO Global Geopark (kurasi awal).",
+    "steps": [
+      {
+        "id": "ij1",
+        "title": "1. Fenomena Ilmiah Blue Fire",
+        "content": "Cahaya biru menyala di Kawah Ijen bukan lava berwarna biru, melainkan pembakaran gas belerang (sulfur) bersuhu sangat tinggi yang keluar dari celah batuan dan bereaksi dengan oksigen di udara gelap sebelum fajar.",
+        "takeaway": "Fenomena cahaya biru tersebut hanya tampak jelas dalam kondisi gelap malam sebelum matahari terbit."
+      },
+      {
+        "id": "ij2",
+        "title": "2. Keselamatan Pendaki & Masker Gas",
+        "content": "Asap belerang yang pekat dapat mengiritasi saluran pernapasan dan mata. Pengunjung wajib membawa masker respirator berfilter, jaket hangat, serta memantau status aktivitas vulkanik resmi sebelum mendaki.",
+        "takeaway": "Selalu prioritaskan status rekomendasi keselamatan dari pengelola kawasan dan PVMBG."
+      }
+    ],
+    "questions": [
+      {
+        "id": "qij1",
+        "prompt": "Penyebab utama munculnya cahaya biru (Blue Fire) di Kawah Ijen pada malam hari adalah...",
+        "options": [
+          "Pantulan cahaya bulan di air danau",
+          "Pembakaran gas belerang panas yang bereaksi dengan oksigen",
+          "Alga laut bercahaya (bioluminescence)",
+          "Lampu sorot tambang"
+        ],
+        "correctIndex": 1,
+        "explanation": "Gas sulfur bertekanan dan bersuhu tinggi terbakar saat bertemu oksigen sehingga memancarkan nyala biru."
+      },
+      {
+        "id": "qij2",
+        "prompt": "Perlengkapan keselamatan penting yang wajib dibawa saat mendekati area kawah belerang Ijen adalah...",
+        "options": [
+          "Masker respirator pelindung gas belerang dan pakaian hangat",
+          "Peralatan selam",
+          "Payung pantai",
+          "Tenda tanpa jaket"
+        ],
+        "correctIndex": 0,
+        "explanation": "Suhu dini hari dingin dan asap belerang berisiko bagi pernapasan, sehingga masker filter dan jaket wajib disiapkan."
+      }
+    ]
+  },
+  {
+    "id": "misi-kelimutu",
+    "title": "Danau Tiga Warna Kelimutu",
+    "destinationId": "danau-kelimutu",
+    "regionId": "bali-nusa-tenggara",
+    "category": "EXPLORATION",
+    "difficulty": "Mudah",
+    "estimatedMinutes": 5,
+    "description": "Temukan kisah kearifan lokal masyarakat Lio dan penjelasan ilmiah perubahan warna pada tiga danau kawah Gunung Kelimutu di Flores.",
+    "xpReward": 160,
+    "pointReward": 320,
+    "passingScore": 60,
+    "status": "available",
+    "sourceNote": "Referensi Taman Nasional Kelimutu Flores (kurasi awal).",
+    "steps": [
+      {
+        "id": "kl1",
+        "title": "1. Tiga Kawah dalam Satu Puncak",
+        "content": "Gunung Kelimutu di Flores memiliki tiga danau kawah berdekatan—Tiwu Ata Mbupu, Tiwu Nuwa Muri Koo Fai, dan Tiwu Ata Polo—yang warnanya dapat berubah dari biru toska, hijau, cokelat, hingga merah gelap sepanjang tahun.",
+        "takeaway": "Perubahan warna terjadi akibat interaksi mineral terlarut, aktivitas gas vulkanik di dasar kawah, dan proses oksidasi kimia."
+      },
+      {
+        "id": "kl2",
+        "title": "2. Kepercayaan Masyarakat Lio",
+        "content": "Bagi masyarakat adat Lio di Desa Moni, ketiga danau dianggap tempat bersemayamnya arwah leluhur sesuai usia dan perbuatan hidupnya. Menghormati tradisi lokal membantu menjaga kesakralan dan kebersihan kawasan.",
+        "takeaway": "Kelimutu memadukan keajaiban geologi vulkanik dengan warisan budaya spiritual Flores."
+      }
+    ],
+    "questions": [
+      {
+        "id": "qkl1",
+        "prompt": "Faktor ilmiah utama yang memicu berubahnya warna air pada ketiga danau Kelimutu adalah...",
+        "options": [
+          "Cat mineral buatan penduduk",
+          "Kandungan mineral terlarut, gas vulkanik, serta reaksi oksidasi kimia",
+          "Pasang surut laut Flores",
+          "Pantulan daun pohon pinus"
+        ],
+        "correctIndex": 1,
+        "explanation": "Kombinasi aktivitas fumarol bawah danau, kandungan besi/mangan/belerang, dan oksidasi memengaruhi warna air."
+      },
+      {
+        "id": "qkl2",
+        "prompt": "Masyarakat adat di sekitar Gunung Kelimutu yang menjaga tradisi penghormatan terhadap danau kawah tersebut adalah suku...",
+        "options": [
+          "Suku Tengger",
+          "Suku Lio",
+          "Suku Asmat",
+          "Suku Dayak Kenyah"
+        ],
+        "correctIndex": 1,
+        "explanation": "Masyarakat adat Lio di Flores memelihara hubungan budaya dan ritual adat dengan Danau Kelimutu."
+      }
+    ]
+  }
+]

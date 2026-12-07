@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Pantai Losari">
+  <defs>
+    <linearGradient id="sky-pantai-losari" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="65%" stop-color="#d97706" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#451a03" stop-opacity="0.85" />
+    </linearGradient>
+    <linearGradient id="sun-pantai-losari" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky-pantai-losari)" />
+  <circle cx="620" cy="112" r="52" fill="url(#sun-pantai-losari)" opacity="0.9" />
+  <circle cx="620" cy="112" r="72" fill="#fef3c7" opacity="0.22" />
+  
+      <ellipse cx="480" cy="390" rx="340" ry="60" fill="rgba(255,255,255,0.12)" />
+      <rect x="250" y="295" width="300" height="40" rx="6" fill="#573b26" />
+      <rect x="290" y="255" width="220" height="42" rx="6" fill="#6b4b32" />
+      <rect x="330" y="218" width="140" height="40" rx="6" fill="#7c593c" />
+      <path d="M372 218 L400 140 L428 218 Z" fill="#8f6847" />
+      <circle cx="348" cy="204" r="14" fill="#6b4b32" />
+      <circle cx="452" cy="204" r="14" fill="#6b4b32" />
+      <circle cx="400" cy="134" r="10" fill="#0369a1" />
+    
+  <rect x="28" y="26" width="160" height="30" rx="15" fill="rgba(19,78,58,0.88)" />
+  <text x="108" y="46" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#fef3c7">SULAWESI</text>
+  <rect x="28" y="388" width="744" height="42" rx="10" fill="rgba(15,23,20,0.72)" />
+  <text x="46" y="414" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#ffffff">Pantai Losari</text>
+  <text x="754" y="414" text-anchor="end" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#fde68a">Sulawesi Selatan</text>
+</svg>
