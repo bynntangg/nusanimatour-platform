@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
   Ban,
-  Bookmark,
-  BookmarkCheck,
   Calendar,
   CheckCircle2,
   Clock,
+  Compass,
   Info,
   MapPin,
   Search,
@@ -78,7 +77,7 @@ export function renderEventStatusBadge(status: EventStatus) {
 }
 
 export const EventsPage: React.FC = () => {
-  const { state, isItemSaved, toggleSavedItem } = useApp();
+  const { state } = useApp();
   const lang = state.user.preferences.language;
 
   const [query, setQuery] = useState('');
@@ -378,83 +377,61 @@ export const EventsPage: React.FC = () => {
         />
       ) : (
         <div className="grid events-cards-grid">
-          {filteredEvents.map((ev) => {
-            const saved = isItemSaved('event', ev.id);
-            const hasReminder = state.reminders.some((r) => r.eventId === ev.id);
-            return (
-              <article key={ev.id} className="card event-visual-card">
-                <button
-                  type="button"
-                  className="event-slot-trigger"
-                  aria-label={`Buka detail foto dan informasi ${ev.title}`}
-                  onClick={() => setSelectedEvent(ev)}
-                >
-                  <EventMediaSlot event={ev} compact />
-                </button>
-                <div className="card-body stack-sm" style={{ flex: 1 }}>
-                  <div className="event-card-top">
-                    <div className="chip-row" style={{ flex: '1 1 auto', minWidth: 0 }}>
-                      <span className={`badge ${ev.isDemo ? 'badge-neutral' : 'badge-gold'}`}>
-                        {ev.isDemo ? 'Simulasi Prototipe' : 'Kalender 2027 • Terkurasi'}
-                      </span>
-                      <span className="badge badge-brand">{ev.region}</span>
-                      <span className="badge badge-neutral">{ev.category}</span>
-                      {renderEventStatusBadge(ev.computedStatus)}
-                    </div>
-                    <button
-                      type="button"
-                      className={`btn btn-sm event-card-save-btn ${saved ? 'btn-gold' : 'btn-secondary'}`}
-                      aria-pressed={saved}
-                      aria-label={saved ? `Hapus simpanan ${ev.title}` : `Simpan ${ev.title}`}
-                      onClick={() => toggleSavedItem('event', ev.id)}
-                    >
-                      {saved ? (
-                        <BookmarkCheck size={15} aria-hidden="true" />
-                      ) : (
-                        <Bookmark size={15} aria-hidden="true" />
-                      )}
-                      {saved ? 'Tersimpan' : 'Simpan'}
-                    </button>
-                  </div>
-
-                  <h2 style={{ margin: 0, fontSize: '1.12rem' }}>
-                    <button
-                      type="button"
-                      className="event-title-trigger"
-                      onClick={() => setSelectedEvent(ev)}
-                    >
-                      {ev.title}
-                    </button>
-                  </h2>
-
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexWrap: 'wrap',
-                      gap: '0.5rem 0.9rem',
-                      fontSize: '0.84rem',
-                      color: 'var(--text-muted)',
-                    }}
+          {filteredEvents.map((ev) => (
+            <article key={ev.id} className="card event-visual-card">
+              <button
+                type="button"
+                className="event-slot-trigger"
+                aria-label={`Buka detail foto dan informasi ${ev.title}`}
+                onClick={() => setSelectedEvent(ev)}
+              >
+                <EventMediaSlot event={ev} compact />
+              </button>
+              <div className="card-body stack-sm" style={{ flex: 1 }}>
+                <h2 style={{ margin: 0, fontSize: '1.12rem' }}>
+                  <button
+                    type="button"
+                    className="event-title-trigger"
+                    onClick={() => setSelectedEvent(ev)}
                   >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.32rem' }}>
-                      <Calendar size={14} color="var(--brand-primary)" aria-hidden="true" />
-                      {ev.event_date}
-                      {ev.end_date ? ` s.d. ${ev.end_date}` : ''}
-                    </span>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.32rem' }}>
-                      <MapPin size={14} color="var(--brand-primary)" aria-hidden="true" />
-                      {ev.province}
-                    </span>
-                  </div>
+                    {ev.title}
+                  </button>
+                </h2>
 
-                  <p className="event-card-hint">
-                    Klik foto atau nama event untuk detail
-                    {hasReminder ? ' • Pengingat aktif' : ''}
-                  </p>
+                <div className="event-compact-meta">
+                  <span className="event-meta-row">
+                    <Calendar size={14} color="var(--brand-primary)" aria-hidden="true" />
+                    <span>
+                      <strong>Jadwal:</strong> {ev.event_date}
+                      {ev.end_date ? ` s.d. ${ev.end_date}` : ''} ({ev.startTime}–{ev.endTime})
+                    </span>
+                  </span>
+                  <span className="event-meta-row">
+                    <MapPin size={14} color="var(--brand-primary)" aria-hidden="true" />
+                    <span>
+                      <strong>Lokasi:</strong> {ev.location}, {ev.province}
+                    </span>
+                  </span>
+                  <span className="event-meta-row">
+                    <Compass size={14} color="var(--brand-primary)" aria-hidden="true" />
+                    <span>
+                      <strong>Kawasan Wisata:</strong> {ev.destination}
+                    </span>
+                  </span>
                 </div>
-              </article>
-            );
-          })}
+
+                <div style={{ marginTop: 'auto', paddingTop: '0.25rem' }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setSelectedEvent(ev)}
+                  >
+                    Detail Event
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       )}
 

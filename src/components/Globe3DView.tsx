@@ -291,6 +291,8 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     x: 0,
     y: 0,
   });
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchDistanceRef = useRef<number | null>(null);
 
   const [labels, setLabels] = useState<ProjectedLabelItem[]>([]);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
@@ -443,6 +445,12 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     };
 
     window.addEventListener('resize', handleResize);
+    const preventNativePinch = (ev: TouchEvent) => {
+      if (ev.touches.length >= 2) {
+        ev.preventDefault();
+      }
+    };
+    container.addEventListener('touchmove', preventNativePinch, { passive: false });
     const ro =
       typeof ResizeObserver !== 'undefined'
         ? new ResizeObserver(() => handleResize())
@@ -452,6 +460,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     return () => {
       window.cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
+      container.removeEventListener('touchmove', preventNativePinch);
       ro?.disconnect();
       earthGeo.dispose();
       earthMat.dispose();
@@ -462,13 +471,44 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     };
   }, [destinations, selectedRegionId, reducedMotion, onWebGLUnavailable]);
 
+  const getPinchDistance = (pointers: Map<number, { x: number; y: number }>) => {
+    const pts = Array.from(pointers.values());
+    if (pts.length < 2) return null;
+    return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+  };
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button, a')) return;
-    draggingRef.current = { active: true, x: e.clientX, y: e.clientY };
-    e.currentTarget.setPointerCapture(e.pointerId);
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore environments where pointer capture is unavailable
+    }
+
+    if (activePointersRef.current.size >= 2) {
+      pinchDistanceRef.current = getPinchDistance(activePointersRef.current);
+      draggingRef.current.active = false;
+    } else {
+      pinchDistanceRef.current = null;
+      draggingRef.current = { active: true, x: e.clientX, y: e.clientY };
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!activePointersRef.current.has(e.pointerId)) return;
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointersRef.current.size >= 2) {
+      const nextDist = getPinchDistance(activePointersRef.current);
+      if (nextDist !== null && pinchDistanceRef.current !== null && pinchDistanceRef.current > 0) {
+        const deltaDist = pinchDistanceRef.current - nextDist;
+        adjustZoom(deltaDist * 0.008);
+      }
+      pinchDistanceRef.current = nextDist;
+      return;
+    }
+
     if (!draggingRef.current.active) return;
     const dx = e.clientX - draggingRef.current.x;
     const dy = e.clientY - draggingRef.current.y;
@@ -483,8 +523,26 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     );
   };
 
-  const handlePointerUp = () => {
-    draggingRef.current.active = false;
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    activePointersRef.current.delete(e.pointerId);
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore capture release error
+      }
+    }
+
+    if (activePointersRef.current.size < 2) {
+      pinchDistanceRef.current = null;
+    }
+
+    if (activePointersRef.current.size === 1) {
+      const [remaining] = Array.from(activePointersRef.current.values());
+      draggingRef.current = { active: true, x: remaining.x, y: remaining.y };
+    } else if (activePointersRef.current.size === 0) {
+      draggingRef.current.active = false;
+    }
   };
 
   const adjustZoom = (delta: number) => {
@@ -505,16 +563,18 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
 
   return (
     <div className="globe-shell" role="region" aria-label="Globe 3D Interaktif Indonesia">
-      <div style={{ position: 'relative' }}>
+      <div
+        style={{ position: 'relative', touchAction: 'none' }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onWheel={handleWheel}
+      >
         <div
           ref={containerRef}
           className="globe-canvas-wrap"
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          onWheel={handleWheel}
-          aria-label="Kanvas Globe 3D Indonesia — seret untuk memutar, gulir untuk zoom"
+          aria-label="Kanvas Globe 3D Indonesia — seret 1 jari untuk memutar, cubit 2 jari atau gulir untuk zoom"
         />
 
         {/* Short subtle solid stems only when a label is offset from its pin */}
@@ -587,7 +647,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
               borderColor: 'rgba(199, 164, 91, 0.45)',
             }}
           >
-            Seret untuk memutar • Klik marker atau nama
+            Seret 1 jari putar • Cubit 2 jari/scroll zoom • Klik titik
           </span>
 
           <button

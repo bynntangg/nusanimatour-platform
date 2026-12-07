@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bell,
@@ -7,8 +7,10 @@ import {
   Compass,
   Edit3,
   Settings,
+  Sparkles,
   Trash2,
   Trophy,
+  X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
@@ -19,19 +21,16 @@ import {
   getEventById,
 } from '../services/dataService';
 import { getExploredRegions } from '../services/progressionService';
-import { BadgeIcon } from '../components/BadgeIcon';
+import {
+  EXPLORER_CHARACTERS,
+  ExplorerCharacterArtwork,
+  resolveExplorerCharacter,
+} from '../components/ExplorerCharacter';
 import {
   ExplorerPassportStampBar,
   PageSceneArt,
 } from '../components/PageVisuals';
 import { AchievementBadgeCard } from '../components/AchievementBadgeCard';
-
-const AVATAR_OPTIONS = [
-  { id: 'compass', label: 'Kompas' },
-  { id: 'heritage', label: 'Pusaka' },
-  { id: 'nature', label: 'Rimba' },
-  { id: 'crown', label: 'Mahkota' },
-];
 
 const SOURCE_LABELS: Record<string, string> = {
   map: 'Peta / Explore',
@@ -53,6 +52,22 @@ export const ProfilePage: React.FC = () => {
 
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(state.user.name);
+  const [characterModalOpen, setCharacterModalOpen] = useState(false);
+  const activeCharacter = useMemo(
+    () => resolveExplorerCharacter(state.user.avatar),
+    [state.user.avatar],
+  );
+
+  useEffect(() => {
+    if (!characterModalOpen) return undefined;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setCharacterModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [characterModalOpen]);
 
   const exploredRegions = useMemo(
     () => getExploredRegions(state.explorations, DESTINATIONS),
@@ -96,18 +111,39 @@ export const ProfilePage: React.FC = () => {
         <div className="profile-hero-layout">
           <div className="stack-md" style={{ flex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1.1rem', flexWrap: 'wrap' }}>
-              <div className="profile-avatar-emblem">
-                <BadgeIcon image={state.user.avatar} size={34} />
-              </div>
+              <button
+                type="button"
+                className="profile-character-hero-frame character-hero-trigger"
+                style={{ '--char-accent': activeCharacter.accent } as React.CSSProperties}
+                aria-label={`Buka pilihan karakter dari potret ${activeCharacter.name}`}
+                onClick={() => setCharacterModalOpen(true)}
+              >
+                <ExplorerCharacterArtwork
+                  characterId={activeCharacter.id}
+                  className="profile-hero-char-svg"
+                />
+                <span className="profile-character-role-pill">{activeCharacter.role}</span>
+              </button>
 
-              <div>
-                <div className="chip-row">
+              <div style={{ flex: '1 1 210px', minWidth: 0 }}>
+                <div className="chip-row" style={{ alignItems: 'center' }}>
                   <span className="badge badge-gold">
                     Level {levelInfo.level} • {levelInfo.title}
                   </span>
+                  <span
+                    className="badge badge-brand"
+                    style={{
+                      background: 'rgba(255,255,255,0.16)',
+                      color: '#fef3c7',
+                      borderColor: 'rgba(253, 230, 138, 0.35)',
+                    }}
+                  >
+                    <Sparkles size={13} aria-hidden="true" />
+                    {activeCharacter.name}
+                  </span>
                 </div>
                 {!editingName ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.3rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.35rem', flexWrap: 'wrap' }}>
                     <h1 style={{ margin: 0, fontSize: '1.65rem', color: '#ffffff' }}>
                       {state.user.name}
                     </h1>
@@ -121,6 +157,14 @@ export const ProfilePage: React.FC = () => {
                       }}
                     >
                       <Edit3 size={14} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-gold"
+                      onClick={() => setCharacterModalOpen(true)}
+                    >
+                      <Sparkles size={14} aria-hidden="true" />
+                      Pilih Karakter Penjelajah
                     </button>
                   </div>
                 ) : (
@@ -151,24 +195,10 @@ export const ProfilePage: React.FC = () => {
                     </button>
                   </form>
                 )}
+                <p style={{ margin: '0.35rem 0 0', fontSize: '0.86rem', color: '#d1fae5' }}>
+                  {activeCharacter.specialty}
+                </p>
               </div>
-            </div>
-
-            <div className="chip-row" aria-label="Pilih foto/ikon avatar profil">
-              <span style={{ fontSize: '0.84rem', color: '#e2e8f0', alignSelf: 'center' }}>
-                Avatar Profil:
-              </span>
-              {AVATAR_OPTIONS.map((av) => (
-                <button
-                  key={av.id}
-                  type="button"
-                  className={`filter-chip ${state.user.avatar === av.id ? 'active' : ''}`}
-                  onClick={() => updateProfile(state.user.name, av.id)}
-                >
-                  <BadgeIcon image={av.id} size={14} />
-                  {av.label}
-                </button>
-              ))}
             </div>
 
             <div className="grid grid-3">
@@ -218,7 +248,7 @@ export const ProfilePage: React.FC = () => {
           </h2>
         </div>
 
-        <div className="grid grid-3">
+        <div className="grid badge-cards-grid">
           {badgeEvaluations.map((ev) => (
             <AchievementBadgeCard key={ev.badge.id} evaluation={ev} />
           ))}
@@ -444,6 +474,112 @@ export const ProfilePage: React.FC = () => {
           </div>
         </section>
       </div>
+
+      {characterModalOpen && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setCharacterModalOpen(false);
+            }
+          }}
+        >
+          <div
+            className="modal-card character-picker-modal stack-md"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="character-modal-title"
+          >
+            <div className="row-between">
+              <div>
+                <span className="eyebrow">Identitas Paspor Nusantara</span>
+                <h2 id="character-modal-title" style={{ margin: '0.2rem 0 0', fontSize: '1.22rem' }}>
+                  Pilih Karakter Penjelajah ({EXPLORER_CHARACTERS.length} Pilihan)
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                aria-label="Tutup pilihan karakter"
+                onClick={() => setCharacterModalOpen(false)}
+              >
+                <X size={16} aria-hidden="true" />
+                Tutup
+              </button>
+            </div>
+
+            <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
+              <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                Pilih karakter penjelajah Nusantara Anda—tampil langsung di kartu paspor profil.
+              </p>
+              <span className="badge badge-gold">
+                <Sparkles size={13} aria-hidden="true" />
+                Aktif: {activeCharacter.name}
+              </span>
+            </div>
+
+            <div
+              className="explorer-characters-grid character-modal-grid"
+              role="group"
+              aria-label="Pilihan karakter penjelajah"
+            >
+              {EXPLORER_CHARACTERS.map((char) => {
+                const selected = activeCharacter.id === char.id;
+                return (
+                  <button
+                    key={char.id}
+                    type="button"
+                    className={`character-choice-card ${selected ? 'selected' : ''}`}
+                    style={{ '--char-accent': char.accent } as React.CSSProperties}
+                    aria-pressed={selected}
+                    aria-label={`Pilih karakter ${char.name} — ${char.role}`}
+                    onClick={() => updateProfile(state.user.name, char.id)}
+                  >
+                    <div className="character-choice-stage">
+                      <ExplorerCharacterArtwork
+                        characterId={char.id}
+                        className="explorer-char-svg"
+                      />
+                    </div>
+                    <div className="character-choice-info">
+                      <div className="character-choice-name">{char.name}</div>
+                      <div className="character-choice-role">{char.role}</div>
+                      <p className="character-choice-spec">{char.specialty}</p>
+                      <span
+                        className={`badge ${selected ? 'badge-gold' : 'badge-neutral'}`}
+                        style={{ marginTop: 'auto', fontSize: '0.72rem' }}
+                      >
+                        {selected ? (
+                          <>
+                            <CheckCircle2 size={12} aria-hidden="true" />
+                            Sedang Dipakai
+                          </>
+                        ) : (
+                          'Pilih Karakter'
+                        )}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
+              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                Karakter terpilih otomatis tersimpan secara lokal.
+              </span>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => setCharacterModalOpen(false)}
+              >
+                Selesai
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

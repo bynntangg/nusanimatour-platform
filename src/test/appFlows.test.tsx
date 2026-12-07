@@ -207,7 +207,8 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     ).toBeInTheDocument();
   });
 
-  it('AT-24 / AT-25 / AT-27 / AT-34*: tracks exploration anti-duplication, completes Pesona Sumatera Quest, and shows Badge on Profile', () => {
+  it('AT-24 / AT-25 / AT-27 / AT-34*: tracks exploration anti-duplication, completes Pesona Sumatera Quest, and shows Badge & Character Picker on Profile', async () => {
+    const user = userEvent.setup();
     renderApp('/destinasi/danau-toba?source=qr');
     cleanup();
     renderApp('/destinasi/danau-toba?source=map');
@@ -227,6 +228,21 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     cleanup();
 
     renderApp('/profile');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Pilih Karakter Penjelajah/i }));
+    const charDialog = screen.getByRole('dialog');
+    expect(
+      within(charDialog).getByRole('heading', {
+        name: /Pilih Karakter Penjelajah \(5 Pilihan\)/i,
+      }),
+    ).toBeInTheDocument();
+    await user.click(
+      within(charDialog).getByRole('button', { name: /Pilih karakter Sari Pesona/i }),
+    );
+    expect(within(charDialog).getByText(/Aktif: Sari Pesona/i)).toBeInTheDocument();
+    await user.click(within(charDialog).getByRole('button', { name: 'Selesai' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByText('Sari Pesona')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Paspor Jelajah 6 Wilayah Nusantara/i }),
     ).toBeInTheDocument();
@@ -246,7 +262,11 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
       screen.getByRole('heading', { name: /Event Discovery Nusantara/i }),
     ).toBeInTheDocument();
     expect(screen.getAllByText('Slot foto event kosong (belum diisi)')).toHaveLength(25);
+    expect(screen.getAllByText(/Jadwal:/i)).toHaveLength(25);
+    expect(screen.getAllByText(/Lokasi:/i)).toHaveLength(25);
+    expect(screen.getAllByText(/Kawasan Wisata:/i)).toHaveLength(25);
     expect(screen.queryByText(/Tiket & Akses/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Simpan Event/i)).not.toBeInTheDocument();
     expect(
       screen.getByText(/Data demonstrasi — bukan informasi event terverifikasi/i),
     ).toBeInTheDocument();
@@ -258,6 +278,7 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     const titleModal = screen.getByRole('dialog');
     expect(within(titleModal).getByText(/Tiket & Akses/i)).toBeInTheDocument();
     expect(within(titleModal).getByText(/Penyelenggara/i)).toBeInTheDocument();
+    expect(within(titleModal).getByRole('button', { name: /Simpan Event/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Tutup detail event' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 

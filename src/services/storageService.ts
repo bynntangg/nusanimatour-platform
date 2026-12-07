@@ -22,7 +22,7 @@ export function createDefaultState(): AppProgressState {
       id: 'explorer-demo-01',
       name: 'Penjelajah Nusantara',
       email: 'penjelajah@nusanimatour.id',
-      avatar: 'compass',
+      avatar: 'nakhoda-samudra',
       total_xp: 0,
       level: 1,
       title: 'Penjelajah Pemula',

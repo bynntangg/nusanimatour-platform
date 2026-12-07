@@ -493,69 +493,59 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="grid events-featured-grid">
-          {featuredEvents.map((ev) => {
-            const status = computeEventStatus(ev);
-            return (
-              <article key={ev.id} className="card event-visual-card">
-                <button
-                  type="button"
-                  className="event-slot-trigger"
-                  aria-label={`Buka detail foto dan informasi ${ev.title}`}
-                  onClick={() => setSelectedEvent(ev)}
-                >
-                  <EventMediaSlot event={ev} compact />
-                </button>
-                <div className="card-body stack-sm" style={{ flex: 1 }}>
-                  <div className="row-between">
-                    <div className="chip-row">
-                      <span className="badge badge-brand">{ev.region}</span>
-                      <span className="badge badge-neutral">{ev.category}</span>
-                    </div>
-                    <span className="badge badge-info">{status}</span>
-                  </div>
-                  <h3 style={{ margin: 0, fontSize: '1.02rem' }}>
-                    <button
-                      type="button"
-                      className="event-title-trigger"
-                      onClick={() => setSelectedEvent(ev)}
-                    >
-                      {ev.title}
-                    </button>
-                  </h3>
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: '0.84rem',
-                      color: 'var(--text-muted)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                    }}
+          {featuredEvents.map((ev) => (
+            <article key={ev.id} className="card event-visual-card">
+              <button
+                type="button"
+                className="event-slot-trigger"
+                aria-label={`Buka detail foto dan informasi ${ev.title}`}
+                onClick={() => setSelectedEvent(ev)}
+              >
+                <EventMediaSlot event={ev} compact />
+              </button>
+              <div className="card-body stack-sm" style={{ flex: 1 }}>
+                <h3 style={{ margin: 0, fontSize: '1.05rem' }}>
+                  <button
+                    type="button"
+                    className="event-title-trigger"
+                    onClick={() => setSelectedEvent(ev)}
                   >
-                    <MapPin size={14} aria-hidden="true" />
-                    {ev.province}
-                  </p>
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: '0.84rem',
-                      color: 'var(--text-muted)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                    }}
-                  >
-                    <Calendar size={14} aria-hidden="true" />
-                    {ev.event_date}
-                    {ev.end_date ? ` s.d. ${ev.end_date}` : ''}
-                  </p>
-                  <p className="event-card-hint">
-                    Klik foto atau nama event untuk detail
-                  </p>
+                    {ev.title}
+                  </button>
+                </h3>
+                <div className="event-compact-meta">
+                  <span className="event-meta-row">
+                    <Calendar size={14} color="var(--brand-primary)" aria-hidden="true" />
+                    <span>
+                      <strong>Jadwal:</strong> {ev.event_date}
+                      {ev.end_date ? ` s.d. ${ev.end_date}` : ''} ({ev.startTime}–{ev.endTime})
+                    </span>
+                  </span>
+                  <span className="event-meta-row">
+                    <MapPin size={14} color="var(--brand-primary)" aria-hidden="true" />
+                    <span>
+                      <strong>Lokasi:</strong> {ev.location}, {ev.province}
+                    </span>
+                  </span>
+                  <span className="event-meta-row">
+                    <Compass size={14} color="var(--brand-primary)" aria-hidden="true" />
+                    <span>
+                      <strong>Kawasan Wisata:</strong> {ev.destination}
+                    </span>
+                  </span>
                 </div>
-              </article>
-            );
-          })}
+                <div style={{ marginTop: 'auto', paddingTop: '0.25rem' }}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setSelectedEvent(ev)}
+                  >
+                    Detail Event
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 

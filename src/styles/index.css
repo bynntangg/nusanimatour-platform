@@ -2518,3 +2518,202 @@ html[data-contrast='high'] .badge-tier-pill.unlocked {
   min-height: 36px;
   padding: 0.35rem 0.72rem;
 }
+
+
+/* Compact Event Card 5-Field Summary */
+.event-compact-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.event-meta-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.38rem;
+  line-height: 1.4;
+}
+
+.event-meta-row svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Explorer 5-Character Selector & Passport Portrait */
+.profile-character-hero-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.45rem 0.55rem 0.65rem;
+  border-radius: 22px;
+  background: radial-gradient(
+    circle at 50% 40%,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(9, 32, 24, 0.72) 100%
+  );
+  border: 2px solid var(--char-accent, #c7a45b);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  flex-shrink: 0;
+}
+
+.profile-hero-char-svg {
+  width: 92px;
+  height: 98px;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.32));
+}
+
+.profile-character-role-pill {
+  margin-top: 0.28rem;
+  padding: 0.15rem 0.58rem;
+  border-radius: 999px;
+  background: #0d3628;
+  color: #fde68a;
+  border: 1px solid var(--char-accent, #c7a45b);
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.explorer-characters-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+}
+
+@media (min-width: 440px) {
+  .explorer-characters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 700px) {
+  .explorer-characters-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .explorer-characters-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.character-choice-card {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  padding: 0;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.character-choice-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--char-accent, var(--brand-primary));
+  box-shadow: var(--shadow-md);
+}
+
+.character-choice-card.selected {
+  border-color: #c7a45b;
+  box-shadow: 0 10px 24px rgba(199, 164, 91, 0.24);
+  background: linear-gradient(180deg, #fffdf5 0%, #ffffff 100%);
+}
+
+.character-choice-stage {
+  padding: 0.85rem 0.65rem 0.7rem;
+  background: linear-gradient(155deg, #102a22 0%, #0d3b2e 55%, #164e63 100%);
+  border-bottom: 1px solid rgba(199, 164, 91, 0.28);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.character-choice-card.selected .character-choice-stage {
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(253, 230, 138, 0.24) 0%,
+    #134e3a 60%,
+    #0a281f 100%
+  );
+}
+
+.explorer-char-svg {
+  width: 96px;
+  height: 102px;
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.character-choice-card:hover .explorer-char-svg,
+.character-choice-card.selected .explorer-char-svg {
+  transform: scale(1.05);
+}
+
+.character-choice-info {
+  padding: 0.78rem 0.72rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+  flex: 1;
+}
+
+.character-choice-name {
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: var(--text-primary);
+}
+
+.character-choice-role {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--brand-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.character-choice-spec {
+  margin: 0.12rem 0 0.35rem;
+  font-size: 0.79rem;
+  line-height: 1.38;
+  color: var(--text-secondary);
+}
+
+html[data-reduced-motion='true'] .character-choice-card,
+html[data-reduced-motion='true'] .explorer-char-svg {
+  transition: none;
+  transform: none;
+}
+
+
+.character-hero-trigger {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.character-hero-trigger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.34);
+}
+
+.character-picker-modal {
+  max-width: 940px;
+}
+
+@media (min-width: 860px) {
+  .character-modal-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
