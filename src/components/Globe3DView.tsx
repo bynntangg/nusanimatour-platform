@@ -28,6 +28,8 @@ interface ProjectedLabelItem {
 }
 
 const INDONESIA_CENTER = { lat: -2.0, lon: 118.0, distance: 1.84 };
+const MIN_ZOOM_DIST = 1.11;
+const MAX_ZOOM_DIST = 4.2;
 
 function latLonToVec3(lat: number, lon: number, radius = 1): THREE.Vector3 {
   const phi = ((lon + 180) * Math.PI) / 180;
@@ -36,6 +38,138 @@ function latLonToVec3(lat: number, lon: number, radius = 1): THREE.Vector3 {
   const y = radius * Math.cos(theta);
   const z = radius * Math.sin(phi) * Math.sin(theta);
   return new THREE.Vector3(x, y, z);
+}
+
+/**
+ * Recursively subdivides a (lon, lat) triangle so every edge stays short enough
+ * to conform smoothly to the spherical globe without chord slicing.
+ */
+function appendSphericalTriangle(
+  positions: number[],
+  normals: number[],
+  p0: [number, number],
+  p1: [number, number],
+  p2: [number, number],
+  radius: number,
+  depth = 0,
+) {
+  const d01 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+  const d12 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+  const d20 = Math.hypot(p0[0] - p2[0], p0[1] - p2[1]);
+  const maxSpan = Math.max(d01, d12, d20);
+
+  if (maxSpan > 1.15 && depth < 3) {
+    const m01: [number, number] = [(p0[0] + p1[0]) * 0.5, (p0[1] + p1[1]) * 0.5];
+    const m12: [number, number] = [(p1[0] + p2[0]) * 0.5, (p1[1] + p2[1]) * 0.5];
+    const m20: [number, number] = [(p2[0] + p0[0]) * 0.5, (p2[1] + p0[1]) * 0.5];
+    appendSphericalTriangle(positions, normals, p0, m01, m20, radius, depth + 1);
+    appendSphericalTriangle(positions, normals, m01, p1, m12, radius, depth + 1);
+    appendSphericalTriangle(positions, normals, m20, m12, p2, radius, depth + 1);
+    appendSphericalTriangle(positions, normals, m01, m12, m20, radius, depth + 1);
+    return;
+  }
+
+  [p0, p1, p2].forEach(([lon, lat]) => {
+    const v = latLonToVec3(lat, lon, radius);
+    positions.push(v.x, v.y, v.z);
+    const n = v.clone().normalize();
+    normals.push(n.x, n.y, n.z);
+  });
+}
+
+/**
+ * Builds crisp 3D vector island fills + coastline curves on the globe sphere so zooming in
+ * to any island stays razor-sharp without raster texture pixelation or blur.
+ */
+function buildVectorArchipelago(): {
+  group: THREE.Group;
+  dispose: () => void;
+} {
+  const group = new THREE.Group();
+  const geometries: THREE.BufferGeometry[] = [];
+  const materials: THREE.Material[] = [];
+
+  const coastMat = new THREE.LineBasicMaterial({
+    color: 0xd1fae5,
+    transparent: true,
+    opacity: 0.92,
+  });
+  materials.push(coastMat);
+
+  (Object.keys(REGION_COASTS) as RegionId[]).forEach((regionId) => {
+    const cfg = REGION_COASTS[regionId];
+    const fill = REGION_FILL_COLORS[regionId] ?? '#3b8c66';
+    const positions: number[] = [];
+    const normals: number[] = [];
+
+    cfg.polys.forEach((poly) => {
+      if (poly.length < 3) return;
+      const contour = poly.map(([lat, lon]) => new THREE.Vector2(lon, lat));
+      const faces = THREE.ShapeUtils.triangulateShape(contour, []);
+      faces.forEach(([i0, i1, i2]) => {
+        const a = contour[i0];
+        const b = contour[i1];
+        const c = contour[i2];
+        if (!a || !b || !c) return;
+        appendSphericalTriangle(
+          positions,
+          normals,
+          [a.x, a.y],
+          [b.x, b.y],
+          [c.x, c.y],
+          1.0018,
+        );
+      });
+
+      // Subdivided coastline polyline loop hugging sphere curvature
+      const coastPts: THREE.Vector3[] = [];
+      for (let i = 0; i < poly.length; i++) {
+        const [latA, lonA] = poly[i];
+        const [latB, lonB] = poly[(i + 1) % poly.length];
+        const segSteps = Math.max(
+          1,
+          Math.ceil(Math.hypot(latB - latA, lonB - lonA) / 0.45),
+        );
+        for (let s = 0; s < segSteps; s++) {
+          const t = s / segSteps;
+          coastPts.push(
+            latLonToVec3(latA + (latB - latA) * t, lonA + (lonB - lonA) * t, 1.003),
+          );
+        }
+      }
+      if (coastPts.length >= 3) {
+        const lineGeo = new THREE.BufferGeometry().setFromPoints(coastPts);
+        geometries.push(lineGeo);
+        group.add(new THREE.LineLoop(lineGeo, coastMat));
+      }
+    });
+
+    if (positions.length > 0) {
+      const meshGeo = new THREE.BufferGeometry();
+      meshGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      meshGeo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+      const meshMat = new THREE.MeshStandardMaterial({
+        color: fill,
+        roughness: 0.68,
+        metalness: 0.06,
+        side: THREE.DoubleSide,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      });
+      geometries.push(meshGeo);
+      materials.push(meshMat);
+      group.add(new THREE.Mesh(meshGeo, meshMat));
+    }
+  });
+
+  return {
+    group,
+    dispose: () => {
+      geometries.forEach((g) => g.dispose());
+      materials.forEach((m) => m.dispose());
+    },
+  };
 }
 
 function drawLandPolygons(
@@ -106,23 +240,15 @@ function drawLandPolygons(
     '#1a3a33',
   );
 
-  // High-detail Nusantara archipelago with shallow-water aura & clear emerald shorelines
-  (Object.keys(REGION_COASTS) as RegionId[]).forEach((regionId) => {
-    const cfg = REGION_COASTS[regionId];
-    const fill = REGION_FILL_COLORS[regionId] ?? '#3b8c66';
-    cfg.polys.forEach((poly) => {
-      drawPoly(poly, fill, '#d1fae5', 2.0, 'rgba(94, 234, 212, 0.14)');
-    });
-  });
-
-  // Neighboring Papua New Guinea context (east of 141E)
+  // Neighboring Papua New Guinea context (east of 141E); Nusantara itself is rendered as pure 3D vector geometry above
   drawPoly([[-2.55, 141.0], [-6.2, 147.0], [-9.8, 148.5], [-9.1, 141.0]], '#235547');
 }
 
-function createEarthTexture(): THREE.CanvasTexture {
+function createEarthTexture(maxTexSize: number): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 3072;
-  canvas.height = 1536;
+  const texW = maxTexSize >= 4096 ? 4096 : 2048;
+  canvas.width = texW;
+  canvas.height = texW / 2;
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -133,7 +259,7 @@ function createEarthTexture(): THREE.CanvasTexture {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.strokeStyle = 'rgba(186, 230, 253, 0.08)';
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = texW >= 4096 ? 1.4 : 1.0;
     for (let lon = -180; lon <= 180; lon += 15) {
       const x = ((lon + 180) / 360) * canvas.width;
       ctx.beginPath();
@@ -153,6 +279,9 @@ function createEarthTexture(): THREE.CanvasTexture {
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
   return texture;
 }
 
@@ -296,6 +425,8 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
 
   const [labels, setLabels] = useState<ProjectedLabelItem[]>([]);
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
+  const [zoomedFar, setZoomedFar] = useState(false);
+  const zoomedFarRef = useRef(false);
 
   useEffect(() => {
     if (selectedRegionId === 'all') {
@@ -338,7 +469,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(42, width / height, 0.03, 30);
 
     const ambient = new THREE.AmbientLight(0xdff5f0, 1.38);
     scene.add(ambient);
@@ -346,8 +477,9 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     keyLight.position.set(4, 3, 4);
     scene.add(keyLight);
 
-    const earthGeo = new THREE.SphereGeometry(1, 72, 54);
-    const earthTex = createEarthTexture();
+    const earthGeo = new THREE.SphereGeometry(1, 96, 64);
+    const earthTex = createEarthTexture(renderer.capabilities.maxTextureSize || 2048);
+    earthTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy?.() ?? 1);
     const earthMat = new THREE.MeshStandardMaterial({
       map: earthTex,
       roughness: 0.72,
@@ -356,11 +488,14 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     const earthMesh = new THREE.Mesh(earthGeo, earthMat);
     scene.add(earthMesh);
 
-    const atmoGeo = new THREE.SphereGeometry(1.035, 48, 36);
+    const vectorArchipelago = buildVectorArchipelago();
+    scene.add(vectorArchipelago.group);
+
+    const atmoGeo = new THREE.SphereGeometry(1.032, 96, 64);
     const atmoMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
       transparent: true,
-      opacity: 0.15,
+      opacity: 0.14,
       side: THREE.BackSide,
     });
     const atmoMesh = new THREE.Mesh(atmoGeo, atmoMat);
@@ -371,15 +506,19 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
 
     const getEffectiveDistance = (baseDist: number, w: number, h: number) => {
       const aspect = w / Math.max(1, h);
-      if (aspect < 1.18) {
-        return baseDist * Math.min(1.42, 1.18 / Math.max(0.72, aspect));
-      }
-      return baseDist;
+      if (aspect >= 1.18) return baseDist;
+      const aspectBoost = Math.min(1.42, 1.18 / Math.max(0.72, aspect));
+      // Blend framing boost back to 1.0 when zoomed in so mobile can inspect islands up close
+      const zoomBlend = Math.max(0, Math.min(1, (baseDist - 1.32) / 0.55));
+      const effectiveBoost = 1 + (aspectBoost - 1) * zoomBlend;
+      return Math.max(MIN_ZOOM_DIST, baseDist * effectiveBoost);
     };
 
     const updateProjections = () => {
       const w = container.clientWidth || width;
       const h = container.clientHeight || height;
+      const effDist = getEffectiveDistance(currentViewRef.current.distance, w, h);
+      const minDot = Math.max(0.14, Math.min(0.86, 0.95 / Math.max(1.08, effDist)));
       camera.getWorldPosition(camDir).normalize();
 
       const visibleDests =
@@ -392,7 +531,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
         const worldPos = latLonToVec3(dest.latitude, dest.longitude, 1.012);
         const dot = worldPos.clone().normalize().dot(camDir);
         const projected = worldPos.clone().project(camera);
-        if (dot > 0.14 && projected.z < 1) {
+        if (dot > minDot && projected.z < 1) {
           raw.push({
             dest,
             mx: (projected.x * 0.5 + 0.5) * w,
@@ -410,6 +549,11 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
           selectedRegionId,
         ),
       );
+      const nextFar = currentViewRef.current.distance > 2.35;
+      if (nextFar !== zoomedFarRef.current) {
+        zoomedFarRef.current = nextFar;
+        setZoomedFar(nextFar);
+      }
     };
 
     const tick = () => {
@@ -439,6 +583,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       if (!container) return;
       const w = container.clientWidth || 360;
       const h = container.clientHeight || 420;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
@@ -462,6 +607,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
       window.removeEventListener('resize', handleResize);
       container.removeEventListener('touchmove', preventNativePinch);
       ro?.disconnect();
+      vectorArchipelago.dispose();
       earthGeo.dispose();
       earthMat.dispose();
       earthTex.dispose();
@@ -502,8 +648,8 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     if (activePointersRef.current.size >= 2) {
       const nextDist = getPinchDistance(activePointersRef.current);
       if (nextDist !== null && pinchDistanceRef.current !== null && pinchDistanceRef.current > 0) {
-        const deltaDist = pinchDistanceRef.current - nextDist;
-        adjustZoom(deltaDist * 0.008);
+        const ratio = pinchDistanceRef.current / Math.max(1, nextDist);
+        zoomByScale(Math.pow(ratio, 1.35));
       }
       pinchDistanceRef.current = nextDist;
       return;
@@ -515,11 +661,11 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     draggingRef.current.x = e.clientX;
     draggingRef.current.y = e.clientY;
 
-    const factor = targetViewRef.current.distance * 0.13;
+    const factor = Math.max(0.018, (targetViewRef.current.distance - 0.98) * 0.14);
     targetViewRef.current.lon -= dx * factor;
     targetViewRef.current.lat = Math.max(
-      -55,
-      Math.min(55, targetViewRef.current.lat + dy * factor),
+      -65,
+      Math.min(65, targetViewRef.current.lat + dy * factor),
     );
   };
 
@@ -545,15 +691,17 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
     }
   };
 
-  const adjustZoom = (delta: number) => {
+  const zoomByScale = (scaleFactor: number) => {
+    const clearance = Math.max(0.02, targetViewRef.current.distance - 1.0);
+    const nextDist = 1.0 + clearance * scaleFactor;
     targetViewRef.current.distance = Math.max(
-      1.24,
-      Math.min(3.3, targetViewRef.current.distance + delta),
+      MIN_ZOOM_DIST,
+      Math.min(MAX_ZOOM_DIST, nextDist),
     );
   };
 
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    adjustZoom(e.deltaY > 0 ? 0.16 : -0.16);
+    zoomByScale(e.deltaY > 0 ? 1.2 : 0.82);
   };
 
   const handleReset = () => {
@@ -562,7 +710,11 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
   };
 
   return (
-    <div className="globe-shell" role="region" aria-label="Globe 3D Interaktif Indonesia">
+    <div
+      className={`globe-shell ${zoomedFar ? 'zoomed-far' : ''}`}
+      role="region"
+      aria-label="Globe 3D Interaktif Indonesia"
+    >
       <div
         style={{ position: 'relative', touchAction: 'none' }}
         onPointerDown={handlePointerDown}
@@ -665,7 +817,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
             type="button"
             className="icon-btn"
             aria-label="Zoom In Globe"
-            onClick={() => adjustZoom(-0.22)}
+            onClick={() => zoomByScale(0.66)}
           >
             <ZoomIn size={17} aria-hidden="true" />
           </button>
@@ -673,7 +825,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
             type="button"
             className="icon-btn"
             aria-label="Zoom Out Globe"
-            onClick={() => adjustZoom(0.22)}
+            onClick={() => zoomByScale(1.48)}
           >
             <ZoomOut size={17} aria-hidden="true" />
           </button>

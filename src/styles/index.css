@@ -2717,3 +2717,15 @@ html[data-reduced-motion='true'] .explorer-char-svg {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
+
+
+/* Crisp marker proportioning when Globe 3D is zoomed far out */
+.globe-shell.zoomed-far .globe-marker-dot {
+  width: 9px;
+  height: 9px;
+  border-width: 1.5px;
+}
+
+.globe-shell.zoomed-far .globe-label-link {
+  padding: 0.1rem 0.36rem;
+}
