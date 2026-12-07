@@ -9,7 +9,7 @@ interface QRCodeGeneratorProps {
   compact?: boolean;
 }
 
-export const QRCodeGenerator: React.FC<QRCodeGeneratorProps> = ({
+const QRCodeGeneratorComponent: React.FC<QRCodeGeneratorProps> = ({
   destination,
   compact = false,
 }) => {
@@ -127,3 +127,5 @@ export const QRCodeGenerator: React.FC<QRCodeGeneratorProps> = ({
     </div>
   );
 };
+
+export const QRCodeGenerator = React.memo(QRCodeGeneratorComponent);

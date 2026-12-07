@@ -17,7 +17,7 @@
     "image_url": "",
     "description": "Pertunjukan seni tari Sigale-gale, ansambel musik tradisional Gondang Sabangunan, lokakarya tenun ulos, serta bincang sejarah geologi kaldera Toba.",
     "ticketInformation": "Gratis untuk area pameran terbuka; donasi sukarela untuk lokakarya tenun.",
-    "officialUrl": "https://nusanimatour.id/destinasi/danau-toba",
+    "officialUrl": "https://nusanimatour.vercel.app/destinasi/danau-toba",
     "source": "Data demonstrasi — Kalender Budaya Simulasi Sumatera Utara",
     "lastUpdated": "2026-12-01",
     "isDemo": true
@@ -40,7 +40,7 @@
     "image_url": "",
     "description": "Tur edukasi pembacaan kisah relief Karmawibhangga dan Lalitavistara bersama pemandu sejarah, ditutup pentas sendratari ramah keluarga.",
     "ticketInformation": "Tiket reguler kawasan wisata + registrasi sesi tur edukasi (kuota terbatas).",
-    "officialUrl": "https://nusanimatour.id/destinasi/candi-borobudur",
+    "officialUrl": "https://nusanimatour.vercel.app/destinasi/candi-borobudur",
     "source": "Data demonstrasi — Simulasi Agenda Wisata Jawa Tengah",
     "lastUpdated": "2026-11-29",
     "isDemo": true
@@ -84,7 +84,7 @@
     "image_url": "",
     "description": "Pameran motif ukiran kayu Tongkonan beserta makna filosofisnya, demonstrasi pewarnaan alam benang tenun, dan diskusi arsitektur vernakular.",
     "ticketInformation": "Termasuk dalam tiket masuk pelestarian kawasan Kete Kesu.",
-    "officialUrl": "https://nusanimatour.id/destinasi/tana-toraja",
+    "officialUrl": "https://nusanimatour.vercel.app/destinasi/tana-toraja",
     "source": "Data demonstrasi — Simulasi Event Budaya Sulawesi Selatan",
     "lastUpdated": "2026-12-02",
     "isDemo": true
@@ -128,7 +128,7 @@
     "image_url": "",
     "description": "Lomba perahu dayung tradisional, edukasi transplantasi terumbu karang, dan panggung seni suara masyarakat pesisir Raja Ampat.",
     "ticketInformation": "Terbuka untuk pengunjung pemilik Kartu Jasa Lingkungan Konservasi Raja Ampat.",
-    "officialUrl": "https://nusanimatour.id/destinasi/raja-ampat",
+    "officialUrl": "https://nusanimatour.vercel.app/destinasi/raja-ampat",
     "source": "Data demonstrasi — Simulasi Event Bahari Papua Barat Daya",
     "lastUpdated": "2026-12-04",
     "isDemo": true
@@ -259,7 +259,7 @@
     "image_url": "",
     "description": "Menelusuri sejarah pala dan cengkih yang mengubah peta dunia, disertai atraksi perahu adat Kora-Kora di Teluk Banda.",
     "ticketInformation": "Terbuka untuk publik; sesi masuk benteng mengikuti tarif situs cagar budaya.",
-    "officialUrl": "https://nusanimatour.id/destinasi/kepulauan-banda",
+    "officialUrl": "https://nusanimatour.vercel.app/destinasi/kepulauan-banda",
     "source": "Data demonstrasi — Simulasi Agenda Maluku",
     "lastUpdated": "2026-12-05",
     "isDemo": true

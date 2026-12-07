@@ -13,12 +13,15 @@ import type {
   RegionInfo,
 } from '../types/models';
 
+export const QR_BASE_DOMAIN = 'https://nusanimatour.vercel.app';
+
 export const REGIONS = regionsData as RegionInfo[];
 
 // Keep user-configured video_url, thumbnail_url, and image_gallery cleanly without auto-injecting artwork
 export const DESTINATIONS: Destination[] = (destinationsRaw as Destination[]).map(
   (dest) => ({
     ...dest,
+    qr_url: dest.qr_url?.trim() || `${QR_BASE_DOMAIN}/destinasi/${dest.slug}`,
     video_url: dest.video_url ?? '',
     thumbnail_url: dest.thumbnail_url ?? '',
     image_gallery: Array.isArray(dest.image_gallery) ? dest.image_gallery : [],

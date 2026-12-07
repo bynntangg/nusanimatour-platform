@@ -69,6 +69,7 @@ describe('PRD v2.0 Dataset, QR Matrix, and Quest Engine', () => {
   it('generates distinct ECC-M QR codes with quiet zones for all 30 destinations (AT-19)', () => {
     const svgs = new Set<string>();
     DESTINATIONS.forEach((d) => {
+      expect(d.qr_url).toBe(`https://nusanimatour.vercel.app/destinasi/${d.slug}`);
       const matrix = generateQrMatrix(d.qr_url);
       expect(matrix.length).toBeGreaterThanOrEqual(21);
       // Top-left 7x7 finder outer corners are dark

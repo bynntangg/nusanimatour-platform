@@ -101,9 +101,9 @@ export const QrHubPage: React.FC = () => {
         </h1>
         <p style={{ margin: '0.25rem 0 0', color: 'var(--text-secondary)' }}>
           Setiap destinasi memiliki QR Code unik berisi URL permanen{' '}
-          <code>/destinasi/{'{slug}'}</code> dengan tingkat koreksi kesalahan M dan{' '}
-          <em>quiet zone</em>. Pemindaian langsung membuka halaman detail berkonsep
-          video-first tanpa instal aplikasi.
+          <code>https://nusanimatour.vercel.app/destinasi/{'{slug}'}</code> dengan
+          tingkat koreksi kesalahan M dan <em>quiet zone</em>. Pemindaian langsung
+          membuka halaman detail berkonsep video-first tanpa instal aplikasi.
         </p>
       </div>
 
@@ -180,7 +180,7 @@ export const QrHubPage: React.FC = () => {
                     id="qr-url-input"
                     type="text"
                     className="input"
-                    placeholder="Contoh: https://nusanimatour.id/destinasi/raja-ampat"
+                    placeholder="Contoh: https://nusanimatour.vercel.app/destinasi/raja-ampat"
                     value={qrInput}
                     onChange={(e) => setQrInput(e.target.value)}
                   />

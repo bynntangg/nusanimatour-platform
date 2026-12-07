@@ -188,8 +188,15 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     expect(
       screen.getByRole('heading', { name: /Katalog QR Code Unik \(30 dari 30 Destinasi\)/i }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText('https://nusanimatour.vercel.app/destinasi/raja-ampat'),
+    ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Pindai QR Raja Ampat/i }));
+    // Test scanning full production Vercel QR URL via input & quick scan
+    const qrUrlInput = screen.getByLabelText(/Uji Buka URL atau Slug Hasil Pindai QR/i);
+    await user.click(qrUrlInput);
+    await user.paste('https://nusanimatour.vercel.app/destinasi/raja-ampat');
+    await user.click(screen.getByRole('button', { name: 'Buka' }));
     expect(screen.getByRole('heading', { name: 'Raja Ampat' })).toBeInTheDocument();
     expect(screen.getByText(/Akses via QR Code/i)).toBeInTheDocument();
 
