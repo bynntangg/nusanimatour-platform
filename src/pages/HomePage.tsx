@@ -75,7 +75,7 @@ export const HomePage: React.FC = () => {
           <div>
             <span className="hero-kicker">
               <Sparkles size={14} aria-hidden="true" />
-              NUSANIMATOUR v2.0 • Pindai Cerita, Jelajahi Pesona
+              NUSANIMATOUR • Pindai Cerita, Jelajahi Pesona
             </span>
             <h1 id="hero-heading" className="hero-title">
               Eksplorasi Pariwisata Indonesia Melalui Peta 3D, QR Code & Video

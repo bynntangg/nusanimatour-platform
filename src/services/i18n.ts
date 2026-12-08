@@ -21,7 +21,7 @@ const DICTIONARY = {
     demoEventBanner: 'Data demonstrasi — bukan informasi event terverifikasi',
     accessibilityQuick: 'Aksesibilitas',
     footerNote:
-      'Prototipe NUSANIMATOUR v2.0 — Data contoh destinasi, event, dan video perlu divalidasi sebelum peluncuran publik.',
+      'NUSANIMATOUR — Data destinasi, event, dan media kurasi terus diperbarui secara berkala.',
   },
   en: {
     brandTagline: 'Scan Stories, Explore Wonders',
@@ -43,7 +43,7 @@ const DICTIONARY = {
     demoEventBanner: 'Demonstration data — not verified live event information',
     accessibilityQuick: 'Accessibility',
     footerNote:
-      'NUSANIMATOUR Prototype v2.0 — Sample destination, event, and media records require validation before public launch.',
+      'NUSANIMATOUR — Curated destination, event, and media records are periodically updated.',
   },
 } as const;
 

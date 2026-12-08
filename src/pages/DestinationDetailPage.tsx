@@ -71,7 +71,7 @@ export const DestinationDetailPage: React.FC = () => {
       <div className="stack-md" style={{ maxWidth: '640px', margin: '1rem auto' }}>
         <ErrorState
           title="Destinasi tidak ditemukan"
-          description={`Slug destinasi "${slug ?? ''}" tidak dikenal atau belum tersedia pada data prototipe. Pastikan URL atau QR Code merujuk destinasi yang valid.`}
+          description={`Slug destinasi "${slug ?? ''}" tidak dikenal atau belum tersedia pada data destinasi. Pastikan URL atau QR Code merujuk destinasi yang valid.`}
         />
         <div className="chip-row">
           <Link to="/explore" className="btn btn-primary">
@@ -279,7 +279,7 @@ export const DestinationDetailPage: React.FC = () => {
               Referensi Data Awal:
             </strong>{' '}
             {destination.sources.map((s) => `${s.label} (${s.year})`).join('; ')}.
-            Koordinat, wilayah administratif, dan media bersifat kurasi prototipe dan
+            Koordinat, wilayah administratif, dan media bersifat kurasi digital dan
             wajib diverifikasi sebelum peluncuran publik.
           </div>
         </div>

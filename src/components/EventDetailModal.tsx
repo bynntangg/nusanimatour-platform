@@ -130,7 +130,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
             <Info size={16} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
             <div>
               <strong>Data demonstrasi — bukan informasi event terverifikasi.</strong> Tanggal dan
-              rincian disusun sebagai contoh prototipe.
+              rincian disusun sebagai contoh simulasi.
             </div>
           </div>
         ) : (
@@ -157,7 +157,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
         <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
           <div className="chip-row">
             <span className={`badge ${event.isDemo ? 'badge-neutral' : 'badge-gold'}`}>
-              {event.isDemo ? 'Simulasi Prototipe' : 'Kalender 2027 • Terkurasi'}
+              {event.isDemo ? 'Agenda Simulasi' : 'Kalender 2027 • Terkurasi'}
             </span>
             <span className="badge badge-brand">{event.region}</span>
             <span className="badge badge-neutral">{event.category}</span>

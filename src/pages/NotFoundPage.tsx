@@ -12,7 +12,7 @@ export const NotFoundPage: React.FC = () => (
       />
       <h1 style={{ margin: 0 }}>Halaman Tidak Ditemukan</h1>
       <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-        Tautan yang Anda buka tidak tersedia di prototipe NUSANIMATOUR v2.0.
+        Tautan yang Anda buka tidak tersedia pada platform NUSANIMATOUR.
       </p>
       <div style={{ display: 'flex', justifyContent: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
         <Link to="/explore" className="btn btn-primary">

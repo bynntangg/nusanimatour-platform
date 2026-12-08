@@ -158,7 +158,7 @@ export const EventsPage: React.FC = () => {
     <div className="stack-lg">
       <PageHeroBanner
         variant="events"
-        badgeText="Kegiatan Pariwisata • PRD v2.0"
+        badgeText="Kegiatan Pariwisata Nusantara"
         title="Event Discovery Nusantara"
         description="Temukan festival budaya, festival kuliner, pertunjukan seni, kegiatan olahraga, dan pameran pariwisata dari berbagai daerah Indonesia."
       >
@@ -175,7 +175,7 @@ export const EventsPage: React.FC = () => {
         <div>
           <strong>{t(lang, 'demoEventBanner')}.</strong> Katalog memuat gabungan
           referensi kalender festival Indonesia 2027 (termasuk agenda tentatif adat/KEN)
-          serta item simulasi prototipe; pastikan tanggal final pada portal penyelenggara.
+          serta item simulasi demo; pastikan tanggal final pada portal penyelenggara.
         </div>
       </div>
 

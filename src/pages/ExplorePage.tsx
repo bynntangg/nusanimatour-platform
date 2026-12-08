@@ -76,7 +76,7 @@ export const ExplorePage: React.FC = () => {
     <div className="stack-lg">
       <PageHeroBanner
         variant="explore"
-        badgeText="Peta Interaktif Nusantara • PRD v2.0"
+        badgeText="Peta Interaktif Nusantara"
         title="Explore Peta 3D Indonesia"
         description="Nama 30 destinasi tampil langsung pada globe dan daftar alternatif. Klik marker atau nama destinasi untuk membuka video pembuka & informasi lengkap."
       >

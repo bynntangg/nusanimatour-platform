@@ -32,7 +32,7 @@ export const QuestPage: React.FC = () => {
     <div className="stack-lg">
       <PageHeroBanner
         variant="quest"
-        badgeText="Gamifikasi Eksplorasi • PRD v2.0"
+        badgeText="Gamifikasi Eksplorasi Nusantara"
         title="NUSANIMATOUR QUEST"
         description="Selesaikan tantangan eksplorasi destinasi digital untuk mengumpulkan XP, menaikkan level penjelajah, dan membuka Achievement Badge pada profil Anda."
       >

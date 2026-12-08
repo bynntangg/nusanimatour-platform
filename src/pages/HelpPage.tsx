@@ -5,7 +5,7 @@ import { LEVEL_THRESHOLDS } from '../services/dataService';
 const FAQS = [
   {
     q: 'Apakah saya harus membuka kategori pulau dulu untuk melihat nama destinasi pada peta 3D?',
-    a: 'Tidak. Pada NUSANIMATOUR v2.0, seluruh 30 nama destinasi tampil langsung di peta 3D bersama marker lokasinya. Kategori wilayah hanya berfungsi sebagai pengelompokan dan filter tambahan.',
+    a: 'Tidak. Pada NUSANIMATOUR, seluruh 30 nama destinasi tampil langsung di peta 3D bersama marker lokasinya. Kategori wilayah hanya berfungsi sebagai pengelompokan dan filter tambahan.',
   },
   {
     q: 'Apa yang terjadi ketika saya memindai QR Code destinasi atau mengeklik marker/nama destinasi?',
@@ -31,7 +31,7 @@ export const HelpPage: React.FC = () => {
   return (
     <div className="stack-lg">
       <div>
-        <span className="badge badge-brand">Panduan v2.0</span>
+        <span className="badge badge-brand">Panduan Pengguna</span>
         <h1 style={{ margin: '0.35rem 0 0', fontSize: '1.75rem' }}>
           Bantuan, Aturan Eksplorasi & FAQ
         </h1>
@@ -55,7 +55,7 @@ export const HelpPage: React.FC = () => {
               }}
             >
               <Shield size={19} aria-hidden="true" />
-              Ketentuan Utama Prototipe v2.0
+              Ketentuan Utama Platform
             </h2>
             <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
               <li>

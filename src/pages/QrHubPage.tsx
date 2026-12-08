@@ -95,7 +95,7 @@ export const QrHubPage: React.FC = () => {
   return (
     <div className="stack-lg">
       <div>
-        <span className="badge badge-gold">Pilar QR Code • PRD v2.0</span>
+        <span className="badge badge-gold">Pilar QR Code Nusantara</span>
         <h1 style={{ margin: '0.35rem 0 0', fontSize: '1.75rem' }}>
           Sistem QR Code & Pemindai Destinasi
         </h1>

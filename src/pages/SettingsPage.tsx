@@ -255,7 +255,7 @@ export const SettingsPage: React.FC = () => {
           </h2>
 
           <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-            Seluruh progres prototipe (nama profil, total XP, riwayat eksplorasi,
+            Seluruh progres jelajah (nama profil, total XP, riwayat eksplorasi,
             progres Quest, badge, daftar tersimpan, pengingat, serta preferensi
             aksesibilitas) disimpan di <code>localStorage</code> browser Anda tanpa
             memerlukan akun server.
