@@ -18,16 +18,32 @@ import { BadgeIcon } from './BadgeIcon';
 import { NusaMascot } from './NusaMascot';
 import { stopNarration } from '../services/narrationService';
 
+function getPageRouteKey(pathname: string): string {
+  if (pathname === '/') return 'home';
+  if (pathname.startsWith('/explore')) return 'explore';
+  if (pathname.startsWith('/destinasi')) return 'destinasi';
+  if (pathname.startsWith('/quest') || pathname.startsWith('/misi')) return 'quest';
+  if (pathname.startsWith('/events') || pathname.startsWith('/event')) return 'events';
+  if (pathname.startsWith('/profile') || pathname.startsWith('/profil')) return 'profile';
+  return 'default';
+}
+
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { state, levelInfo, toasts, dismissToast } = useApp();
   const lang = state.user.preferences.language;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const scrollViewportRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
+  const pageRouteKey = getPageRouteKey(location.pathname);
 
   useEffect(() => {
     setMenuOpen(false);
     stopNarration();
+    if (scrollViewportRef.current) {
+      scrollViewportRef.current.scrollTop = 0;
+      scrollViewportRef.current.scrollLeft = 0;
+    }
   }, [location.pathname]);
 
   useEffect(() => {
@@ -200,24 +216,31 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </div>
       )}
 
-      <main id="main-content" className="main-content container">
-        {children}
-      </main>
+      <div
+        key={location.pathname}
+        ref={scrollViewportRef}
+        className="page-scroll-viewport"
+        data-page-route={pageRouteKey}
+      >
+        <main id="main-content" className="main-content container">
+          {children}
+        </main>
 
-      <footer className="site-footer">
-        <div className="container footer-inner">
-          <p style={{ margin: 0 }}>{t(lang, 'footerNote')}</p>
-          <div className="footer-links">
-            <Link to="/explore">{t(lang, 'navExplore')}</Link>
-            <Link to="/destinasi">{t(lang, 'navDestinations')}</Link>
-            <Link to="/qr">{t(lang, 'navQr')}</Link>
-            <Link to="/quest">{t(lang, 'navQuest')}</Link>
-            <Link to="/events">{t(lang, 'navEvents')}</Link>
-            <Link to="/pengaturan">{t(lang, 'accessibilityQuick')}</Link>
-            <Link to="/bantuan">{t(lang, 'navHelp')}</Link>
+        <footer className="site-footer">
+          <div className="container footer-inner">
+            <p style={{ margin: 0 }}>{t(lang, 'footerNote')}</p>
+            <div className="footer-links">
+              <Link to="/explore">{t(lang, 'navExplore')}</Link>
+              <Link to="/destinasi">{t(lang, 'navDestinations')}</Link>
+              <Link to="/qr">{t(lang, 'navQr')}</Link>
+              <Link to="/quest">{t(lang, 'navQuest')}</Link>
+              <Link to="/events">{t(lang, 'navEvents')}</Link>
+              <Link to="/pengaturan">{t(lang, 'accessibilityQuick')}</Link>
+              <Link to="/bantuan">{t(lang, 'navHelp')}</Link>
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      </div>
 
       <NusaMascot />
 

@@ -316,4 +316,41 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     expect(document.documentElement.getAttribute('data-text-size')).toBe('xlarge');
     expect(document.documentElement.getAttribute('data-contrast')).toBe('high');
   }, 15000);
+
+  it('uses distinct right-side scrollbars per page and resets scroll to top across Home, Explore, Destinasi, Quest, Events, Profile', async () => {
+    const user = userEvent.setup();
+    renderApp('/');
+
+    const expectRouteScrollReset = (expectedRoute: string) => {
+      const viewport = document.querySelector('.page-scroll-viewport') as HTMLDivElement | null;
+      expect(viewport).not.toBeNull();
+      expect(viewport?.getAttribute('data-page-route')).toBe(expectedRoute);
+      expect(viewport?.scrollTop).toBe(0);
+      if (viewport) {
+        viewport.scrollTop = 420;
+        expect(viewport.scrollTop).toBe(420);
+      }
+    };
+
+    expectRouteScrollReset('home');
+
+    const nav = screen.getByRole('navigation', { name: 'Navigasi Utama' });
+    await user.click(within(nav).getByRole('link', { name: 'Explore' }));
+    expectRouteScrollReset('explore');
+
+    await user.click(within(nav).getByRole('link', { name: 'Destinasi' }));
+    expectRouteScrollReset('destinasi');
+
+    await user.click(within(nav).getByRole('link', { name: 'Quest' }));
+    expectRouteScrollReset('quest');
+
+    await user.click(within(nav).getByRole('link', { name: 'Events' }));
+    expectRouteScrollReset('events');
+
+    await user.click(within(nav).getByRole('link', { name: 'Profile' }));
+    expectRouteScrollReset('profile');
+
+    await user.click(within(nav).getByRole('link', { name: 'Home' }));
+    expectRouteScrollReset('home');
+  }, 12000);
 });
