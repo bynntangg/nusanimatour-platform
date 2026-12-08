@@ -353,4 +353,59 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     await user.click(within(nav).getByRole('link', { name: 'Home' }));
     expectRouteScrollReset('home');
   }, 12000);
+
+  it('supports Kok Bisa education highlights, destination quiz XP + ranking, and QR vs object-scan revision info', async () => {
+    const user = userEvent.setup();
+    renderApp('/destinasi/danau-toba?source=qr');
+
+    expect(
+      screen.getByText(/Video Edukasi Animasi \(Gaya Kok Bisa\?\) • Scan QR/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText('1. Sejarah')).toBeInTheDocument();
+    expect(screen.getByText('2. Demografi & Masyarakat')).toBeInTheDocument();
+    expect(screen.getByText('3. Informasi Lokasi')).toBeInTheDocument();
+
+    // Complete 3-question quiz for Danau Toba
+    const quizSection = screen.getByRole('region', {
+      name: /Kuis Edukasi Danau Toba/i,
+    });
+    await user.click(within(quizSection).getByRole('button', { name: /^[A-D]\s*Sumatera Utara$/i }));
+    await user.click(within(quizSection).getByRole('button', { name: 'Periksa Jawaban' }));
+    await user.click(within(quizSection).getByRole('button', { name: 'Soal Berikutnya' }));
+
+    await user.click(
+      within(quizSection).getByRole('button', { name: /Pulau Samosir & Huta Siallagan/i }),
+    );
+    await user.click(within(quizSection).getByRole('button', { name: 'Periksa Jawaban' }));
+    await user.click(within(quizSection).getByRole('button', { name: 'Soal Berikutnya' }));
+
+    await user.click(within(quizSection).getByRole('button', { name: /^[A-D]\s*Sumatera$/i }));
+    await user.click(within(quizSection).getByRole('button', { name: 'Periksa Jawaban' }));
+    await user.click(within(quizSection).getByRole('button', { name: 'Selesaikan Kuis' }));
+
+    expect(
+      within(quizSection).getByText(/Selamat! Misi Kuis Danau Toba Tuntas/i),
+    ).toBeInTheDocument();
+
+    await user.click(within(quizSection).getByRole('link', { name: /Lihat Medali & Peringkat/i }));
+    expect(
+      screen.getByRole('heading', { name: /Papan Skor & Peringkat Penjelajah/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Medali Juara Kuis')).toBeInTheDocument();
+    const summarySection = screen.getByRole('region', {
+      name: /Ringkasan Level & XP Quest/i,
+    });
+    expect(within(summarySection).getByText('60 XP')).toBeInTheDocument();
+    expect(within(summarySection).getByText('1 Kuis Lulus')).toBeInTheDocument();
+
+    cleanup();
+    renderApp('/qr');
+    expect(
+      screen.getByRole('heading', {
+        name: /Mengapa Scan QR di Lokasi \(Bukan Scan Objek\/Bangunan\)\?/i,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/1\. Keterbatasan Sinyal Internet Wisata/i)).toBeInTheDocument();
+    expect(screen.getByText(/2\. Kompleksitas Database & Objek Mirip/i)).toBeInTheDocument();
+  }, 15000);
 });

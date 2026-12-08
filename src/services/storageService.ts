@@ -31,6 +31,7 @@ export function createDefaultState(): AppProgressState {
     explorations: [],
     userQuests: {},
     unlockedBadges: [],
+    completedQuizzes: [],
     savedItems: [],
     reminders: [],
   };
@@ -66,6 +67,9 @@ export function loadProgressState(): AppProgressState {
           : {},
       unlockedBadges: Array.isArray(parsed.unlockedBadges)
         ? parsed.unlockedBadges
+        : [],
+      completedQuizzes: Array.isArray(parsed.completedQuizzes)
+        ? parsed.completedQuizzes
         : [],
       savedItems: Array.isArray(parsed.savedItems) ? parsed.savedItems : [],
       reminders: Array.isArray(parsed.reminders) ? parsed.reminders : [],

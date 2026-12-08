@@ -85,6 +85,15 @@
       "accentColor": "#C7A45B",
       "minDestinations": 15,
       "requirementLabel": "Buka 15 halaman destinasi berbeda"
+    },
+    {
+      "id": "badge-juara-kuis",
+      "name": "Medali Juara Kuis",
+      "description": "Lulus 3 kuis video edukasi destinasi (Sejarah, Demografi, dan Informasi).",
+      "image": "culture",
+      "accentColor": "#9f1239",
+      "questId": "quest-juara-kuis",
+      "requirementLabel": "Selesaikan tantangan Juara Kuis Nusantara (3 kuis)"
     }
   ]
 }

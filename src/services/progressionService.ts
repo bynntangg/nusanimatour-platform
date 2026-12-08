@@ -112,6 +112,7 @@ export function getExploredRegions(
 export function computeQuestProgressCount(
   quest: Quest,
   uniqueExploredDestinations: Destination[],
+  completedQuizzesCount = 0,
 ): number {
   if (quest.ruleType === 'total_destinations') {
     return uniqueExploredDestinations.length;
@@ -125,6 +126,9 @@ export function computeQuestProgressCount(
     return uniqueExploredDestinations.filter((d) =>
       d.category.some((c) => c.toLowerCase() === match),
     ).length;
+  }
+  if (quest.ruleType === 'completed_quizzes') {
+    return completedQuizzesCount;
   }
   return 0;
 }
@@ -141,6 +145,7 @@ export function syncQuestsFromExplorations(
   destinations: Destination[],
 ): QuestSyncResult {
   const uniqueDests = getUniqueExploredDestinations(state.explorations, destinations);
+  const completedQuizzesCount = (state.completedQuizzes ?? []).length;
   const nextUserQuests: Record<string, UserQuestProgress> = { ...state.userQuests };
   const newlyCompletedQuests: Quest[] = [];
   let xpGainedNow = 0;
@@ -148,7 +153,7 @@ export function syncQuestsFromExplorations(
 
   quests.forEach((quest) => {
     if (!quest.status) return;
-    const rawCount = computeQuestProgressCount(quest, uniqueDests);
+    const rawCount = computeQuestProgressCount(quest, uniqueDests, completedQuizzesCount);
     const cappedProgress = Math.min(quest.target, rawCount);
     const existing = nextUserQuests[quest.id];
     const completed = rawCount >= quest.target;

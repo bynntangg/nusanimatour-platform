@@ -25,8 +25,10 @@ import {
 } from '../services/dataService';
 import { DestinationVideoPlayer } from '../components/DestinationVideoPlayer';
 import { DestinationPhotoCarousel } from '../components/DestinationPhotoCarousel';
+import { DestinationQuizCard } from '../components/DestinationQuizCard';
 import { QRCodeGenerator } from '../components/QRCodeGenerator';
 import { ErrorState } from '../components/StateFeedback';
+import { getDestinationEducationBrief } from '../services/quizService';
 
 export const DestinationDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -211,6 +213,12 @@ export const DestinationDetailPage: React.FC = () => {
               <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
                 {destination.culture}
               </p>
+              <h3 style={{ margin: '0.4rem 0 0', fontSize: '1.02rem' }}>
+                Demografi & Masyarakat Lokal
+              </h3>
+              <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
+                {getDestinationEducationBrief(destination).demographyPoint}
+              </p>
             </div>
 
             <div className="stack-sm">
@@ -284,6 +292,9 @@ export const DestinationDetailPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* MISI KUIS EDUKASI DESTINASI (Duolingo & Ke Gunung Style) */}
+      <DestinationQuizCard destination={destination} />
 
       {/* BAGIAN 3: GALERI FOTO CAROUSEL (PRD v2.0 Gambar 5, FR-13, AT-17) */}
       <DestinationPhotoCarousel

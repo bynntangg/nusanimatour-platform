@@ -16,6 +16,7 @@ const BADGE_TIER_META: Record<
   'badge-pecinta-alam': { tierLabel: 'Sahabat Alam', ribbonText: 'ALAM' },
   'badge-digital-explorer': { tierLabel: 'Pionir Digital', ribbonText: 'DIGITAL' },
   'badge-nusantara-master': { tierLabel: 'Legenda Nusantara', ribbonText: 'MASTER' },
+  'badge-juara-kuis': { tierLabel: 'Cendekia Nusantara', ribbonText: 'KUIS' },
 };
 
 /**

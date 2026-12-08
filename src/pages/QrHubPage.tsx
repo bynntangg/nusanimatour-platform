@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   Camera,
+  Database,
   QrCode,
   Search,
   Sparkles,
+  WifiOff,
 } from 'lucide-react';
 import type { RegionId } from '../types/models';
 import {
@@ -100,12 +102,51 @@ export const QrHubPage: React.FC = () => {
           Sistem QR Code & Pemindai Destinasi
         </h1>
         <p style={{ margin: '0.25rem 0 0', color: 'var(--text-secondary)' }}>
-          Setiap destinasi memiliki QR Code unik berisi URL permanen{' '}
-          <code>https://nusanimatour.vercel.app/destinasi/{'{slug}'}</code> dengan
-          tingkat koreksi kesalahan M dan <em>quiet zone</em>. Pemindaian langsung
-          membuka halaman detail berkonsep video-first tanpa instal aplikasi.
+          Wisatawan di lokasi cukup memindai QR Code unik berisi URL permanen{' '}
+          <code>https://nusanimatour.vercel.app/destinasi/{'{slug}'}</code> untuk langsung
+          menonton video edukasi animasi (sejarah, demografi, dan informasi lokasi) tanpa instal aplikasi.
         </p>
       </div>
+
+      {/* Evaluasi & Revisi Konsep: Scan QR vs Scan Objek/Bangunan */}
+      <section className="card" aria-labelledby="qr-concept-revision-heading">
+        <div className="card-body stack-sm">
+          <div className="row-between">
+            <h2 id="qr-concept-revision-heading" style={{ margin: 0, fontSize: '1.12rem' }}>
+              Mengapa Scan QR di Lokasi (Bukan Scan Objek/Bangunan)?
+            </h2>
+            <span className="badge badge-brand">Revisi Konsep Teknis</span>
+          </div>
+          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+            Ide awal pemindaian objek/bangunan secara visual dibatalkan dan diganti menjadi
+            <strong> kode QR di titik wisata</strong> karena dua kendala utama di lapangan:
+          </p>
+          <div className="grid grid-2">
+            <div className="edu-digest-box">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700 }}>
+                <WifiOff size={16} color="var(--brand-primary)" aria-hidden="true" />
+                1. Keterbatasan Sinyal Internet Wisata
+              </div>
+              <p style={{ margin: '0.3rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                Scan objek/bangunan memerlukan koneksi internet stabil (misalnya untuk
+                sinkronisasi dengan Google Maps), sedangkan banyak kawasan wisata memiliki
+                sinyal terbatas. QR Code membuka halaman ringan dengan dukungan mode teks luring.
+              </p>
+            </div>
+            <div className="edu-digest-box">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700 }}>
+                <Database size={16} color="var(--brand-primary)" aria-hidden="true" />
+                2. Kompleksitas Database & Objek Mirip
+              </div>
+              <p style={{ margin: '0.3rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                Pengenalan visual memerlukan database yang sangat besar dan kompleks agar
+                sistem tidak salah mengenali objek yang bentuknya mirip (misalnya membedakan
+                antar-candi). QR unik menjamin identifikasi lokasi 100% akurat.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* QR Scanner & URL Simulator */}
       <section className="card" aria-label="Pemindai & Simulator QR Code">

@@ -81,9 +81,10 @@ export const HomePage: React.FC = () => {
               Eksplorasi Pariwisata Indonesia Melalui Peta 3D, QR Code & Video
             </h1>
             <p className="hero-desc">
-              NUSANIMATOUR adalah media storytelling digital yang memadukan Globe 3D
-              berlabel 30 destinasi langsung di peta, akses QR Code di lokasi wisata,
-              pengalaman video-first pada setiap destinasi, serta tantangan QUEST.
+              NUSANIMATOUR adalah aplikasi web pariwisata yang memadukan dua fitur
+              utama untuk meningkatkan motivasi wisatawan: <strong>Video Edukasi Animasi</strong>{' '}
+              (bergaya kanal <em>Kok Bisa?</em>) melalui Scan QR di lokasi wisata serta{' '}
+              <strong>Sistem Misi Gamifikasi</strong> ala <em>Ke Gunung</em> dan <em>Duolingo</em>.
             </p>
 
             <form className="hero-search-form" onSubmit={handleHeroSearch}>
@@ -360,13 +361,13 @@ export const HomePage: React.FC = () => {
             </div>
             <div className="card-body stack-sm">
               <div className="row-between">
-                <span className="badge badge-brand">Pilar 3 • Video</span>
+                <span className="badge badge-brand">Fitur Utama 1 • Video Edukasi</span>
                 <Play size={20} color="var(--brand-primary)" aria-hidden="true" />
               </div>
-              <h3 style={{ margin: 0 }}>Video-First Experience</h3>
+              <h3 style={{ margin: 0 }}>Video Animasi Gaya Kok Bisa? via QR</h3>
               <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                Setiap halaman detail menampilkan video pembuka sebagai konten pertama
-                dengan kontrol suara, pause, layar penuh, dan poster fallback.
+                Pindai QR di lokasi wisata untuk menonton video animasi edukatif seputar
+                sejarah, demografi masyarakat, dan informasi tempat tersebut.
               </p>
             </div>
           </Link>
@@ -377,13 +378,13 @@ export const HomePage: React.FC = () => {
             </div>
             <div className="card-body stack-sm">
               <div className="row-between">
-                <span className="badge badge-gold">Pilar 4 • Gamifikasi</span>
+                <span className="badge badge-gold">Fitur Utama 2 • Sistem Misi</span>
                 <Trophy size={20} color="var(--brand-primary)" aria-hidden="true" />
               </div>
-              <h3 style={{ margin: 0 }}>NUSANIMATOUR QUEST & Badge</h3>
+              <h3 style={{ margin: 0 }}>Misi Kuis, Medali Digital & Peringkat</h3>
               <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                Selesaikan tantangan eksplorasi seperti Jelajah Nusantara, Pesona
-                Sumatera, Penjelajah Budaya, Pecinta Alam, dan Digital Explorer.
+                Terinspirasi dari Ke Gunung & Duolingo: selesaikan kuis serta tantangan
+                area wisata untuk meraih medali digital dan menaikkan skor peringkat.
               </p>
             </div>
           </Link>

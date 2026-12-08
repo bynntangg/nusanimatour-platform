@@ -51,5 +51,15 @@
     "status": true,
     "ruleType": "total_destinations",
     "targetLabel": "Membuka 10 halaman destinasi"
+  },
+  {
+    "id": "quest-juara-kuis",
+    "title": "Juara Kuis Nusantara",
+    "description": "Tonton video edukasi & selesaikan minimal 3 kuis destinasi (Sejarah, Demografi, Informasi) untuk meraih medali digital.",
+    "target": 3,
+    "reward_xp": 220,
+    "status": true,
+    "ruleType": "completed_quizzes",
+    "targetLabel": "Lulus 3 kuis edukasi destinasi"
   }
 ]

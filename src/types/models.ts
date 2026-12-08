@@ -123,7 +123,34 @@ export interface ExplorationRecord {
 export type QuestRuleType =
   | 'total_destinations'
   | 'region_destinations'
-  | 'category_destinations';
+  | 'category_destinations'
+  | 'completed_quizzes';
+
+export interface DestinationEducationBrief {
+  historyPoint: string;
+  demographyPoint: string;
+  infoPoint: string;
+}
+
+export interface DestinationQuizQuestion {
+  id: string;
+  topic: 'Sejarah' | 'Demografi' | 'Informasi';
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+export interface LeaderboardEntry {
+  id: string;
+  name: string;
+  characterId: string;
+  level: number;
+  xp: number;
+  medals: number;
+  exploredCount: number;
+  isCurrentUser?: boolean;
+}
 
 export interface Quest {
   id: string;
@@ -236,6 +263,7 @@ export interface AppProgressState {
   explorations: ExplorationRecord[];
   userQuests: Record<string, UserQuestProgress>;
   unlockedBadges: UserBadge[];
+  completedQuizzes: string[];
   savedItems: SavedItem[];
   reminders: LocalReminder[];
 }

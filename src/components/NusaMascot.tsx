@@ -104,11 +104,21 @@ const QA_TOPICS: QaTopic[] = [
     id: 'qa-qr',
     question: 'Untuk apa QR Code di tiap destinasi?',
     answer:
-      'QR Code menyimpan tautan permanen /destinasi/{slug}. Saat dipindai di lokasi wisata, pengguna langsung diarahkan ke halaman video pembuka dan informasi destinasi tanpa menginstal aplikasi.',
+      'QR Code menyimpan tautan permanen /destinasi/{slug}. Saat dipindai di lokasi wisata, pengunjung langsung menonton video edukasi animasi (gaya Kok Bisa?) berisi sejarah, demografi, dan informasi tempat tersebut tanpa instal aplikasi.',
     pose: 'camera',
     poseLabel: 'Gaya Pemindai QR',
     route: '/qr',
     routeLabel: 'Lihat Semua QR Code',
+  },
+  {
+    id: 'qa-scan-revision',
+    question: 'Kenapa pakai Scan QR, bukan scan bangunan atau candi langsung?',
+    answer:
+      'Fitur scan objek/bangunan dibatalkan karena butuh koneksi internet stabil (sinkronisasi Google Maps) yang sulit di area wisata minim sinyal, serta perlu database sangat besar agar tidak salah membedakan objek yang bentuknya mirip (seperti antar-candi).',
+    pose: 'magnifying',
+    poseLabel: 'Menjelaskan Revisi Konsep',
+    route: '/qr',
+    routeLabel: 'Baca Penjelasan QR',
   },
   {
     id: 'qa-media',
@@ -122,13 +132,13 @@ const QA_TOPICS: QaTopic[] = [
   },
   {
     id: 'qa-quest',
-    question: 'Bagaimana cara mendapat XP & Badge?',
+    question: 'Bagaimana cara dapat Medali Digital & naik Peringkat?',
     answer:
-      'Cukup buka halaman destinasi berbeda dari Explore, Daftar Destinasi, atau QR Code. Sistem mencegah duplikasi—destinasi yang sama tidak dihitung ganda. Target Quest yang selesai otomatis memberi XP & Badge.',
+      'Terinspirasi Ke Gunung dan Duolingo: jelajahi destinasi berbeda dan selesaikan kuis 3 soal di halaman destinasi atau tab Quest. Sistem anti-duplikasi otomatis menambah skor XP, membuka medali digital, dan menaikkan peringkat Anda!',
     pose: 'celebrate',
-    poseLabel: 'Selebrasi XP & Badge',
+    poseLabel: 'Selebrasi Skor & Peringkat',
     route: '/quest',
-    routeLabel: 'Buka Halaman Quest',
+    routeLabel: 'Buka Misi & Peringkat',
   },
   {
     id: 'qa-a11y',

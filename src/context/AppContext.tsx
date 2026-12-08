@@ -40,6 +40,9 @@ interface AppContextValue {
   toasts: BadgeToast[];
   dismissToast: (id: string) => void;
   recordExploration: (destination: Destination, source: ExplorationSource) => void;
+  completeDestinationQuiz: (
+    destinationSlug: string,
+  ) => { xpAwarded: number; alreadyCompleted: boolean };
   isItemSaved: (itemType: SavedItemType, itemSlug: string) => boolean;
   toggleSavedItem: (itemType: SavedItemType, itemSlug: string) => boolean;
   addLocalReminder: (
@@ -148,6 +151,68 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     },
     [],
   );
+
+  const completeDestinationQuiz = useCallback((destinationSlug: string) => {
+    if (state.completedQuizzes.includes(destinationSlug)) {
+      return { xpAwarded: 0, alreadyCompleted: true };
+    }
+
+    const baseQuizXp = 60;
+    let totalAwarded = baseQuizXp;
+    let unlockedNow: Badge[] = [];
+
+    setState((prev) => {
+      if (prev.completedQuizzes.includes(destinationSlug)) {
+        totalAwarded = 0;
+        return prev;
+      }
+
+      const draft: AppProgressState = {
+        ...prev,
+        completedQuizzes: [...prev.completedQuizzes, destinationSlug],
+      };
+
+      const questSync = syncQuestsFromExplorations(draft, QUESTS, DESTINATIONS);
+      totalAwarded = baseQuizXp + questSync.xpGainedNow;
+      const totalXp = draft.user.total_xp + totalAwarded;
+      const levelCalc = calculateLevelInfo(totalXp, LEVEL_THRESHOLDS);
+
+      const withQuests: AppProgressState = {
+        ...draft,
+        user: {
+          ...draft.user,
+          total_xp: totalXp,
+          level: levelCalc.level,
+          title: levelCalc.title,
+        },
+        userQuests: questSync.userQuests,
+      };
+
+      const badgeRes = evaluateBadges(withQuests, QUESTS, DESTINATIONS, BADGES);
+      if (badgeRes.newlyUnlocked.length > 0) {
+        unlockedNow = badgeRes.newlyUnlocked
+          .map((ub) => BADGES.find((b) => b.id === ub.badge_id))
+          .filter((b): b is Badge => Boolean(b));
+      }
+
+      return {
+        ...withQuests,
+        unlockedBadges: [...withQuests.unlockedBadges, ...badgeRes.newlyUnlocked],
+      };
+    });
+
+    if (unlockedNow.length > 0) {
+      setToasts((prev) => [
+        ...prev,
+        ...unlockedNow.map((badge) => ({
+          id: `${badge.id}-${Date.now()}`,
+          badge,
+        })),
+      ]);
+    }
+
+    return { xpAwarded: totalAwarded, alreadyCompleted: false };
+  }, [state.completedQuizzes]);
 
   const isItemSaved = useCallback(
     (itemType: SavedItemType, itemSlug: string) =>
@@ -279,6 +344,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       toasts,
       dismissToast,
       recordExploration,
+      completeDestinationQuiz,
       isItemSaved,
       toggleSavedItem,
       addLocalReminder,
@@ -295,6 +361,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       toasts,
       dismissToast,
       recordExploration,
+      completeDestinationQuiz,
       isItemSaved,
       toggleSavedItem,
       addLocalReminder,

@@ -16,8 +16,16 @@ const FAQS = [
     a: 'Browser modern membatasi pemutaran otomatis bersuara. Video pembuka memulai pemutaran otomatis dalam kondisi muted dan menyediakan tombol "Ketuk: Aktifkan Suara" serta fallback poster apabila video gagal dimuat.',
   },
   {
+    q: 'Mengapa menggunakan Scan QR di lokasi, bukan fitur scan kamera ke objek/bangunan?',
+    a: 'Fitur scan objek/bangunan dibatalkan dalam revisi konsep karena dua kendala utama: (1) membutuhkan koneksi internet stabil untuk sinkronisasi dengan Google Maps padahal banyak lokasi wisata terbatas sinyal, dan (2) membutuhkan database visual sangat besar agar sistem tidak salah mengenali objek mirip seperti membedakan antar-candi.',
+  },
+  {
+    q: 'Apa isi video edukasi ketika kode QR dipindai di tempat wisata?',
+    a: 'Video edukasi dirancang berkonsep animasi informatif (bergaya kanal Kok Bisa?) yang memaparkan sejarah, demografi masyarakat lokal, serta informasi penting seputar tempat wisata tersebut, disertai kuis dan sistem misi ala Ke Gunung dan Duolingo.',
+  },
+  {
     q: 'Bagaimana sistem QUEST menghitung aktivitas eksplorasi?',
-    a: 'Membuka halaman destinasi melalui Explore, daftar, pencarian, atau QR Code dicatat sebagai eksplorasi digital dengan pencegahan duplikasi—destinasi yang sama tidak dihitung dua kali dan pemindaian QR tidak diklaim sebagai kehadiran fisik.',
+    a: 'Membuka halaman destinasi melalui Explore, daftar, pencarian, atau QR Code serta menyelesaikan kuis destinasi dicatat dengan pencegahan duplikasi untuk mendapatkan medali digital, meningkatkan skor XP, dan menaikkan peringkat.',
   },
   {
     q: 'Apakah progres saya tersimpan bila halaman di-refresh?',

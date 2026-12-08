@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Captions,
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { Destination } from '../types/models';
 import { useApp } from '../context/AppContext';
+import { getDestinationEducationBrief } from '../services/quizService';
 
 interface DestinationVideoPlayerProps {
   destination: Destination;
@@ -88,6 +89,10 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   };
 
   const chapters = destination.storytelling?.chapters ?? [];
+  const eduBrief = useMemo(
+    () => getDestinationEducationBrief(destination),
+    [destination],
+  );
 
   return (
     <section
@@ -99,10 +104,10 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
         <div className="row-between">
           <div>
             <span className="badge badge-brand">
-              Video Pembuka • Video-First Experience
+              Video Edukasi Animasi (Gaya Kok Bisa?) • Scan QR
             </span>
             <h2 style={{ margin: '0.35rem 0 0', fontSize: '1.25rem' }}>
-              {destination.storytelling?.title || `Video Pengenalan ${destination.name}`}
+              {destination.storytelling?.title || `Video Edukasi ${destination.name}`}
             </h2>
           </div>
 
@@ -386,7 +391,7 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
             }}
           >
             <h3 style={{ margin: '0 0 0.6rem', fontSize: '0.95rem' }}>
-              Naskah / Transkrip Referensi Video Pembuka
+              Naskah / Transkrip Video Edukasi Animasi (Sejarah, Demografi & Info)
             </h3>
             <div className="stack-sm">
               {chapters.map((ch) => (
@@ -397,6 +402,28 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
             </div>
           </div>
         )}
+
+        {/* Ringkasan Edukasi 3 Pilar Gaya Kok Bisa? (Tetap Terbaca Saat Sinyal Lemah) */}
+        <div className="grid grid-3" aria-label="Poin Edukasi Sejarah, Demografi, dan Informasi">
+          <div className="edu-digest-box">
+            <span className="badge badge-brand">1. Sejarah</span>
+            <p style={{ margin: '0.35rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+              {eduBrief.historyPoint}
+            </p>
+          </div>
+          <div className="edu-digest-box">
+            <span className="badge badge-gold">2. Demografi & Masyarakat</span>
+            <p style={{ margin: '0.35rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+              {eduBrief.demographyPoint}
+            </p>
+          </div>
+          <div className="edu-digest-box">
+            <span className="badge badge-info">3. Informasi Lokasi</span>
+            <p style={{ margin: '0.35rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+              {eduBrief.infoPoint}
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

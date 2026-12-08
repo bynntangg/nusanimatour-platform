@@ -1,10 +1,12 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Award,
   CheckCircle2,
   Compass,
   Info,
   Sparkles,
+  Trophy,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { DESTINATIONS, QUESTS } from '../services/dataService';
@@ -13,9 +15,22 @@ import {
   QuestChallengeArtwork,
 } from '../components/PageVisuals';
 import { AchievementBadgeCard } from '../components/AchievementBadgeCard';
+import { DestinationQuizCard } from '../components/DestinationQuizCard';
+import {
+  ExplorerCharacterArtwork,
+  resolveExplorerCharacter,
+} from '../components/ExplorerCharacter';
+import { computeExplorerLeaderboard } from '../services/quizService';
 
 export const QuestPage: React.FC = () => {
   const { state, levelInfo, badgeEvaluations, exploredSlugs } = useApp();
+  const [selectedQuizSlug, setSelectedQuizSlug] = useState(DESTINATIONS[0]?.slug ?? 'danau-toba');
+
+  const selectedQuizDest = useMemo(
+    () =>
+      DESTINATIONS.find((d) => d.slug === selectedQuizSlug) ?? DESTINATIONS[0],
+    [selectedQuizSlug],
+  );
 
   const completedQuestsCount = useMemo(
     () =>
@@ -28,20 +43,33 @@ export const QuestPage: React.FC = () => {
     [badgeEvaluations],
   );
 
+  const leaderboard = useMemo(
+    () =>
+      computeExplorerLeaderboard({
+        userId: state.user.id,
+        userName: state.user.name,
+        characterId: resolveExplorerCharacter(state.user.avatar).id,
+        xp: state.user.total_xp,
+        medals: unlockedBadgeCount,
+        exploredCount: exploredSlugs.length,
+      }),
+    [state.user.id, state.user.name, state.user.avatar, state.user.total_xp, unlockedBadgeCount, exploredSlugs.length],
+  );
+
   return (
     <div className="stack-lg">
       <PageHeroBanner
         variant="quest"
-        badgeText="Gamifikasi Eksplorasi Nusantara"
+        badgeText="Gamifikasi Eksplorasi • Ala Ke Gunung & Duolingo"
         title="NUSANIMATOUR QUEST"
-        description="Selesaikan tantangan eksplorasi destinasi digital untuk mengumpulkan XP, menaikkan level penjelajah, dan membuka Achievement Badge pada profil Anda."
+        description="Terinspirasi dari aplikasi Ke Gunung dan Duolingo — selesaikan misi kuis serta tantangan menjelajahi area wisata untuk meraih medali digital, meningkatkan skor XP, dan naik peringkat."
       >
         <div className="chip-row">
           <span className="badge badge-gold">
-            Lv.{levelInfo.level} • {levelInfo.title}
+            Peringkat #{leaderboard.userRank} • Lv.{levelInfo.level}
           </span>
           <span className="btn btn-sm btn-hero-glass" style={{ cursor: 'default' }}>
-            {completedQuestsCount}/{QUESTS.length} Quest Selesai
+            {completedQuestsCount}/{QUESTS.length} Misi • {unlockedBadgeCount}/{badgeEvaluations.length} Medali
           </span>
           <Link to="/explore" className="btn btn-sm btn-gold">
             <Compass size={15} aria-hidden="true" />
@@ -79,13 +107,19 @@ export const QuestPage: React.FC = () => {
             <div className="chip-row">
               <span className="badge badge-gold">{state.user.total_xp} XP</span>
               <span className="badge badge-brand">
+                Peringkat #{leaderboard.userRank}
+              </span>
+              <span className="badge badge-neutral">
                 {exploredSlugs.length}/{DESTINATIONS.length} Destinasi
+              </span>
+              <span className="badge badge-neutral">
+                {state.completedQuizzes.length} Kuis Lulus
               </span>
               <span className="badge badge-success">
                 {completedQuestsCount}/{QUESTS.length} Quest Selesai
               </span>
               <span className="badge badge-info">
-                {unlockedBadgeCount}/{badgeEvaluations.length} Badge
+                {unlockedBadgeCount}/{badgeEvaluations.length} Medali
               </span>
             </div>
           </div>
@@ -178,16 +212,106 @@ export const QuestPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Achievement Badges (FR-20, AT-34*) */}
+      {/* Achievement Badges / Medali Digital (FR-20, AT-34*) */}
       <section aria-labelledby="badge-list-heading" className="stack-md">
         <h2 id="badge-list-heading" className="section-title">
-          Achievement Badge ({unlockedBadgeCount}/{badgeEvaluations.length})
+          Medali Digital & Achievement Badge ({unlockedBadgeCount}/{badgeEvaluations.length})
         </h2>
 
         <div className="grid badge-cards-grid">
           {badgeEvaluations.map((ev) => (
             <AchievementBadgeCard key={ev.badge.id} evaluation={ev} />
           ))}
+        </div>
+      </section>
+
+      {/* Misi Kuis Edukasi Destinasi (Ala Duolingo) */}
+      <section aria-labelledby="quest-quiz-arena-heading" className="stack-md">
+        <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.65rem' }}>
+          <div>
+            <h2 id="quest-quiz-arena-heading" className="section-title">
+              Arena Kuis Edukasi Wisata ({state.completedQuizzes.length} Selesai)
+            </h2>
+            <p className="section-subtitle">
+              Pilih destinasi setelah menonton video edukasi gaya Kok Bisa?, jawab 3 pertanyaan, dan kumpulkan +60 XP per destinasi.
+            </p>
+          </div>
+          <select
+            className="select"
+            style={{ maxWidth: 260 }}
+            aria-label="Pilih destinasi untuk kuis"
+            value={selectedQuizSlug}
+            onChange={(e) => setSelectedQuizSlug(e.target.value)}
+          >
+            {DESTINATIONS.map((d) => (
+              <option key={d.slug} value={d.slug}>
+                {d.name} ({d.province})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {selectedQuizDest && (
+          <DestinationQuizCard destination={selectedQuizDest} hideQuestLink />
+        )}
+      </section>
+
+      {/* Papan Skor & Peringkat Penjelajah (Ala Ke Gunung & Duolingo) */}
+      <section className="card" aria-labelledby="leaderboard-heading">
+        <div className="card-body stack-md">
+          <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
+            <div>
+              <h2
+                id="leaderboard-heading"
+                className="section-title"
+                style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}
+              >
+                <Trophy size={20} color="#b45309" aria-hidden="true" />
+                Papan Skor & Peringkat Penjelajah
+              </h2>
+              <p className="section-subtitle">
+                Selesaikan kuis dan tantangan area wisata untuk meningkatkan skor XP, medali digital, dan posisi peringkat Anda.
+              </p>
+            </div>
+            <span className="badge badge-gold">
+              <Award size={14} aria-hidden="true" />
+              Posisi Anda: #{leaderboard.userRank} dari {leaderboard.entries.length}
+            </span>
+          </div>
+
+          <div className="leaderboard-list" role="list" aria-label="Peringkat skor penjelajah">
+            {leaderboard.entries.map((entry, idx) => {
+              const rank = idx + 1;
+              return (
+                <div
+                  key={entry.id}
+                  role="listitem"
+                  className={`leaderboard-row ${entry.isCurrentUser ? 'current-user' : ''}`}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
+                    <span className={`leaderboard-rank-badge ${rank <= 3 ? `top-${rank}` : ''}`}>
+                      #{rank}
+                    </span>
+                    <ExplorerCharacterArtwork
+                      characterId={entry.characterId}
+                      className="leaderboard-mini-char"
+                    />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 800, fontSize: '0.95rem' }}>
+                        {entry.name} {entry.isCurrentUser ? '(Anda)' : ''}
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                        Lv.{entry.level} • {entry.exploredCount} destinasi • {entry.medals} medali digital
+                      </div>
+                    </div>
+                  </div>
+                  <span className={`badge ${entry.isCurrentUser ? 'badge-gold' : 'badge-brand'}`}>
+                    {entry.xp} XP
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
     </div>

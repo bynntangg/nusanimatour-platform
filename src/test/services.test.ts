@@ -24,6 +24,11 @@ import {
   loadProgressState,
   saveProgressState,
 } from '../services/storageService';
+import {
+  computeExplorerLeaderboard,
+  getDestinationEducationBrief,
+  getDestinationQuiz,
+} from '../services/quizService';
 import { generateQrMatrix, generateQrSvgString } from '../utils/qrMatrix';
 
 describe('PRD v2.0 Dataset, QR Matrix, and Quest Engine', () => {
@@ -191,5 +196,44 @@ describe('PRD v2.0 Dataset, QR Matrix, and Quest Engine', () => {
 
     const cleared = clearProgressState();
     expect(cleared.user.total_xp).toBe(0);
+    expect(cleared.completedQuizzes).toEqual([]);
+  });
+
+  it('builds Kok Bisa education brief, 3-question quiz per destination, and live explorer ranking', () => {
+    DESTINATIONS.forEach((dest) => {
+      const brief = getDestinationEducationBrief(dest);
+      expect(brief.historyPoint.length).toBeGreaterThan(20);
+      expect(brief.demographyPoint.length).toBeGreaterThan(20);
+      expect(brief.infoPoint.length).toBeGreaterThan(20);
+
+      const quiz = getDestinationQuiz(dest, DESTINATIONS);
+      expect(quiz).toHaveLength(3);
+      quiz.forEach((q) => {
+        expect(q.options).toHaveLength(4);
+        expect(q.correctIndex).toBeGreaterThanOrEqual(0);
+        expect(q.correctIndex).toBeLessThan(4);
+      });
+    });
+
+    const boardLow = computeExplorerLeaderboard({
+      userId: 'u1',
+      userName: 'Explorer',
+      characterId: 'nakhoda-samudra',
+      xp: 0,
+      medals: 0,
+      exploredCount: 0,
+    });
+    expect(boardLow.userRank).toBe(6);
+
+    const boardHigh = computeExplorerLeaderboard({
+      userId: 'u1',
+      userName: 'Explorer',
+      characterId: 'nakhoda-samudra',
+      xp: 1500,
+      medals: 7,
+      exploredCount: 20,
+    });
+    expect(boardHigh.userRank).toBe(1);
+    expect(boardHigh.entries[0].isCurrentUser).toBe(true);
   });
 });
