@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { AppShell } from './components/AppShell';
+import { SplashScreen } from './components/SplashScreen';
+import { OnboardingFlow } from './components/OnboardingFlow';
 import { HomePage } from './pages/HomePage';
 import { ExplorePage } from './pages/ExplorePage';
 import { DestinationsPage } from './pages/DestinationsPage';
@@ -42,12 +44,27 @@ export const AppRoutes: React.FC = () => (
   </AppShell>
 );
 
-export const App: React.FC = () => (
-  <BrowserRouter>
-    <AppProvider>
-      <AppRoutes />
-    </AppProvider>
-  </BrowserRouter>
-);
+export const App: React.FC = () => {
+  const [introStage, setIntroStage] = useState<'splash' | 'onboarding' | 'ready'>(() => {
+    if (typeof window !== 'undefined' && window.location.search.includes('source=qr')) {
+      return 'ready';
+    }
+    return 'splash';
+  });
+
+  return (
+    <BrowserRouter>
+      <AppProvider>
+        <AppRoutes />
+        {introStage === 'splash' && (
+          <SplashScreen onComplete={() => setIntroStage('onboarding')} />
+        )}
+        {introStage === 'onboarding' && (
+          <OnboardingFlow onFinish={() => setIntroStage('ready')} />
+        )}
+      </AppProvider>
+    </BrowserRouter>
+  );
+};
 
 export default App;

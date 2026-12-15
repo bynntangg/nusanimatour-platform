@@ -1,12 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Award,
   CheckCircle2,
   Compass,
-  Info,
   Sparkles,
   Trophy,
+  X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { DESTINATIONS, QUESTS } from '../services/dataService';
@@ -25,6 +25,16 @@ import { computeExplorerLeaderboard } from '../services/quizService';
 export const QuestPage: React.FC = () => {
   const { state, levelInfo, badgeEvaluations, exploredSlugs } = useApp();
   const [selectedQuizSlug, setSelectedQuizSlug] = useState(DESTINATIONS[0]?.slug ?? 'danau-toba');
+  const [quizModalOpen, setQuizModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!quizModalOpen) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setQuizModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [quizModalOpen]);
 
   const selectedQuizDest = useMemo(
     () =>
@@ -60,55 +70,45 @@ export const QuestPage: React.FC = () => {
     <div className="stack-lg">
       <PageHeroBanner
         variant="quest"
-        badgeText="Gamifikasi Eksplorasi • Ala Ke Gunung & Duolingo"
+        showArt={false}
+        badgeText={`Peringkat #${leaderboard.userRank} • Lv.${levelInfo.level}`}
         title="NUSANIMATOUR QUEST"
-        description="Terinspirasi dari aplikasi Ke Gunung dan Duolingo — selesaikan misi kuis serta tantangan menjelajahi area wisata untuk meraih medali digital, meningkatkan skor XP, dan naik peringkat."
+        description="Selesaikan kuis & misi jelajah untuk medali digital, skor XP, dan peringkat."
       >
-        <div className="chip-row">
-          <span className="badge badge-gold">
-            Peringkat #{leaderboard.userRank} • Lv.{levelInfo.level}
-          </span>
-          <span className="btn btn-sm btn-hero-glass" style={{ cursor: 'default' }}>
-            {completedQuestsCount}/{QUESTS.length} Misi • {unlockedBadgeCount}/{badgeEvaluations.length} Medali
-          </span>
-          <Link to="/explore" className="btn btn-sm btn-gold">
-            <Compass size={15} aria-hidden="true" />
+        <div className="chip-row hero-compact-actions">
+          <button
+            type="button"
+            className="btn btn-sm btn-hero-glass hero-compact-btn"
+            onClick={() => setQuizModalOpen(true)}
+          >
+            <Sparkles size={14} aria-hidden="true" />
+            Arena Kuis ({state.completedQuizzes.length} Lulus)
+          </button>
+          <Link to="/explore" className="btn btn-sm btn-gold hero-compact-btn">
+            <Compass size={14} aria-hidden="true" />
             Mulai Jelajah
           </Link>
         </div>
       </PageHeroBanner>
-
-      {/* Ketentuan Penting PRD v2.0 Bagian 12 & 18.2 Butir 8 */}
-      <div className="notice-banner notice-info" role="note">
-        <Info size={19} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
-        <div>
-          <strong>Aturan Eksplorasi Digital (Anti-Duplikasi):</strong> Membuka halaman
-          destinasi dicatat sebagai aktivitas eksplorasi digital. Membuka destinasi
-          yang sama berulang kali tidak menggandakan XP maupun progres tantangan, dan
-          sistem tidak mengklaim kehadiran fisik semata dari pemindaian QR.
-        </div>
-      </div>
 
       {/* Progress Summary */}
       <section className="card" aria-label="Ringkasan Level & XP Quest">
         <div className="card-body stack-md">
           <div className="quest-summary-top">
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--brand-primary)' }}>
+              <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-muted)' }}>
                 TINGKAT PENJELAJAH
               </div>
-              <h2 style={{ margin: '0.15rem 0 0', fontSize: '1.35rem' }}>
+              <h2 style={{ margin: '0.12rem 0 0', fontSize: '1.25rem' }}>
                 Level {levelInfo.level} — {levelInfo.title}
               </h2>
-              <p style={{ margin: '0.2rem 0 0', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                {levelInfo.perks}
+              <p style={{ margin: '0.18rem 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                {levelInfo.perks} • Progres dicatat otomatis tanpa duplikasi per lokasi.
               </p>
             </div>
             <div className="chip-row">
               <span className="badge badge-gold">{state.user.total_xp} XP</span>
-              <span className="badge badge-brand">
-                Peringkat #{leaderboard.userRank}
-              </span>
+              <span className="badge badge-brand">Peringkat #{leaderboard.userRank}</span>
               <span className="badge badge-neutral">
                 {exploredSlugs.length}/{DESTINATIONS.length} Destinasi
               </span>
@@ -125,8 +125,8 @@ export const QuestPage: React.FC = () => {
           </div>
 
           <div>
-            <div className="row-between" style={{ fontSize: '0.84rem', marginBottom: '0.35rem' }}>
-              <span>Progres menuju level berikutnya</span>
+            <div className="row-between" style={{ fontSize: '0.82rem', marginBottom: '0.32rem' }}>
+              <span>Progres level berikutnya</span>
               <span>
                 {levelInfo.nextLevelMinXp !== null
                   ? `${state.user.total_xp} / ${levelInfo.nextLevelMinXp} XP (${levelInfo.xpToNextLevel} XP lagi)`
@@ -149,7 +149,7 @@ export const QuestPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Daftar Tantangan Eksplorasi (PRD v2.0 Section 12) */}
+      {/* Daftar Tantangan Eksplorasi */}
       <section aria-labelledby="quest-list-heading" className="stack-md">
         <div className="row-between">
           <h2 id="quest-list-heading" className="section-title">
@@ -173,9 +173,7 @@ export const QuestPage: React.FC = () => {
                 <QuestChallengeArtwork questId={quest.id} completed={completed} />
                 <div className="card-body stack-sm" style={{ flex: 1 }}>
                   <div className="row-between">
-                    <span className="badge badge-brand">
-                      Target: {quest.targetLabel}
-                    </span>
+                    <span className="badge badge-brand">Target: {quest.targetLabel}</span>
                     {completed ? (
                       <span className="badge badge-success">
                         <CheckCircle2 size={14} aria-hidden="true" />
@@ -184,18 +182,18 @@ export const QuestPage: React.FC = () => {
                     ) : (
                       <span className="badge badge-gold">
                         <Sparkles size={14} aria-hidden="true" />
-                        Hadiah +{quest.reward_xp} XP
+                        +{quest.reward_xp} XP
                       </span>
                     )}
                   </div>
 
-                  <h3 style={{ margin: 0, fontSize: '1.12rem' }}>{quest.title}</h3>
-                  <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem' }}>{quest.title}</h3>
+                  <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.86rem' }}>
                     {quest.description}
                   </p>
 
-                  <div style={{ marginTop: 'auto', paddingTop: '0.25rem' }}>
-                    <div className="row-between" style={{ fontSize: '0.82rem', marginBottom: '0.3rem' }}>
+                  <div style={{ marginTop: 'auto', paddingTop: '0.2rem' }}>
+                    <div className="row-between" style={{ fontSize: '0.8rem', marginBottom: '0.28rem' }}>
                       <span>Progres</span>
                       <strong>
                         {progress} / {quest.target}
@@ -212,10 +210,10 @@ export const QuestPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Achievement Badges / Medali Digital (FR-20, AT-34*) */}
+      {/* Medali Digital */}
       <section aria-labelledby="badge-list-heading" className="stack-md">
         <h2 id="badge-list-heading" className="section-title">
-          Medali Digital & Achievement Badge ({unlockedBadgeCount}/{badgeEvaluations.length})
+          Medali Digital &amp; Achievement Badge ({unlockedBadgeCount}/{badgeEvaluations.length})
         </h2>
 
         <div className="grid badge-cards-grid">
@@ -225,54 +223,18 @@ export const QuestPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Misi Kuis Edukasi Destinasi (Ala Duolingo) */}
-      <section aria-labelledby="quest-quiz-arena-heading" className="stack-md">
-        <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.65rem' }}>
-          <div>
-            <h2 id="quest-quiz-arena-heading" className="section-title">
-              Arena Kuis Edukasi Wisata ({state.completedQuizzes.length} Selesai)
-            </h2>
-            <p className="section-subtitle">
-              Pilih destinasi setelah menonton video edukasi gaya Kok Bisa?, jawab 3 pertanyaan, dan kumpulkan +60 XP per destinasi.
-            </p>
-          </div>
-          <select
-            className="select"
-            style={{ maxWidth: 260 }}
-            aria-label="Pilih destinasi untuk kuis"
-            value={selectedQuizSlug}
-            onChange={(e) => setSelectedQuizSlug(e.target.value)}
-          >
-            {DESTINATIONS.map((d) => (
-              <option key={d.slug} value={d.slug}>
-                {d.name} ({d.province})
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {selectedQuizDest && (
-          <DestinationQuizCard destination={selectedQuizDest} hideQuestLink />
-        )}
-      </section>
-
-      {/* Papan Skor & Peringkat Penjelajah (Ala Ke Gunung & Duolingo) */}
+      {/* Papan Skor & Peringkat */}
       <section className="card" aria-labelledby="leaderboard-heading">
         <div className="card-body stack-md">
           <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-            <div>
-              <h2
-                id="leaderboard-heading"
-                className="section-title"
-                style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}
-              >
-                <Trophy size={20} color="#b45309" aria-hidden="true" />
-                Papan Skor & Peringkat Penjelajah
-              </h2>
-              <p className="section-subtitle">
-                Selesaikan kuis dan tantangan area wisata untuk meningkatkan skor XP, medali digital, dan posisi peringkat Anda.
-              </p>
-            </div>
+            <h2
+              id="leaderboard-heading"
+              className="section-title"
+              style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}
+            >
+              <Trophy size={20} color="#FFC928" aria-hidden="true" />
+              Papan Skor &amp; Peringkat Penjelajah
+            </h2>
             <span className="badge badge-gold">
               <Award size={14} aria-hidden="true" />
               Posisi Anda: #{leaderboard.userRank} dari {leaderboard.entries.length}
@@ -297,11 +259,11 @@ export const QuestPage: React.FC = () => {
                       className="leaderboard-mini-char"
                     />
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 800, fontSize: '0.95rem' }}>
+                      <div style={{ fontWeight: 800, fontSize: '0.94rem' }}>
                         {entry.name} {entry.isCurrentUser ? '(Anda)' : ''}
                       </div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                        Lv.{entry.level} • {entry.exploredCount} destinasi • {entry.medals} medali digital
+                        Lv.{entry.level} • {entry.exploredCount} destinasi • {entry.medals} medali
                       </div>
                     </div>
                   </div>
@@ -314,6 +276,60 @@ export const QuestPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Modal: Arena Kuis Edukasi Destinasi */}
+      {quizModalOpen && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setQuizModalOpen(false);
+          }}
+        >
+          <div
+            className="modal-card stack-md"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="quest-quiz-modal-title"
+          >
+            <div className="row-between">
+              <div>
+                <h2 id="quest-quiz-modal-title" style={{ margin: 0, fontSize: '1.15rem' }}>
+                  Arena Kuis Edukasi (+60 XP)
+                </h2>
+                <p style={{ margin: '0.15rem 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                  Pilih destinasi untuk menjawab 10 soal sejarah, budaya &amp; wawasan wisata.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Tutup arena kuis"
+                onClick={() => setQuizModalOpen(false)}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            <select
+              className="select"
+              aria-label="Pilih destinasi untuk kuis"
+              value={selectedQuizSlug}
+              onChange={(e) => setSelectedQuizSlug(e.target.value)}
+            >
+              {DESTINATIONS.map((d) => (
+                <option key={d.slug} value={d.slug}>
+                  {d.name} ({d.province})
+                </option>
+              ))}
+            </select>
+
+            {selectedQuizDest && (
+              <DestinationQuizCard destination={selectedQuizDest} hideQuestLink />
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

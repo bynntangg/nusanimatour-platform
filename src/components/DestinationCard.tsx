@@ -61,36 +61,27 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({ destination })
       </div>
 
       <div className="dest-card-content">
-        <div className="row-between">
-          <span className="badge badge-brand">{destination.region}</span>
+        <div className="row-between" style={{ gap: '0.3rem' }}>
+          <span className="badge badge-brand badge-singleline">{destination.region}</span>
           {explored && (
-            <span className="badge badge-success">
-              <CheckCircle2 size={13} aria-hidden="true" />
+            <span className="badge badge-success badge-singleline">
+              <CheckCircle2 size={12} aria-hidden="true" />
               Dieksplorasi
             </span>
           )}
         </div>
 
         <div>
-          <h3 style={{ margin: '0.2rem 0 0.2rem', fontSize: '1.08rem' }}>
+          <h3 className="dest-card-title">
             {destination.name}
           </h3>
-          <p
-            style={{
-              margin: 0,
-              fontSize: '0.84rem',
-              color: 'var(--text-muted)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.3rem',
-            }}
-          >
-            <MapPin size={14} aria-hidden="true" />
-            {destination.province}
+          <p className="dest-card-province">
+            <MapPin size={13} aria-hidden="true" />
+            <span>{destination.province}</span>
           </p>
         </div>
 
-        <div className="chip-row">
+        <div className="chip-row dest-cat-row">
           {destination.category.map((cat) => (
             <span key={cat} className="badge badge-neutral">
               {cat}
@@ -98,22 +89,14 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({ destination })
           ))}
         </div>
 
-        <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+        <p className="dest-card-summary">
           {destination.summary}
         </p>
 
         <div className="dest-card-actions">
-          <span
-            style={{
-              fontSize: '0.78rem',
-              color: 'var(--text-muted)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.25rem',
-            }}
-          >
-            <Play size={13} aria-hidden="true" />
-            Video & galeri destinasi
+          <span className="dest-card-media-hint">
+            <Play size={12} aria-hidden="true" />
+            Video &amp; galeri
           </span>
           <Link
             to={`/destinasi/${destination.slug}`}

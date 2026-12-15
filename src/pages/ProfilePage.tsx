@@ -26,10 +26,7 @@ import {
   ExplorerCharacterArtwork,
   resolveExplorerCharacter,
 } from '../components/ExplorerCharacter';
-import {
-  ExplorerPassportStampBar,
-  PageSceneArt,
-} from '../components/PageVisuals';
+import { ExplorerPassportStampBar } from '../components/PageVisuals';
 import { AchievementBadgeCard } from '../components/AchievementBadgeCard';
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -53,21 +50,26 @@ export const ProfilePage: React.FC = () => {
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(state.user.name);
   const [characterModalOpen, setCharacterModalOpen] = useState(false);
+  const [savedModalOpen, setSavedModalOpen] = useState(false);
+  const [remindersModalOpen, setRemindersModalOpen] = useState(false);
+
   const activeCharacter = useMemo(
     () => resolveExplorerCharacter(state.user.avatar),
     [state.user.avatar],
   );
 
   useEffect(() => {
-    if (!characterModalOpen) return undefined;
+    if (!characterModalOpen && !savedModalOpen && !remindersModalOpen) return undefined;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setCharacterModalOpen(false);
+        setSavedModalOpen(false);
+        setRemindersModalOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [characterModalOpen]);
+  }, [characterModalOpen, savedModalOpen, remindersModalOpen]);
 
   const exploredRegions = useMemo(
     () => getExploredRegions(state.explorations, DESTINATIONS),
@@ -104,148 +106,182 @@ export const ProfilePage: React.FC = () => {
     setEditingName(false);
   };
 
+  const totalSaved = savedDestinations.length + savedEvents.length;
+
   return (
     <div className="stack-lg">
-      {/* Explorer Passport Hero Card */}
+      {/* Compact Unified Yellow Profile Hero */}
       <section className="page-hero-banner profile-hero-banner" aria-label="Explorer Profile">
-        <div className="profile-hero-layout">
-          <div className="stack-md" style={{ flex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1.1rem', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                className="profile-character-hero-frame character-hero-trigger"
-                style={{ '--char-accent': activeCharacter.accent } as React.CSSProperties}
-                aria-label={`Buka pilihan karakter dari potret ${activeCharacter.name}`}
-                onClick={() => setCharacterModalOpen(true)}
-              >
-                <ExplorerCharacterArtwork
-                  characterId={activeCharacter.id}
-                  className="profile-hero-char-svg"
-                />
-                <span className="profile-character-role-pill">{activeCharacter.role}</span>
-              </button>
+        <div className="profile-hero-stack">
+          <div className="profile-hero-top">
+            <button
+              type="button"
+              className="profile-character-hero-frame character-hero-trigger"
+              style={{ '--char-accent': activeCharacter.accent } as React.CSSProperties}
+              aria-label={`Buka pilihan karakter dari potret ${activeCharacter.name}`}
+              onClick={() => setCharacterModalOpen(true)}
+            >
+              <ExplorerCharacterArtwork
+                characterId={activeCharacter.id}
+                className="profile-hero-char-svg"
+              />
+              <span className="profile-character-role-pill">{activeCharacter.role}</span>
+            </button>
 
-              <div style={{ flex: '1 1 210px', minWidth: 0 }}>
-                <div className="chip-row" style={{ alignItems: 'center' }}>
-                  <span className="badge badge-gold">
-                    Level {levelInfo.level} • {levelInfo.title}
-                  </span>
-                  <span
-                    className="badge badge-brand"
-                    style={{
-                      background: 'rgba(255,255,255,0.16)',
-                      color: '#fef3c7',
-                      borderColor: 'rgba(253, 230, 138, 0.35)',
+            <div className="profile-hero-meta">
+              <div className="profile-hero-badges">
+                <span className="badge badge-gold profile-mini-badge">
+                  Lv.{levelInfo.level} • {levelInfo.title}
+                </span>
+                <span className="badge badge-neutral profile-char-badge">
+                  <Sparkles size={11} aria-hidden="true" />
+                  {activeCharacter.name}
+                </span>
+              </div>
+
+              {!editingName ? (
+                <div className="profile-name-row">
+                  <h1 className="profile-hero-name">{state.user.name}</h1>
+                  <button
+                    type="button"
+                    className="icon-btn profile-edit-icon-btn"
+                    aria-label="Ubah nama profil"
+                    onClick={() => {
+                      setNameDraft(state.user.name);
+                      setEditingName(true);
                     }}
                   >
-                    <Sparkles size={13} aria-hidden="true" />
-                    {activeCharacter.name}
-                  </span>
+                    <Edit3 size={14} aria-hidden="true" />
+                  </button>
                 </div>
-                {!editingName ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.35rem', flexWrap: 'wrap' }}>
-                    <h1 style={{ margin: 0, fontSize: '1.65rem', color: '#ffffff' }}>
-                      {state.user.name}
-                    </h1>
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-hero-glass"
-                      aria-label="Ubah nama profil"
-                      onClick={() => {
-                        setNameDraft(state.user.name);
-                        setEditingName(true);
-                      }}
-                    >
-                      <Edit3 size={14} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-gold"
-                      onClick={() => setCharacterModalOpen(true)}
-                    >
-                      <Sparkles size={14} aria-hidden="true" />
-                      Pilih Karakter Penjelajah
-                    </button>
-                  </div>
-                ) : (
-                  <form
-                    onSubmit={handleSaveName}
-                    style={{ display: 'flex', gap: '0.45rem', marginTop: '0.35rem', flexWrap: 'wrap' }}
+              ) : (
+                <form onSubmit={handleSaveName} className="profile-name-edit-form">
+                  <label htmlFor="profile-name-input" className="sr-only">
+                    Nama Pengguna
+                  </label>
+                  <input
+                    id="profile-name-input"
+                    type="text"
+                    className="input profile-name-input"
+                    value={nameDraft}
+                    onChange={(e) => setNameDraft(e.target.value)}
+                  />
+                  <button type="submit" className="btn btn-gold btn-sm">
+                    Simpan
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-hero-glass btn-sm"
+                    onClick={() => setEditingName(false)}
                   >
-                    <label htmlFor="profile-name-input" className="sr-only">
-                      Nama Pengguna
-                    </label>
-                    <input
-                      id="profile-name-input"
-                      type="text"
-                      className="input"
-                      style={{ width: 'auto', minWidth: '210px' }}
-                      value={nameDraft}
-                      onChange={(e) => setNameDraft(e.target.value)}
-                    />
-                    <button type="submit" className="btn btn-gold btn-sm">
-                      Simpan
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-hero-glass btn-sm"
-                      onClick={() => setEditingName(false)}
-                    >
-                      Batal
-                    </button>
-                  </form>
-                )}
-                <p style={{ margin: '0.35rem 0 0', fontSize: '0.86rem', color: '#d1fae5' }}>
-                  {activeCharacter.specialty}
-                </p>
-              </div>
-            </div>
+                    Batal
+                  </button>
+                </form>
+              )}
 
-            <div className="grid grid-3">
-              <div className="hero-stat-box">
-                <div className="hero-stat-lbl">Total XP & Level</div>
-                <div className="hero-stat-val">
-                  {state.user.total_xp} XP • Lv.{levelInfo.level}
-                </div>
-              </div>
-              <div className="hero-stat-box">
-                <div className="hero-stat-lbl">Total Destinasi Dieksplorasi</div>
-                <div className="hero-stat-val">
-                  {exploredSlugs.length}/{DESTINATIONS.length} ({exploredRegions.length}/6 Wilayah)
-                </div>
-              </div>
-              <div className="hero-stat-box">
-                <div className="hero-stat-lbl">Tantangan & Badge</div>
-                <div className="hero-stat-val">
-                  {completedQuests.length}/{QUESTS.length} Quest • {state.unlockedBadges.length}/
-                  {badgeEvaluations.length} Badge
-                </div>
+              <div className="profile-hero-actions">
+                <button
+                  type="button"
+                  className="btn btn-sm btn-gold profile-hero-action-btn"
+                  aria-label="Pilih Karakter Penjelajah"
+                  onClick={() => setCharacterModalOpen(true)}
+                >
+                  <Sparkles size={13} aria-hidden="true" />
+                  Ganti Karakter
+                </button>
+                <Link
+                  to="/pengaturan"
+                  className="btn btn-sm btn-hero-glass profile-hero-action-btn"
+                >
+                  <Settings size={13} aria-hidden="true" />
+                  Pengaturan
+                </Link>
               </div>
             </div>
           </div>
 
-          <div className="profile-hero-aside">
-            <PageSceneArt variant="profile" />
-            <Link to="/pengaturan" className="btn btn-hero-glass btn-sm">
-              <Settings size={15} aria-hidden="true" />
-              Pengaturan & Aksesibilitas
-            </Link>
+          <div className="profile-stats-row">
+            <div className="hero-stat-box">
+              <div className="hero-stat-lbl">XP &amp; Level</div>
+              <div className="hero-stat-val">
+                {state.user.total_xp} XP • Lv.{levelInfo.level}
+              </div>
+            </div>
+            <div className="hero-stat-box">
+              <div className="hero-stat-lbl">Destinasi</div>
+              <div className="hero-stat-val">
+                {exploredSlugs.length}/{DESTINATIONS.length} ({exploredRegions.length}/6)
+              </div>
+            </div>
+            <div className="hero-stat-box">
+              <div className="hero-stat-lbl">Quest &amp; Badge</div>
+              <div className="hero-stat-val">
+                {completedQuests.length}/{QUESTS.length} • {state.unlockedBadges.length}/
+                {badgeEvaluations.length}
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Illuminated 6-Region Island Stamp Passport */}
+      {/* Compact 2-Column Quick Modal Triggers for Tersimpan & Pengingat */}
+      <div className="profile-quick-tiles">
+        <button
+          type="button"
+          className="card profile-quick-tile"
+          onClick={() => setSavedModalOpen(true)}
+        >
+          <div className="card-body profile-quick-tile-body">
+            <div className="row-between" style={{ width: '100%' }}>
+              <span className="quick-action-icon-box" aria-hidden="true">
+                <Bookmark size={16} />
+              </span>
+              <span className="badge badge-neutral profile-quick-count">{totalSaved}</span>
+            </div>
+            <div className="profile-quick-tile-text">
+              <strong>Tersimpan</strong>
+              <span>Favorit destinasi &amp; event</span>
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className="card profile-quick-tile"
+          onClick={() => setRemindersModalOpen(true)}
+        >
+          <div className="card-body profile-quick-tile-body">
+            <div className="row-between" style={{ width: '100%' }}>
+              <span className="quick-action-icon-box" aria-hidden="true">
+                <Bell size={16} />
+              </span>
+              <span className="badge badge-neutral profile-quick-count">
+                {state.reminders.length}
+              </span>
+            </div>
+            <div className="profile-quick-tile-text">
+              <strong>Pengingat Event</strong>
+              <span>Jadwal acara budaya lokal</span>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      {/* Paspor Jelajah 6 Wilayah */}
       <ExplorerPassportStampBar
         regions={REGIONS}
         exploredRegionIds={exploredRegions}
       />
 
-      {/* Achievement Badges */}
+      {/* Badge Pencapaian */}
       <section aria-labelledby="profile-badges-heading">
-        <div className="section-header">
-          <h2 id="profile-badges-heading" className="section-title">
+        <div className="section-header" style={{ marginBottom: '0.65rem' }}>
+          <h2 id="profile-badges-heading" className="section-title passport-heading">
             Badge Pencapaian
           </h2>
+          <span className="badge badge-gold profile-row-badge">
+            {state.unlockedBadges.length}/{badgeEvaluations.length} Diraih
+          </span>
         </div>
 
         <div className="grid badge-cards-grid">
@@ -261,22 +297,15 @@ export const ProfilePage: React.FC = () => {
           <div className="card-body stack-sm">
             <h2
               id="exploration-history-heading"
-              style={{
-                margin: 0,
-                fontSize: '1.15rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.45rem',
-              }}
+              className="profile-section-heading"
             >
-              <Compass size={18} color="var(--brand-primary)" aria-hidden="true" />
+              <Compass size={17} color="var(--brand-primary)" aria-hidden="true" />
               Riwayat Eksplorasi ({state.explorations.length})
             </h2>
 
             {state.explorations.length === 0 ? (
-              <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                Belum ada destinasi yang dibuka. Mulai jelajahi dari menu Explore atau
-                pindai QR Code.
+              <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+                Belum ada destinasi yang dibuka. Jelajahi dari peta atau QR Code.
               </p>
             ) : (
               state.explorations.map((exp) => {
@@ -284,19 +313,19 @@ export const ProfilePage: React.FC = () => {
                 if (!dest) return null;
                 return (
                   <div key={exp.id} className="profile-list-row">
-                    <div>
+                    <div className="profile-list-main">
                       <Link
                         to={`/destinasi/${dest.slug}`}
-                        style={{ fontWeight: 700, textDecoration: 'none' }}
+                        className="profile-list-title"
                       >
                         {dest.name}
                       </Link>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                      <div className="profile-list-meta">
                         Sumber: {SOURCE_LABELS[exp.source] ?? exp.source} •{' '}
                         {new Date(exp.explored_at).toLocaleDateString('id-ID')}
                       </div>
                     </div>
-                    <span className="badge badge-brand">{dest.region}</span>
+                    <span className="badge badge-brand profile-row-badge">{dest.region}</span>
                   </div>
                 );
               })
@@ -308,33 +337,24 @@ export const ProfilePage: React.FC = () => {
           <div className="card-body stack-sm">
             <h2
               id="completed-quests-heading"
-              style={{
-                margin: 0,
-                fontSize: '1.15rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.45rem',
-              }}
+              className="profile-section-heading"
             >
-              <Trophy size={18} color="#b45309" aria-hidden="true" />
+              <Trophy size={17} color="#FFC928" aria-hidden="true" />
               Tantangan Diselesaikan ({completedQuests.length}/{QUESTS.length})
             </h2>
 
             {completedQuests.length === 0 ? (
-              <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                Belum ada tantangan yang selesai. Buka halaman destinasi berbeda untuk
-                memenuhi target Quest.
+              <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+                Belum ada tantangan yang selesai. Buka destinasi untuk memenuhi Quest.
               </p>
             ) : (
               completedQuests.map((q) => (
                 <div key={q.id} className="profile-list-row">
-                  <div>
-                    <strong>{q.title}</strong>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                      {q.targetLabel}
-                    </div>
+                  <div className="profile-list-main">
+                    <strong className="profile-list-title">{q.title}</strong>
+                    <div className="profile-list-meta">{q.targetLabel}</div>
                   </div>
-                  <span className="badge badge-success">
+                  <span className="badge badge-success profile-row-badge">
                     <CheckCircle2 size={13} aria-hidden="true" />+{q.reward_xp} XP
                   </span>
                 </div>
@@ -344,40 +364,42 @@ export const ProfilePage: React.FC = () => {
         </section>
       </div>
 
-      {/* Saved Items & Reminders */}
-      <div className="grid grid-2">
-        <section className="card" aria-labelledby="saved-dest-heading">
-          <div className="card-body stack-sm">
-            <h2
-              id="saved-dest-heading"
-              style={{
-                margin: 0,
-                fontSize: '1.15rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.45rem',
-              }}
-            >
-              <Bookmark size={18} color="var(--brand-primary)" aria-hidden="true" />
-              Destinasi & Event Tersimpan ({savedDestinations.length + savedEvents.length})
-            </h2>
-
-            {savedDestinations.length === 0 && savedEvents.length === 0 ? (
+      {/* Modal: Item Tersimpan */}
+      {savedModalOpen && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setSavedModalOpen(false);
+          }}
+        >
+          <div className="modal-card stack-md" role="dialog" aria-modal="true" aria-label="Destinasi dan Event Tersimpan">
+            <div className="row-between">
+              <h2 style={{ margin: 0, fontSize: '1.12rem' }}>
+                Tersimpan ({totalSaved})
+              </h2>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Tutup daftar tersimpan"
+                onClick={() => setSavedModalOpen(false)}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+            {totalSaved === 0 ? (
               <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                Belum ada item tersimpan.
+                Belum ada destinasi atau event tersimpan.
               </p>
             ) : (
-              <>
+              <div className="stack-sm">
                 {savedDestinations.map((d) => (
                   <div key={d.slug} className="profile-list-row">
                     <div>
-                      <Link
-                        to={`/destinasi/${d.slug}`}
-                        style={{ fontWeight: 700, textDecoration: 'none' }}
-                      >
+                      <Link to={`/destinasi/${d.slug}`} style={{ fontWeight: 700, textDecoration: 'none' }} onClick={() => setSavedModalOpen(false)}>
                         {d.name}
                       </Link>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                         Destinasi • {d.province}
                       </div>
                     </div>
@@ -392,17 +414,13 @@ export const ProfilePage: React.FC = () => {
                     </button>
                   </div>
                 ))}
-
                 {savedEvents.map((ev) => (
                   <div key={ev.id} className="profile-list-row">
                     <div>
-                      <Link
-                        to={`/events/${ev.id}`}
-                        style={{ fontWeight: 700, textDecoration: 'none' }}
-                      >
+                      <Link to={`/events/${ev.id}`} style={{ fontWeight: 700, textDecoration: 'none' }} onClick={() => setSavedModalOpen(false)}>
                         {ev.title}
                       </Link>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                         Event • {ev.event_date}
                       </div>
                     </div>
@@ -417,72 +435,78 @@ export const ProfilePage: React.FC = () => {
                     </button>
                   </div>
                 ))}
-              </>
+              </div>
             )}
           </div>
-        </section>
+        </div>
+      )}
 
-        <section className="card" aria-labelledby="reminders-heading">
-          <div className="card-body stack-sm">
-            <h2
-              id="reminders-heading"
-              style={{
-                margin: 0,
-                fontSize: '1.15rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.45rem',
-              }}
-            >
-              <Bell size={18} color="#b45309" aria-hidden="true" />
-              Pengingat Lokal ({state.reminders.length})
-            </h2>
-
+      {/* Modal: Pengingat Lokal */}
+      {remindersModalOpen && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setRemindersModalOpen(false);
+          }}
+        >
+          <div className="modal-card stack-md" role="dialog" aria-modal="true" aria-label="Pengingat Lokal Event">
+            <div className="row-between">
+              <h2 style={{ margin: 0, fontSize: '1.12rem' }}>
+                Pengingat Lokal ({state.reminders.length})
+              </h2>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Tutup pengingat lokal"
+                onClick={() => setRemindersModalOpen(false)}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
             {state.reminders.length === 0 ? (
               <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.9rem' }}>
                 Belum ada pengingat lokal event.
               </p>
             ) : (
-              state.reminders.map((rem) => (
-                <div key={rem.id} className="profile-list-row">
-                  <div>
-                    <Link
-                      to={`/events/${rem.eventId}`}
-                      style={{ fontWeight: 700, textDecoration: 'none' }}
-                    >
-                      {rem.eventTitle}
-                    </Link>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                      {rem.eventDate} •{' '}
-                      {rem.leadTime === '1_hour'
-                        ? '1 jam sebelum'
-                        : rem.leadTime === '1_day'
-                          ? '1 hari sebelum'
-                          : '3 hari sebelum'}
+              <div className="stack-sm">
+                {state.reminders.map((rem) => (
+                  <div key={rem.id} className="profile-list-row">
+                    <div>
+                      <Link to={`/events/${rem.eventId}`} style={{ fontWeight: 700, textDecoration: 'none' }} onClick={() => setRemindersModalOpen(false)}>
+                        {rem.eventTitle}
+                      </Link>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                        {rem.eventDate} •{' '}
+                        {rem.leadTime === '1_hour'
+                          ? '1 jam sebelum'
+                          : rem.leadTime === '1_day'
+                            ? '1 hari sebelum'
+                            : '3 hari sebelum'}
+                      </div>
                     </div>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => removeLocalReminder(rem.eventId)}
+                    >
+                      Hapus
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => removeLocalReminder(rem.eventId)}
-                  >
-                    Hapus
-                  </button>
-                </div>
-              ))
+                ))}
+              </div>
             )}
           </div>
-        </section>
-      </div>
+        </div>
+      )}
 
+      {/* Modal: Pilih Karakter Penjelajah */}
       {characterModalOpen && (
         <div
           className="modal-backdrop"
           role="presentation"
           onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setCharacterModalOpen(false);
-            }
+            if (e.target === e.currentTarget) setCharacterModalOpen(false);
           }}
         >
           <div
@@ -510,8 +534,8 @@ export const ProfilePage: React.FC = () => {
             </div>
 
             <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-              <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                Pilih karakter penjelajah Nusantara Anda—tampil langsung di kartu paspor profil.
+              <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+                Pilih karakter penjelajah Nusantara Anda.
               </p>
               <span className="badge badge-gold">
                 <Sparkles size={13} aria-hidden="true" />
@@ -566,8 +590,8 @@ export const ProfilePage: React.FC = () => {
             </div>
 
             <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                Karakter terpilih otomatis tersimpan secara lokal.
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                Karakter otomatis tersimpan lokal.
               </span>
               <button
                 type="button"

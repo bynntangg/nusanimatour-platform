@@ -16,6 +16,7 @@ import {
   filterDestinations,
 } from '../services/dataService';
 import { QRCodeGenerator } from '../components/QRCodeGenerator';
+import { PageHeroBanner } from '../components/PageVisuals';
 
 function extractSlugFromQrInput(rawInput: string): string {
   const trimmed = rawInput.trim();
@@ -96,31 +97,23 @@ export const QrHubPage: React.FC = () => {
 
   return (
     <div className="stack-lg">
-      <div>
-        <span className="badge badge-gold">Pilar QR Code Nusantara</span>
-        <h1 style={{ margin: '0.35rem 0 0', fontSize: '1.75rem' }}>
-          Sistem QR Code & Pemindai Destinasi
-        </h1>
-        <p style={{ margin: '0.25rem 0 0', color: 'var(--text-secondary)' }}>
-          Wisatawan di lokasi cukup memindai QR Code unik berisi URL permanen{' '}
-          <code>https://nusanimatour.vercel.app/destinasi/{'{slug}'}</code> untuk langsung
-          menonton video edukasi animasi (sejarah, demografi, dan informasi lokasi) tanpa instal aplikasi.
-        </p>
-      </div>
+      <PageHeroBanner
+        variant="qr"
+        showArt={false}
+        badgeText="QR Code Destinasi"
+        title="Sistem QR Code & Pemindai Destinasi"
+        description="Pindai kode QR di titik wisata untuk menonton video edukasi seputar sejarah, demografi, dan informasi lokasi."
+      />
 
-      {/* Evaluasi & Revisi Konsep: Scan QR vs Scan Objek/Bangunan */}
+      {/* Mengapa Scan QR di Lokasi (Bukan Scan Objek/Bangunan) */}
       <section className="card" aria-labelledby="qr-concept-revision-heading">
         <div className="card-body stack-sm">
           <div className="row-between">
-            <h2 id="qr-concept-revision-heading" style={{ margin: 0, fontSize: '1.12rem' }}>
+            <h2 id="qr-concept-revision-heading" style={{ margin: 0, fontSize: '1.08rem' }}>
               Mengapa Scan QR di Lokasi (Bukan Scan Objek/Bangunan)?
             </h2>
-            <span className="badge badge-brand">Revisi Konsep Teknis</span>
+            <span className="badge badge-brand">Info Sistem</span>
           </div>
-          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-            Ide awal pemindaian objek/bangunan secara visual dibatalkan dan diganti menjadi
-            <strong> kode QR di titik wisata</strong> karena dua kendala utama di lapangan:
-          </p>
           <div className="grid grid-2">
             <div className="edu-digest-box">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700 }}>
@@ -128,20 +121,16 @@ export const QrHubPage: React.FC = () => {
                 1. Keterbatasan Sinyal Internet Wisata
               </div>
               <p style={{ margin: '0.3rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                Scan objek/bangunan memerlukan koneksi internet stabil (misalnya untuk
-                sinkronisasi dengan Google Maps), sedangkan banyak kawasan wisata memiliki
-                sinyal terbatas. QR Code membuka halaman ringan dengan dukungan mode teks luring.
+                Scan objek butuh koneksi stabil untuk sinkronisasi Google Maps, sedangkan lokasi wisata sering minim sinyal.
               </p>
             </div>
             <div className="edu-digest-box">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700 }}>
                 <Database size={16} color="var(--brand-primary)" aria-hidden="true" />
-                2. Kompleksitas Database & Objek Mirip
+                2. Kompleksitas Database &amp; Objek Mirip
               </div>
               <p style={{ margin: '0.3rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                Pengenalan visual memerlukan database yang sangat besar dan kompleks agar
-                sistem tidak salah mengenali objek yang bentuknya mirip (misalnya membedakan
-                antar-candi). QR unik menjamin identifikasi lokasi 100% akurat.
+                Pengenalan visual butuh database sangat besar agar tidak keliru membedakan objek serupa seperti antar-candi.
               </p>
             </div>
           </div>
@@ -216,11 +205,12 @@ export const QrHubPage: React.FC = () => {
                 <label htmlFor="qr-url-input" style={{ fontWeight: 700, fontSize: '0.9rem' }}>
                   Uji Buka URL atau Slug Hasil Pindai QR
                 </label>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <div className="qr-scan-form-row">
                   <input
                     id="qr-url-input"
                     type="text"
                     className="input"
+                    style={{ minWidth: 0, flex: 1 }}
                     placeholder="Contoh: https://nusanimatour.vercel.app/destinasi/raja-ampat"
                     value={qrInput}
                     onChange={(e) => setQrInput(e.target.value)}
@@ -234,7 +224,7 @@ export const QrHubPage: React.FC = () => {
 
             <div className="stack-sm">
               <strong style={{ fontSize: '0.92rem' }}>
-                Skenario Uji Cepat Pemindaian QR (AT-20 s.d. AT-22 & AT-30):
+                Pintasan Simulasi Pindai QR:
               </strong>
               <div className="chip-row">
                 <button
@@ -272,7 +262,7 @@ export const QrHubPage: React.FC = () => {
                   className="btn btn-ghost btn-sm"
                   onClick={() => handleOpenScannedSlug('slug-tidak-dikenal')}
                 >
-                  Uji QR Slug Tidak Dikenal (AT-30)
+                  Uji QR Tidak Dikenal
                 </button>
               </div>
             </div>
@@ -330,7 +320,7 @@ export const QrHubPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-2">
+        <div className="grid qr-catalog-grid">
           {filteredDestinations.map((dest) => (
             <QRCodeGenerator key={dest.slug} destination={dest} />
           ))}

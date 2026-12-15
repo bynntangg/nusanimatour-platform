@@ -132,9 +132,21 @@ export interface DestinationEducationBrief {
   infoPoint: string;
 }
 
+export type QuizTopic =
+  | 'Informasi'
+  | 'Sejarah'
+  | 'Demografi'
+  | 'Kategori'
+  | 'Aktivitas'
+  | 'Pesona Unik'
+  | 'Waktu Kunjungan'
+  | 'Eksplorasi'
+  | 'Fasilitas'
+  | 'Geografi';
+
 export interface DestinationQuizQuestion {
   id: string;
-  topic: 'Sejarah' | 'Demografi' | 'Informasi';
+  topic: QuizTopic;
   question: string;
   options: string[];
   correctIndex: number;

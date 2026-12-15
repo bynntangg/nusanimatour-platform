@@ -102,26 +102,13 @@ export const DestinationPhotoCarousel: React.FC<DestinationPhotoCarouselProps> =
             <div className="media-empty-slot media-empty-slot-lg">
               <ImageIcon size={34} color="var(--brand-primary)" aria-hidden="true" />
               <div style={{ textAlign: 'center', maxWidth: '50ch' }}>
-                <div style={{ fontWeight: 800, fontSize: '1.02rem', color: 'var(--text-primary)' }}>
+                <div style={{ fontWeight: 800, fontSize: '0.98rem', color: 'var(--text-primary)' }}>
                   Slot Foto Carousel {safeIndex + 1} dari {slides.length} — {destination.name}
                 </div>
-                <p style={{ margin: '0.3rem 0 0.55rem', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                  Foto belum ditambahkan. Isi URL foto pada{' '}
-                  <code>image_gallery[{safeIndex}]</code> di{' '}
-                  <code>src/data/destinations.json</code>:
+                <p style={{ margin: '0.25rem 0 0', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  Isi URL foto pada <code>image_gallery[{safeIndex}]</code> di{' '}
+                  <code>src/data/destinations.json</code>.
                 </p>
-                <code
-                  style={{
-                    display: 'inline-block',
-                    fontSize: '0.78rem',
-                    background: 'var(--bg-surface)',
-                    padding: '0.35rem 0.65rem',
-                    borderRadius: '6px',
-                    border: '1px solid var(--border-color)',
-                  }}
-                >
-                  {`{ "url": "/images/${destination.slug}-${safeIndex + 1}.jpg", "alt": "Deskripsi foto", "caption": "Keterangan foto" }`}
-                </code>
               </div>
             </div>
           )}
@@ -148,7 +135,7 @@ export const DestinationPhotoCarousel: React.FC<DestinationPhotoCarouselProps> =
         {/* Slide Indicator Dots & Slot Strip */}
         <div className="row-between">
           <div
-            className="chip-row carousel-slot-tablist"
+            className="chip-row carousel-slot-tablist mobile-chip-scroll"
             role="tablist"
             aria-label="Pilih slide foto"
           >

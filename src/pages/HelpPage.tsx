@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, HelpCircle, ScrollText, Shield } from 'lucide-react';
 import { LEVEL_THRESHOLDS } from '../services/dataService';
+import { PageHeroBanner } from '../components/PageVisuals';
 
 const FAQS = [
   {
@@ -38,16 +39,13 @@ export const HelpPage: React.FC = () => {
 
   return (
     <div className="stack-lg">
-      <div>
-        <span className="badge badge-brand">Panduan Pengguna</span>
-        <h1 style={{ margin: '0.35rem 0 0', fontSize: '1.75rem' }}>
-          Bantuan, Aturan Eksplorasi & FAQ
-        </h1>
-        <p style={{ margin: '0.25rem 0 0', color: 'var(--text-secondary)' }}>
-          Informasi penggunaan Globe 3D, QR Code destinasi, pengalaman video-first,
-          dan sistem NUSANIMATOUR QUEST.
-        </p>
-      </div>
+      <PageHeroBanner
+        variant="help"
+        showArt={false}
+        badgeText="Panduan Pengguna"
+        title="Bantuan, Aturan Eksplorasi & FAQ"
+        description="Panduan penggunaan peta 3D, QR Code destinasi, dan sistem misi NUSANIMATOUR."
+      />
 
       <div className="grid grid-2">
         <section className="card" aria-labelledby="rules-heading">
@@ -103,7 +101,23 @@ export const HelpPage: React.FC = () => {
               <ScrollText size={19} aria-hidden="true" />
               Ambang Level & Penghargaan XP
             </h2>
-            <div style={{ overflowX: 'auto' }}>
+            <div className="level-cards-mobile" aria-label="Daftar level dan minimal XP">
+              {LEVEL_THRESHOLDS.map((row) => (
+                <div key={`card-${row.level}`} className="level-threshold-card">
+                  <div className="row-between">
+                    <span className="badge badge-gold">Lv.{row.level}</span>
+                    <strong style={{ fontSize: '0.84rem', color: 'var(--brand-primary)' }}>
+                      Min. {row.minXp} XP
+                    </strong>
+                  </div>
+                  <div style={{ fontWeight: 800, fontSize: '0.94rem', marginTop: '0.2rem' }}>
+                    {row.title}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="level-table-desktop" style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
                 <thead>
                   <tr style={{ borderBottom: '2px solid var(--border-color)', textAlign: 'left' }}>

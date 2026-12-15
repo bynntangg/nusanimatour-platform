@@ -97,28 +97,37 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   return (
     <section
       ref={containerRef}
-      className="card"
+      className="card video-cinema-card"
       aria-label={`Video Pembuka Destinasi ${destination.name}`}
     >
-      <div className="card-body stack-md">
-        <div className="row-between">
-          <div>
-            <span className="badge badge-brand">
+      <div className="video-cinema-header">
+        <div className="row-between" style={{ alignItems: 'flex-start', gap: '0.45rem' }}>
+          <div style={{ minWidth: 0 }}>
+            <span className="badge badge-gold edu-video-pill">
               Video Edukasi Animasi (Gaya Kok Bisa?) • Scan QR
             </span>
-            <h2 style={{ margin: '0.35rem 0 0', fontSize: '1.25rem' }}>
+            <h2 style={{ margin: '0.35rem 0 0', fontSize: 'clamp(1.04rem, 2.5vw, 1.25rem)', color: '#FFFFFF' }}>
               {destination.storytelling?.title || `Video Edukasi ${destination.name}`}
             </h2>
           </div>
 
-          <span className="badge badge-neutral">
+          <span
+            className="badge badge-singleline"
+            style={{
+              background: 'rgba(255, 255, 255, 0.14)',
+              color: '#FFD95A',
+              borderColor: 'rgba(255, 201, 40, 0.35)',
+            }}
+          >
             {videoError
               ? 'Poster / Fallback'
               : hasVideoUrl
-                ? 'Video Siap Diputar'
+                ? 'Video Siap'
                 : 'Slot Video Kosong'}
           </span>
         </div>
+      </div>
+      <div className="card-body stack-md">
 
         {/* Video Container: Fallback Error OR Real Video OR Empty Placeholder Format */}
         <div style={{ position: 'relative', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
@@ -182,42 +191,42 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
                 onError={() => setVideoError(true)}
-                style={{
-                  width: '100%',
-                  aspectRatio: '16 / 9',
-                  background: '#0f251e',
-                  display: 'block',
-                }}
-              />
+                  style={{
+                    width: '100%',
+                    aspectRatio: '16 / 9',
+                    background: '#202020',
+                    display: 'block',
+                  }}
+                />
 
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '0.75rem',
-                  left: '0.75rem',
-                  right: '0.75rem',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'flex-start',
-                  gap: '0.5rem',
-                  pointerEvents: 'none',
-                }}
-              >
                 <div
                   style={{
-                    background: 'rgba(12, 24, 19, 0.82)',
-                    color: '#ffffff',
-                    padding: '0.45rem 0.75rem',
-                    borderRadius: '10px',
+                    position: 'absolute',
+                    top: '0.75rem',
+                    left: '0.75rem',
+                    right: '0.75rem',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                    gap: '0.5rem',
+                    pointerEvents: 'none',
                   }}
                 >
-                  <div style={{ fontWeight: 800, fontSize: '0.95rem' }}>
-                    {destination.name.toUpperCase()}
+                  <div
+                    style={{
+                      background: 'rgba(32, 32, 32, 0.86)',
+                      color: '#ffffff',
+                      padding: '0.45rem 0.75rem',
+                      borderRadius: '10px',
+                    }}
+                  >
+                    <div style={{ fontWeight: 800, fontSize: '0.95rem' }}>
+                      {destination.name.toUpperCase()}
+                    </div>
+                    <div style={{ fontSize: '0.76rem', color: '#F7F7F5' }}>
+                      {destination.province}
+                    </div>
                   </div>
-                  <div style={{ fontSize: '0.76rem', color: '#f7f3e9' }}>
-                    {destination.province}
-                  </div>
-                </div>
 
                 <button
                   type="button"
@@ -256,29 +265,14 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
               >
                 <Film size={28} aria-hidden="true" />
               </div>
-              <div style={{ textAlign: 'center', maxWidth: '52ch' }}>
-                <div style={{ fontWeight: 800, fontSize: '1.08rem', color: 'var(--text-primary)' }}>
+              <div style={{ textAlign: 'center', maxWidth: '50ch' }}>
+                <div style={{ fontWeight: 800, fontSize: '1.02rem', color: 'var(--text-primary)' }}>
                   Slot Video Pembuka — {destination.name}
                 </div>
-                <p style={{ margin: '0.3rem 0 0.55rem', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                  Video dan thumbnail masih dikosongkan. Tambahkan URL video Anda
-                  pada <code>video_url</code> dan poster pada{' '}
-                  <code>thumbnail_url</code> untuk entri{' '}
-                  <code>{destination.slug}</code> di{' '}
-                  <code>src/data/destinations.json</code>.
+                <p style={{ margin: '0.25rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                  Isi <code>video_url</code> dan <code>thumbnail_url</code> untuk{' '}
+                  <code>{destination.slug}</code> di <code>src/data/destinations.json</code>.
                 </p>
-                <code
-                  style={{
-                    display: 'inline-block',
-                    fontSize: '0.78rem',
-                    background: 'var(--bg-surface)',
-                    padding: '0.35rem 0.6rem',
-                    borderRadius: '6px',
-                    border: '1px solid var(--border-color)',
-                  }}
-                >
-                  {`"video_url": "/videos/${destination.slug}.mp4", "thumbnail_url": "/images/${destination.slug}.jpg"`}
-                </code>
               </div>
             </div>
           )}
@@ -374,7 +368,7 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
 
         {captionsEnabled && chapters[0] && (
           <div className="caption-box" role="region" aria-live="polite" aria-label="Subtitle Video">
-            <span style={{ color: '#c7a45b', marginRight: '0.45rem' }}>
+            <span style={{ color: '#FFC928', marginRight: '0.45rem' }}>
               [Ringkasan Naskah]
             </span>
             {chapters[0].caption}
@@ -404,22 +398,22 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
         )}
 
         {/* Ringkasan Edukasi 3 Pilar Gaya Kok Bisa? (Tetap Terbaca Saat Sinyal Lemah) */}
-        <div className="grid grid-3" aria-label="Poin Edukasi Sejarah, Demografi, dan Informasi">
+        <div className="grid grid-3 video-edu-grid" aria-label="Poin Edukasi Sejarah, Demografi, dan Informasi">
           <div className="edu-digest-box">
-            <span className="badge badge-brand">1. Sejarah</span>
-            <p style={{ margin: '0.35rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+            <span className="badge badge-brand badge-singleline">1. Sejarah</span>
+            <p className="edu-digest-text">
               {eduBrief.historyPoint}
             </p>
           </div>
           <div className="edu-digest-box">
-            <span className="badge badge-gold">2. Demografi & Masyarakat</span>
-            <p style={{ margin: '0.35rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+            <span className="badge badge-gold badge-singleline">2. Demografi &amp; Masyarakat</span>
+            <p className="edu-digest-text">
               {eduBrief.demographyPoint}
             </p>
           </div>
           <div className="edu-digest-box">
-            <span className="badge badge-info">3. Informasi Lokasi</span>
-            <p style={{ margin: '0.35rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+            <span className="badge badge-info badge-singleline">3. Informasi Lokasi</span>
+            <p className="edu-digest-text">
               {eduBrief.infoPoint}
             </p>
           </div>

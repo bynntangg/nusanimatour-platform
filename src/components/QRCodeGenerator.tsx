@@ -45,79 +45,58 @@ const QRCodeGeneratorComponent: React.FC<QRCodeGeneratorProps> = ({
       aria-label={`QR Code untuk ${destination.name}`}
     >
       <div className="card-body stack-sm">
-        <div className="row-between">
-          <span className="badge badge-gold">
-            <QrCode size={13} aria-hidden="true" />
-            QR Code Unik (ECC M)
+        <div className="row-between" style={{ gap: '0.35rem' }}>
+          <span className="badge badge-gold badge-singleline">
+            <QrCode size={12} aria-hidden="true" />
+            QR Unik (ECC M)
           </span>
-          <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+          <span className="qr-slug-label">
             /{destination.slug}
           </span>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            gap: '1rem',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-          }}
-        >
+        <div className="qr-generator-layout">
           <img
             src={svgDataUri}
             alt={`QR Code menuju halaman destinasi ${destination.name} (${destination.qr_url})`}
-            width={compact ? 104 : 136}
-            height={compact ? 104 : 136}
-            style={{
-              border: '1px solid var(--border-color)',
-              borderRadius: '10px',
-              background: '#ffffff',
-              flexShrink: 0,
-            }}
+            width={compact ? 104 : 132}
+            height={compact ? 104 : 132}
+            className="qr-code-thumb"
           />
 
-          <div className="stack-sm" style={{ flex: 1, minWidth: '180px' }}>
+          <div className="stack-sm qr-generator-meta">
             <div>
-              <strong style={{ fontSize: '1rem' }}>{destination.name}</strong>
-              <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+              <strong className="qr-dest-title">{destination.name}</strong>
+              <div className="qr-dest-province">
                 {destination.province}
               </div>
             </div>
 
-            <div
-              style={{
-                fontSize: '0.78rem',
-                fontFamily: 'monospace',
-                background: 'var(--bg-subtle)',
-                padding: '0.35rem 0.55rem',
-                borderRadius: '6px',
-                wordBreak: 'break-all',
-              }}
-            >
+            <div className="qr-url-pill">
               {destination.qr_url}
             </div>
 
-            <div className="chip-row">
+            <div className="chip-row qr-actions-row">
               <Link
                 to={`/destinasi/${destination.slug}?source=qr`}
-                className="btn btn-primary btn-sm"
+                className="btn btn-primary btn-sm hero-compact-btn"
               >
-                <ExternalLink size={14} aria-hidden="true" />
+                <ExternalLink size={13} aria-hidden="true" />
                 Simulasi Pindai QR
               </Link>
               {!compact && (
                 <button
                   type="button"
-                  className="btn btn-secondary btn-sm"
+                  className="btn btn-secondary btn-sm hero-compact-btn"
                   onClick={handleDownloadSvg}
                 >
-                  <Download size={14} aria-hidden="true" />
+                  <Download size={13} aria-hidden="true" />
                   Unduh SVG
                 </button>
               )}
             </div>
             {!compact && (
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              <span className="qr-local-test-hint">
                 Tautan uji lokal: {originUrl}
               </span>
             )}

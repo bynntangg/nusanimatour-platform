@@ -76,31 +76,36 @@ export const ExplorePage: React.FC = () => {
     <div className="stack-lg">
       <PageHeroBanner
         variant="explore"
+        showArt={false}
         badgeText="Peta Interaktif Nusantara"
         title="Explore Peta 3D Indonesia"
-        description="Nama 30 destinasi tampil langsung pada globe dan daftar alternatif. Klik marker atau nama destinasi untuk membuka video pembuka & informasi lengkap."
+        description="Pilih destinasi langsung di peta untuk menonton video & info."
       >
-        <div className="chip-row" role="group" aria-label="Mode tampilan peta">
+        <div className="chip-row hero-compact-actions" role="group" aria-label="Mode tampilan peta">
           <button
             type="button"
-            className={`btn btn-sm ${viewMode === '3d' ? 'btn-gold' : 'btn-hero-glass'}`}
+            className={`btn btn-sm hero-compact-btn ${viewMode === '3d' ? 'btn-gold' : 'btn-hero-glass'}`}
             disabled={webglUnavailable}
             onClick={() => setViewMode('3d')}
           >
-            <Globe size={16} aria-hidden="true" />
+            <Globe size={14} aria-hidden="true" />
             Globe 3D
           </button>
           <button
             type="button"
-            className={`btn btn-sm ${viewMode === '2d' ? 'btn-gold' : 'btn-hero-glass'}`}
+            className={`btn btn-sm hero-compact-btn ${viewMode === '2d' ? 'btn-gold' : 'btn-hero-glass'}`}
             onClick={() => setViewMode('2d')}
           >
-            <MapIcon size={16} aria-hidden="true" />
+            <MapIcon size={14} aria-hidden="true" />
             Peta 2D
           </button>
-          <Link to="/quest" className="btn btn-sm btn-hero-glass">
-            <Sparkles size={15} aria-hidden="true" />
-            {exploredSlugs.length}/{DESTINATIONS.length} Dieksplorasi
+          <Link
+            to="/quest"
+            className="btn btn-sm btn-hero-glass hero-compact-btn"
+            aria-label={`${exploredSlugs.length} dari ${DESTINATIONS.length} destinasi dieksplorasi`}
+          >
+            <Sparkles size={13} aria-hidden="true" />
+            {exploredSlugs.length}/{DESTINATIONS.length} Dibuka
           </Link>
         </div>
       </PageHeroBanner>
@@ -174,7 +179,7 @@ export const ExplorePage: React.FC = () => {
               </div>
             </div>
 
-            <div className="chip-row" role="group" aria-label="Filter wilayah Indonesia">
+            <div className="chip-row mobile-chip-scroll" role="group" aria-label="Filter wilayah Indonesia">
               <button
                 type="button"
                 className={`filter-chip ${selectedRegionId === 'all' ? 'active' : ''}`}
@@ -192,7 +197,7 @@ export const ExplorePage: React.FC = () => {
                   <MiniIslandSilhouette
                     regionId={r.id}
                     active={true}
-                    accentColor={selectedRegionId === r.id ? '#fde68a' : r.accentColor}
+                    accentColor={selectedRegionId === r.id ? '#242424' : '#202020'}
                     size={22}
                   />
                   {r.name}
@@ -224,7 +229,7 @@ export const ExplorePage: React.FC = () => {
               <ul className="explore-alt-list">
                 {filteredDestinations.map((dest) => {
                   const visited = exploredSlugs.includes(dest.slug);
-                  const regAccent = getRegionById(dest.regionId)?.accentColor ?? '#174C3C';
+                  const regAccent = getRegionById(dest.regionId)?.accentColor ?? '#202020';
                   return (
                     <li key={dest.slug}>
                       <Link

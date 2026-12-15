@@ -1,14 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Ban,
   Calendar,
   CheckCircle2,
   Clock,
   Compass,
-  Info,
   MapPin,
   Search,
+  SlidersHorizontal,
   Sparkles,
+  X,
 } from 'lucide-react';
 import type { CulturalEvent, EventStatus, RegionId } from '../types/models';
 import { useApp } from '../context/AppContext';
@@ -38,8 +39,8 @@ type PeriodFilter = 'ALL' | 'NEXT_3M' | 'NEXT_4_6M' | 'CURATED_2027';
 
 const PERIOD_TABS: { id: PeriodFilter; label: string }[] = [
   { id: 'ALL', label: 'Semua Periode' },
-  { id: 'NEXT_3M', label: '3 Bulan Mendatang (Des 2026–Feb 2027)' },
-  { id: 'NEXT_4_6M', label: '4–6 Bulan Mendatang (Mar–Jun 2027)' },
+  { id: 'NEXT_3M', label: "3 Bulan (Des '26–Feb '27)" },
+  { id: 'NEXT_4_6M', label: "4–6 Bulan (Mar–Jun '27)" },
   { id: 'CURATED_2027', label: 'Kalender Terkurasi 2027' },
 ];
 
@@ -89,6 +90,16 @@ export const EventsPage: React.FC = () => {
   const [statusTab, setStatusTab] = useState<'ALL' | EventStatus>('ALL');
   const [periodTab, setPeriodTab] = useState<PeriodFilter>('ALL');
   const [selectedEvent, setSelectedEvent] = useState<CulturalEvent | null>(null);
+  const [filterModalOpen, setFilterModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!filterModalOpen) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFilterModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [filterModalOpen]);
 
   const categories = useMemo(() => getAllEventCategories(), []);
   const provinces = useMemo(() => getAllEventProvinces(), []);
@@ -143,6 +154,13 @@ export const EventsPage: React.FC = () => {
     periodTab,
   ]);
 
+  const activeAdvancedCount =
+    (regionFilter !== 'all' ? 1 : 0) +
+    (provinceFilter !== 'all' ? 1 : 0) +
+    (destinationFilter !== 'all' ? 1 : 0) +
+    (categoryFilter !== 'all' ? 1 : 0) +
+    (dateFilter ? 1 : 0);
+
   const resetFilters = () => {
     setQuery('');
     setRegionFilter('all');
@@ -158,26 +176,11 @@ export const EventsPage: React.FC = () => {
     <div className="stack-lg">
       <PageHeroBanner
         variant="events"
-        badgeText="Kegiatan Pariwisata Nusantara"
+        showArt={false}
+        badgeText={`${EVENTS.length} Agenda Pilihan`}
         title="Event Discovery Nusantara"
-        description="Temukan festival budaya, festival kuliner, pertunjukan seni, kegiatan olahraga, dan pameran pariwisata dari berbagai daerah Indonesia."
-      >
-        <div className="chip-row">
-          <span className="badge badge-gold">{EVENTS.length} Agenda Pilihan</span>
-          <span className="btn btn-sm btn-hero-glass" style={{ cursor: 'default' }}>
-            {categories.length} Kategori • 6 Wilayah
-          </span>
-        </div>
-      </PageHeroBanner>
-
-      <div className="notice-banner notice-demo" role="note">
-        <Info size={19} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
-        <div>
-          <strong>{t(lang, 'demoEventBanner')}.</strong> Katalog memuat gabungan
-          referensi kalender festival Indonesia 2027 (termasuk agenda tentatif adat/KEN)
-          serta item simulasi demo; pastikan tanggal final pada portal penyelenggara.
-        </div>
-      </div>
+        description={`${t(lang, 'demoEventBanner')} — festival budaya, kuliner, seni, olahraga, dan pameran pariwisata.`}
+      />
 
       <div className="stack-sm">
         <div
@@ -218,152 +221,56 @@ export const EventsPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Compact Single-Row Search & Filter Modal Trigger */}
       <section className="card" aria-label="Pencarian dan Filter Event">
-        <div className="card-body stack-md">
-          <div className="grid events-filter-grid">
-            <div>
-              <label
-                htmlFor="event-search"
-                style={{ display: 'block', fontWeight: 700, fontSize: '0.88rem', marginBottom: '0.3rem' }}
-              >
+        <div className="card-body stack-sm" style={{ padding: '0.85rem 1rem' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
+              <Search
+                size={16}
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  left: '0.75rem',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  color: 'var(--text-muted)',
+                }}
+              />
+              <label htmlFor="event-search" className="sr-only">
                 Cari Event / Lokasi / Penyelenggara
               </label>
-              <div style={{ position: 'relative' }}>
-                <Search
-                  size={16}
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    left: '0.75rem',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    color: 'var(--text-muted)',
-                  }}
-                />
-                <input
-                  id="event-search"
-                  type="search"
-                  className="input"
-                  style={{ paddingLeft: '2.25rem' }}
-                  placeholder="Festival, lokasi, atau penyelenggara..."
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="event-region"
-                style={{ display: 'block', fontWeight: 700, fontSize: '0.88rem', marginBottom: '0.3rem' }}
-              >
-                Wilayah / Pulau
-              </label>
-              <select
-                id="event-region"
-                className="select"
-                value={regionFilter}
-                onChange={(e) => setRegionFilter(e.target.value as RegionId | 'all')}
-              >
-                <option value="all">Semua Wilayah</option>
-                {REGIONS.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="event-province"
-                style={{ display: 'block', fontWeight: 700, fontSize: '0.88rem', marginBottom: '0.3rem' }}
-              >
-                Provinsi
-              </label>
-              <select
-                id="event-province"
-                className="select"
-                value={provinceFilter}
-                onChange={(e) => setProvinceFilter(e.target.value)}
-              >
-                <option value="all">Semua Provinsi</option>
-                {provinces.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="event-destination"
-                style={{ display: 'block', fontWeight: 700, fontSize: '0.88rem', marginBottom: '0.3rem' }}
-              >
-                Destinasi Terkait
-              </label>
-              <select
-                id="event-destination"
-                className="select"
-                value={destinationFilter}
-                onChange={(e) => setDestinationFilter(e.target.value)}
-              >
-                <option value="all">Semua Destinasi</option>
-                {DESTINATIONS.map((d) => (
-                  <option key={d.slug} value={d.slug}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="event-category"
-                style={{ display: 'block', fontWeight: 700, fontSize: '0.88rem', marginBottom: '0.3rem' }}
-              >
-                Kategori Kegiatan
-              </label>
-              <select
-                id="event-category"
-                className="select"
-                value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value)}
-              >
-                <option value="all">Semua Kategori</option>
-                {categories.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="event-month"
-                style={{ display: 'block', fontWeight: 700, fontSize: '0.88rem', marginBottom: '0.3rem' }}
-              >
-                Filter Bulan
-              </label>
               <input
-                id="event-month"
-                type="month"
+                id="event-search"
+                type="search"
                 className="input"
-                value={dateFilter}
-                onChange={(e) => setDateFilter(e.target.value)}
+                style={{ paddingLeft: '2.2rem' }}
+                placeholder="Cari event atau lokasi..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
               />
             </div>
+
+            <button
+              type="button"
+              className={`btn btn-sm ${activeAdvancedCount > 0 ? 'btn-gold' : 'btn-primary'}`}
+              style={{ flexShrink: 0, minHeight: '44px' }}
+              onClick={() => setFilterModalOpen(true)}
+            >
+              <SlidersHorizontal size={15} aria-hidden="true" />
+              Filter{activeAdvancedCount > 0 ? ` (${activeAdvancedCount})` : ''}
+            </button>
           </div>
 
-          <div className="row-between">
-            <span style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+          <div className="row-between" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            <span>
               Menampilkan {filteredEvents.length} dari {EVENTS.length} event terdaftar
             </span>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={resetFilters}>
-              Reset Filter
-            </button>
+            {(query || activeAdvancedCount > 0 || statusTab !== 'ALL' || periodTab !== 'ALL') && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={resetFilters}>
+                Reset Filter
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -371,7 +278,7 @@ export const EventsPage: React.FC = () => {
       {filteredEvents.length === 0 ? (
         <EmptyState
           title="Event tidak ditemukan"
-          description="Tidak ada event yang sesuai dengan filter wilayah, kategori, tanggal, atau status yang dipilih."
+          description="Tidak ada event yang sesuai dengan filter yang dipilih."
           actionLabel="Tampilkan Semua Event"
           onAction={resetFilters}
         />
@@ -388,7 +295,7 @@ export const EventsPage: React.FC = () => {
                 <EventMediaSlot event={ev} compact />
               </button>
               <div className="card-body stack-sm" style={{ flex: 1 }}>
-                <h2 style={{ margin: 0, fontSize: '1.12rem' }}>
+                <h2 style={{ margin: 0, fontSize: '1.08rem' }}>
                   <button
                     type="button"
                     className="event-title-trigger"
@@ -432,6 +339,157 @@ export const EventsPage: React.FC = () => {
               </div>
             </article>
           ))}
+        </div>
+      )}
+
+      {/* Advanced Event Filters Modal */}
+      {filterModalOpen && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setFilterModalOpen(false);
+          }}
+        >
+          <div
+            className="modal-card stack-md"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="event-filter-modal-title"
+          >
+            <div className="row-between">
+              <h2 id="event-filter-modal-title" style={{ margin: 0, fontSize: '1.12rem' }}>
+                Filter Detail Event
+              </h2>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Tutup filter event"
+                onClick={() => setFilterModalOpen(false)}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="grid grid-2">
+              <div>
+                <label
+                  htmlFor="event-region"
+                  style={{ display: 'block', fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.3rem' }}
+                >
+                  Wilayah / Pulau
+                </label>
+                <select
+                  id="event-region"
+                  className="select"
+                  value={regionFilter}
+                  onChange={(e) => setRegionFilter(e.target.value as RegionId | 'all')}
+                >
+                  <option value="all">Semua Wilayah</option>
+                  {REGIONS.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="event-province"
+                  style={{ display: 'block', fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.3rem' }}
+                >
+                  Provinsi
+                </label>
+                <select
+                  id="event-province"
+                  className="select"
+                  value={provinceFilter}
+                  onChange={(e) => setProvinceFilter(e.target.value)}
+                >
+                  <option value="all">Semua Provinsi</option>
+                  {provinces.map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="event-destination"
+                  style={{ display: 'block', fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.3rem' }}
+                >
+                  Destinasi Terkait
+                </label>
+                <select
+                  id="event-destination"
+                  className="select"
+                  value={destinationFilter}
+                  onChange={(e) => setDestinationFilter(e.target.value)}
+                >
+                  <option value="all">Semua Destinasi</option>
+                  {DESTINATIONS.map((d) => (
+                    <option key={d.slug} value={d.slug}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="event-category"
+                  style={{ display: 'block', fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.3rem' }}
+                >
+                  Kategori Kegiatan
+                </label>
+                <select
+                  id="event-category"
+                  className="select"
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                >
+                  <option value="all">Semua Kategori</option>
+                  {categories.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="event-month"
+                  style={{ display: 'block', fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.3rem' }}
+                >
+                  Filter Bulan
+                </label>
+                <input
+                  id="event-month"
+                  type="month"
+                  className="input"
+                  value={dateFilter}
+                  onChange={(e) => setDateFilter(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="row-between">
+              <button type="button" className="btn btn-secondary btn-sm" onClick={resetFilters}>
+                Reset Filter
+              </button>
+              <button
+                type="button"
+                className="btn btn-gold btn-sm"
+                onClick={() => setFilterModalOpen(false)}
+              >
+                Terapkan ({filteredEvents.length})
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

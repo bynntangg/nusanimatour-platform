@@ -313,7 +313,7 @@ export const AchievementBadgeCard: React.FC<AchievementBadgeCardProps> = ({
             />
           </div>
 
-          <div className="row-between" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+          <div className="row-between badge-req-row">
             <span>Syarat: {badge.requirementLabel}</span>
             {unlocked && (
               <span

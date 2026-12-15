@@ -1,23 +1,27 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Calendar,
   Compass,
   Globe,
+  Info,
   MapPin,
   Play,
   QrCode,
   Search,
   Sparkles,
   Trophy,
+  X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
+  BADGES,
   DESTINATIONS,
   EVENTS,
   QUESTS,
   REGIONS,
+  getDestinationBySlug,
   getDestinationsByRegion,
 } from '../services/dataService';
 import { computeEventStatus } from '../services/progressionService';
@@ -26,10 +30,8 @@ import type { CulturalEvent } from '../types/models';
 import { EventDetailModal } from '../components/EventDetailModal';
 import { IslandRegionCard } from '../components/IslandRegionCard';
 import { EventMediaSlot } from '../components/EventMediaSlot';
+import { CircularProgressRing } from '../components/SaasDashboardWidgets';
 import {
-  CatalogPreviewIllustration,
-  HeroArchipelagoBackdrop,
-  HeroNusantaraShowcase,
   PesonaSceneArt,
   PillarIllustration,
 } from '../components/LandingVisuals';
@@ -38,8 +40,19 @@ export const HomePage: React.FC = () => {
   const { state, levelInfo, exploredSlugs } = useApp();
   const lang = state.user.preferences.language;
   const [searchTerm, setSearchTerm] = useState('');
+  const [statsTab, setStatsTab] = useState<'stats' | 'katalog'>('stats');
   const [selectedEvent, setSelectedEvent] = useState<CulturalEvent | null>(null);
+  const [pillarsModalOpen, setPillarsModalOpen] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!pillarsModalOpen) return undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPillarsModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [pillarsModalOpen]);
 
   const completedQuestsCount = useMemo(
     () =>
@@ -47,7 +60,6 @@ export const HomePage: React.FC = () => {
     [state.userQuests],
   );
 
-  const featuredQuests = useMemo(() => QUESTS.slice(0, 4), []);
   const featuredEvents = useMemo(
     () =>
       EVENTS.filter((ev) => computeEventStatus(ev) !== 'Selesai')
@@ -59,6 +71,38 @@ export const HomePage: React.FC = () => {
     [],
   );
 
+  const recentActivityItems = useMemo(() => {
+    const explorationRows = state.explorations.slice(0, 2).map((exp) => {
+      const dest = getDestinationBySlug(exp.destination_slug);
+      return {
+        id: exp.id,
+        to: `/destinasi/${exp.destination_slug}`,
+        title: dest?.name ?? exp.destination_slug,
+        desc: `${dest?.province ?? 'Nusantara'} • ${exp.source.toUpperCase()}`,
+        statusLabel: 'Dieksplorasi',
+        statusVariant: 'badge-success',
+        metricText: 'Tuntas',
+      };
+    });
+
+    const questRows = QUESTS.slice(0, 3 - explorationRows.length).map((q) => {
+      const uq = state.userQuests[q.id];
+      const prog = uq?.progress ?? 0;
+      const done = Boolean(uq?.completed_at);
+      return {
+        id: q.id,
+        to: '/quest',
+        title: q.title,
+        desc: `Progres ${prog}/${q.target} • ${q.targetLabel}`,
+        statusLabel: done ? 'Selesai' : 'Berjalan',
+        statusVariant: done ? 'badge-success' : 'badge-warning',
+        metricText: `+${q.reward_xp} XP`,
+      };
+    });
+
+    return [...explorationRows, ...questRows];
+  }, [state.explorations, state.userQuests]);
+
   const handleHeroSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const q = searchTerm.trim();
@@ -67,27 +111,54 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="stack-lg">
-      {/* Hero Section (PRD v2.0 Page 6 + Supporting Nusantara Scenic Visual) */}
-      <section className="hero-panel" aria-labelledby="hero-heading">
-        <HeroArchipelagoBackdrop />
-
-        <div className="hero-grid hero-grid-layered">
-          <div>
-            <span className="hero-kicker">
-              <Sparkles size={14} aria-hidden="true" />
-              NUSANIMATOUR • Pindai Cerita, Jelajahi Pesona
-            </span>
-            <h1 id="hero-heading" className="hero-title">
+      {/* SaaS Hero Banner: Curved Yellow Top + Overlapping White Stats Card */}
+      <section className="saas-dashboard-top" aria-labelledby="hero-heading">
+        <div className="saas-yellow-band">
+          <div style={{ maxWidth: '720px' }}>
+            <div className="row-between" style={{ marginBottom: '0.35rem', gap: '0.4rem' }}>
+              <span
+                className="badge"
+                style={{
+                  background: 'rgba(32, 32, 32, 0.1)',
+                  color: '#242424',
+                }}
+              >
+                <Sparkles size={12} aria-hidden="true" />
+                NUSANIMATOUR
+              </span>
+              <button
+                type="button"
+                className="btn btn-sm btn-hero-glass"
+                style={{ minHeight: '32px', padding: '0.22rem 0.7rem', fontSize: '0.74rem' }}
+                onClick={() => setPillarsModalOpen(true)}
+              >
+                <Info size={13} aria-hidden="true" />
+                4 Pilar Platform
+              </button>
+            </div>
+            <h1
+              id="hero-heading"
+              style={{
+                margin: '0.1rem 0 0.3rem',
+                fontSize: 'clamp(1.32rem, 2.5vw, 1.9rem)',
+                lineHeight: 1.18,
+                fontWeight: 800,
+                color: '#242424',
+              }}
+            >
               Eksplorasi Pariwisata Indonesia Melalui Peta 3D, QR Code & Video
             </h1>
-            <p className="hero-desc">
-              NUSANIMATOUR adalah aplikasi web pariwisata yang memadukan dua fitur
-              utama untuk meningkatkan motivasi wisatawan: <strong>Video Edukasi Animasi</strong>{' '}
-              (bergaya kanal <em>Kok Bisa?</em>) melalui Scan QR di lokasi wisata serta{' '}
-              <strong>Sistem Misi Gamifikasi</strong> ala <em>Ke Gunung</em> dan <em>Duolingo</em>.
+            <p
+              style={{
+                margin: '0 0 0.7rem',
+                fontSize: '0.84rem',
+                color: 'rgba(36, 36, 36, 0.84)',
+              }}
+            >
+              Peta 3D, Video Edukasi via QR &amp; Misi Gamifikasi.
             </p>
 
-            <form className="hero-search-form" onSubmit={handleHeroSearch}>
+            <form className="hero-search-form" style={{ marginBottom: 0 }} onSubmit={handleHeroSearch}>
               <label htmlFor="hero-search" className="sr-only">
                 Cari destinasi wisata Indonesia
               </label>
@@ -95,69 +166,77 @@ export const HomePage: React.FC = () => {
                 id="hero-search"
                 type="search"
                 className="hero-search-input"
-                placeholder="Cari Raja Ampat, Danau Toba, Candi Borobudur..."
+                style={{ borderColor: 'rgba(36, 36, 36, 0.14)' }}
+                placeholder="Cari Raja Ampat, Danau Toba, Borobudur..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
-              <button type="submit" className="btn btn-gold">
+              <button type="submit" className="btn btn-primary">
                 <Search size={17} aria-hidden="true" />
                 Cari
               </button>
             </form>
+          </div>
+        </div>
 
-            <div className="chip-row">
-              <Link to="/explore" className="btn btn-gold">
-                <Globe size={17} aria-hidden="true" />
-                {t(lang, 'exploreNowCta')}
-              </Link>
-              <Link
-                to="/qr"
-                className="btn"
-                style={{
-                  background: 'rgba(255,255,255,0.16)',
-                  color: '#ffffff',
-                  borderColor: 'rgba(255,255,255,0.35)',
-                }}
-              >
-                <QrCode size={17} aria-hidden="true" />
-                {t(lang, 'qrHubCta')}
-              </Link>
-            </div>
+        {/* Overlapping White Main Statistics Card */}
+        <div className="saas-stats-overlap-card" aria-label="Statistik Utama Penjelajah">
+          <div className="saas-stats-tabs" role="tablist" aria-label="Kategori Statistik Utama">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={statsTab === 'stats'}
+              className={`saas-tab-btn ${statsTab === 'stats' ? 'active' : ''}`}
+              onClick={() => setStatsTab('stats')}
+            >
+              Stats
+              <span className="saas-count-pill">HARI INI</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={statsTab === 'katalog'}
+              className={`saas-tab-btn ${statsTab === 'katalog' ? 'active' : ''}`}
+              onClick={() => setStatsTab('katalog')}
+            >
+              Katalog
+              <span className="saas-count-pill">{DESTINATIONS.length}</span>
+            </button>
           </div>
 
-          <div className="hero-aside-stack">
-            <HeroNusantaraShowcase />
-
-            <aside
-              className="hero-progress-card"
-              aria-label="Ringkasan Progres Penjelajah"
-            >
-              <div className="row-between">
-                <div>
-                  <div style={{ fontSize: '0.78rem', color: '#fde68a', fontWeight: 700 }}>
-                    EXPLORER PROFILE
-                  </div>
-                  <div style={{ fontSize: '1.15rem', fontWeight: 800 }}>
-                    {state.user.name}
-                  </div>
-                </div>
-                <span className="badge badge-gold">
+          {statsTab === 'stats' ? (
+            <div>
+              <div className="row-between" style={{ marginBottom: '0.35rem' }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)' }}>
+                  {state.user.name} • {state.unlockedBadges.length}/{BADGES.length} Medali
+                </span>
+                <span className="badge badge-brand" style={{ fontSize: '0.7rem' }}>
                   Lv.{levelInfo.level} • {levelInfo.title}
                 </span>
               </div>
 
-              <div style={{ marginTop: '0.85rem' }}>
-                <div
-                  className="row-between"
-                  style={{ fontSize: '0.8rem', marginBottom: '0.35rem', color: '#e2e8f0' }}
-                >
-                  <span>{state.user.total_xp} XP</span>
-                  <span>
-                    {levelInfo.nextLevelMinXp !== null
-                      ? `${levelInfo.xpToNextLevel} XP menuju Lv.${levelInfo.level + 1}`
-                      : 'Level Tertinggi Tercapai'}
-                  </span>
-                </div>
+              <div className="saas-gauge-grid">
+                <CircularProgressRing
+                  value={exploredSlugs.length}
+                  max={DESTINATIONS.length}
+                  centerText={`${exploredSlugs.length}`}
+                  label="DESTINASI"
+                />
+                <CircularProgressRing
+                  value={completedQuestsCount}
+                  max={QUESTS.length}
+                  centerText={`${completedQuestsCount}`}
+                  label="QUEST"
+                />
+                <CircularProgressRing
+                  value={state.user.total_xp}
+                  max={Math.max(100, levelInfo.nextLevelMinXp ?? 1200)}
+                  centerText={state.user.total_xp}
+                  label="TOTAL XP"
+                />
+              </div>
+
+              <div style={{ marginTop: '0.5rem' }}>
                 <div
                   className="progress-track"
                   role="progressbar"
@@ -171,240 +250,201 @@ export const HomePage: React.FC = () => {
                     style={{ width: `${levelInfo.progressPercent}%` }}
                   />
                 </div>
-              </div>
-
-              <div className="hero-stat-grid">
-                <div className="hero-stat-box">
-                  <div className="hero-stat-val">
-                    {exploredSlugs.length}/{DESTINATIONS.length}
-                  </div>
-                  <div className="hero-stat-lbl">Destinasi Dieksplorasi</div>
-                </div>
-                <div className="hero-stat-box">
-                  <div className="hero-stat-val">
-                    {completedQuestsCount}/{QUESTS.length}
-                  </div>
-                  <div className="hero-stat-lbl">Quest Selesai</div>
-                </div>
-                <div className="hero-stat-box">
-                  <div className="hero-stat-val">{state.user.total_xp}</div>
-                  <div className="hero-stat-lbl">Total XP</div>
-                </div>
-                <div className="hero-stat-box">
-                  <div className="hero-stat-val">
-                    {state.unlockedBadges.length}
-                  </div>
-                  <div className="hero-stat-lbl">Badge Pencapaian</div>
+                <div className="row-between" style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '0.28rem' }}>
+                  <span>{state.user.total_xp} XP</span>
+                  <span>
+                    {levelInfo.nextLevelMinXp !== null
+                      ? `${levelInfo.xpToNextLevel} XP lagi ke Lv.${levelInfo.level + 1}`
+                      : 'Level Maksimal'}
+                  </span>
                 </div>
               </div>
+            </div>
+          ) : (
+            <div>
+              <div className="row-between" style={{ marginBottom: '0.35rem' }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)' }}>
+                  Katalog Destinasi &amp; Event Nusantara
+                </span>
+                <span className="badge badge-gold" style={{ fontSize: '0.7rem' }}>
+                  {REGIONS.length} Wilayah
+                </span>
+              </div>
 
-              <div style={{ marginTop: '0.9rem', display: 'flex', justifyContent: 'flex-end' }}>
-                <Link
-                  to="/profile"
+              <div className="saas-gauge-grid">
+                <CircularProgressRing
+                  value={DESTINATIONS.length}
+                  max={DESTINATIONS.length}
+                  centerText={DESTINATIONS.length}
+                  label="DESTINASI"
+                />
+                <CircularProgressRing
+                  value={EVENTS.length}
+                  max={30}
+                  centerText={EVENTS.length}
+                  label="EVENTS"
+                />
+                <CircularProgressRing
+                  value={REGIONS.length}
+                  max={REGIONS.length}
+                  centerText={REGIONS.length}
+                  label="WILAYAH"
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="chip-row hero-cta-row" style={{ marginTop: '0.75rem' }}>
+            <Link to="/explore" className="btn btn-gold btn-sm">
+              <Globe size={16} aria-hidden="true" />
+              {t(lang, 'exploreNowCta')}
+            </Link>
+            <Link to="/qr" className="btn btn-primary btn-sm">
+              <QrCode size={16} aria-hidden="true" />
+              {t(lang, 'qrHubCta')}
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 2-Column Alternating Dark (#202020) & White (#FFFFFF) Feature Cards */}
+      <section aria-labelledby="categories-heading">
+        <div className="saas-section-heading-row">
+          <div className="saas-section-label">
+            <span id="categories-heading">FITUR UTAMA</span>
+            <span className="saas-count-pill">4</span>
+          </div>
+          <Link to="/destinasi" style={{ fontSize: '0.78rem', fontWeight: 800, textDecoration: 'none' }}>
+            LIHAT SEMUA
+          </Link>
+        </div>
+
+        <div className="saas-categories-grid">
+          <Link to="/explore" className="saas-category-card is-dark">
+            <span className="saas-icon-circle" aria-hidden="true">
+              <Globe size={19} />
+            </span>
+            <div>
+              <div style={{ fontWeight: 800, fontSize: '0.96rem' }}>Peta Globe 3D</div>
+              <span className="saas-category-tag">INTERAKTIF</span>
+            </div>
+            <div className="stack-sm" style={{ gap: '0.3rem' }}>
+              <div className="saas-category-bar">
+                <div
+                  className="saas-category-bar-fill"
                   style={{
-                    color: '#fde68a',
-                    fontSize: '0.85rem',
-                    fontWeight: 700,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
+                    width: `${Math.max(12, Math.round((exploredSlugs.length / DESTINATIONS.length) * 100))}%`,
                   }}
-                >
-                  Buka Profile & Riwayat Eksplorasi
-                  <ArrowRight size={15} aria-hidden="true" />
-                </Link>
+                />
               </div>
-            </aside>
-          </div>
-        </div>
-      </section>
-
-      {/* Galeri Visual Pendukung Landing Page: Pesona Alam & Budaya Nusantara */}
-      <section aria-labelledby="pesona-gallery-heading">
-        <div className="section-header">
-          <div>
-            <h2 id="pesona-gallery-heading" className="section-title">
-              Galeri Visual Pesona Nusantara
-            </h2>
-            <p className="section-subtitle">
-              Cuplikan visual bahari, warisan agung, dan arsitektur adat dari Sabang
-              sampai Merauke.
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-3">
-          <Link
-            to="/explore?region=maluku-papua"
-            className="card landing-showcase-card"
-            style={{ textDecoration: 'none' }}
-          >
-            <div className="landing-showcase-media">
-              <PesonaSceneArt scene="bahari" />
-              <span className="badge badge-gold landing-showcase-tag">
-                Bahari Timur
+              <span className="saas-category-meta">
+                {exploredSlugs.length}/{DESTINATIONS.length} DIBUKA
               </span>
-            </div>
-            <div className="card-body stack-sm">
-              <h3 style={{ margin: 0, fontSize: '1.06rem' }}>
-                Karst Zamrud & Terumbu Karang
-              </h3>
-              <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-                Telusuri pesona bahari Raja Ampat, Teluk Cenderawasih, Bunaken, hingga
-                Wakatobi lewat Peta 3D.
-              </p>
             </div>
           </Link>
 
-          <Link
-            to="/explore?region=jawa"
-            className="card landing-showcase-card"
-            style={{ textDecoration: 'none' }}
-          >
-            <div className="landing-showcase-media">
-              <PesonaSceneArt scene="warisan" />
-              <span className="badge badge-brand landing-showcase-tag">
-                Warisan & Vulkanik
-              </span>
+          <Link to="/destinasi" className="saas-category-card is-light">
+            <span className="saas-icon-circle" aria-hidden="true">
+              <Compass size={19} />
+            </span>
+            <div>
+              <div style={{ fontWeight: 800, fontSize: '0.96rem' }}>30 Destinasi</div>
+              <span className="saas-category-tag">6 WILAYAH</span>
             </div>
-            <div className="card-body stack-sm">
-              <h3 style={{ margin: 0, fontSize: '1.06rem' }}>
-                Candi Agung & Kaldera Fajar
-              </h3>
-              <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-                Menyaksikan kemegahan Candi Borobudur, kabut Bromo, kawah biru Ijen, dan
-                kaldera Rinjani.
-              </p>
+            <div className="stack-sm" style={{ gap: '0.3rem' }}>
+              <div className="saas-category-bar">
+                <div className="saas-category-bar-fill" style={{ width: '100%' }} />
+              </div>
+              <span className="saas-category-meta">KATALOG PENUH</span>
             </div>
           </Link>
 
-          <Link
-            to="/explore?region=sulawesi"
-            className="card landing-showcase-card"
-            style={{ textDecoration: 'none' }}
-          >
-            <div className="landing-showcase-media">
-              <PesonaSceneArt scene="adat" />
-              <span className="badge badge-gold landing-showcase-tag">
-                Adat & Rimba Tropis
+          <Link to="/quest" className="saas-category-card is-dark">
+            <span className="saas-icon-circle" aria-hidden="true">
+              <Trophy size={19} />
+            </span>
+            <div>
+              <div style={{ fontWeight: 800, fontSize: '0.96rem' }}>Misi &amp; Quest</div>
+              <span className="saas-category-tag">GAMIFIKASI</span>
+            </div>
+            <div className="stack-sm" style={{ gap: '0.3rem' }}>
+              <div className="saas-category-bar">
+                <div
+                  className="saas-category-bar-fill"
+                  style={{
+                    width: `${Math.max(14, Math.round((completedQuestsCount / QUESTS.length) * 100))}%`,
+                  }}
+                />
+              </div>
+              <span className="saas-category-meta">
+                {completedQuestsCount}/{QUESTS.length} TUNTAS
               </span>
             </div>
-            <div className="card-body stack-sm">
-              <h3 style={{ margin: 0, fontSize: '1.06rem' }}>
-                Arsitektur Tradisional & Hutan Hujan
-              </h3>
-              <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-                Mengenal rumah adat Tongkonan, kampung Batak Toba, dan suaka alam
-                Kalimantan–Sumatera.
-              </p>
+          </Link>
+
+          <Link to="/events" className="saas-category-card is-light">
+            <span className="saas-icon-circle" aria-hidden="true">
+              <Calendar size={19} />
+            </span>
+            <div>
+              <div style={{ fontWeight: 800, fontSize: '0.96rem' }}>Event Budaya</div>
+              <span className="saas-category-tag">AGENDA</span>
+            </div>
+            <div className="stack-sm" style={{ gap: '0.3rem' }}>
+              <div className="saas-category-bar">
+                <div className="saas-category-bar-fill" style={{ width: '78%' }} />
+              </div>
+              <span className="saas-category-meta">{EVENTS.length} EVENT</span>
             </div>
           </Link>
         </div>
       </section>
 
-      {/* Empat Pilar NUSANIMATOUR (PRD v2.0 Gambar 1 + Visual Ilustrasi Tiap Pilar) */}
-      <section aria-labelledby="pillars-heading">
-        <div className="section-header">
-          <div>
-            <h2 id="pillars-heading" className="section-title">
-              Tentang NUSANIMATOUR — Empat Pilar Eksplorasi
-            </h2>
-            <p className="section-subtitle">
-              Lihat destinasi melalui peta 3D, pilih tempat yang ingin dijelajahi,
-              pindai QR Code untuk mengakses cerita, dan temukan pesona Indonesia.
-            </p>
+      {/* Recent Activity White Grouped Card */}
+      <section aria-labelledby="recent-activity-heading">
+        <div className="saas-section-heading-row">
+          <div className="saas-section-label">
+            <span id="recent-activity-heading">AKTIVITAS &amp; MISI</span>
+            <span className="saas-count-pill">{recentActivityItems.length}</span>
           </div>
+          <Link to="/quest" style={{ fontSize: '0.78rem', fontWeight: 800, textDecoration: 'none' }}>
+            LIHAT SEMUA QUEST
+          </Link>
         </div>
 
-        <div className="grid grid-2">
-          <Link to="/explore" className="card pillar-visual-card" style={{ textDecoration: 'none' }}>
-            <div className="pillar-visual-header">
-              <PillarIllustration variant="globe" />
-            </div>
-            <div className="card-body stack-sm">
-              <div className="row-between">
-                <span className="badge badge-brand">Pilar 1 • Peta 3D</span>
-                <Globe size={20} color="var(--brand-primary)" aria-hidden="true" />
+        <div className="saas-recent-card">
+          {recentActivityItems.map((item) => (
+            <Link key={item.id} to={item.to} className="saas-recent-row">
+              <span className="saas-recent-icon" aria-hidden="true">
+                <Compass size={17} />
+              </span>
+              <div className="saas-recent-info">
+                <div className="saas-recent-title">{item.title}</div>
+                <div className="saas-recent-desc">{item.desc}</div>
               </div>
-              <h3 style={{ margin: 0 }}>Globe 3D Berlabel 30 Destinasi</h3>
-              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                Nama destinasi tampil langsung di globe tanpa perlu membuka kategori
-                pulau terlebih dahulu, disertai marker klik dan daftar alternatif.
-              </p>
-            </div>
-          </Link>
-
-          <Link to="/qr" className="card pillar-visual-card" style={{ textDecoration: 'none' }}>
-            <div className="pillar-visual-header">
-              <PillarIllustration variant="qr" />
-            </div>
-            <div className="card-body stack-sm">
-              <div className="row-between">
-                <span className="badge badge-gold">Pilar 2 • QR Code</span>
-                <QrCode size={20} color="var(--brand-primary)" aria-hidden="true" />
+              <div className="saas-recent-right">
+                <span className={`badge ${item.statusVariant}`} style={{ fontSize: '0.68rem', padding: '0.12rem 0.48rem' }}>
+                  {item.statusLabel}
+                </span>
+                <span style={{ fontWeight: 800, fontSize: '0.82rem', color: 'var(--text-primary)' }}>
+                  {item.metricText}
+                </span>
               </div>
-              <h3 style={{ margin: 0 }}>QR Code Unik per Destinasi</h3>
-              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                Setiap destinasi menyimpan URL permanen <code>/destinasi/{'{slug}'}</code>{' '}
-                yang dapat dipindai kamera ponsel tanpa instal aplikasi tambahan.
-              </p>
-            </div>
-          </Link>
-
-          <Link
-            to="/destinasi/raja-ampat"
-            className="card pillar-visual-card"
-            style={{ textDecoration: 'none' }}
-          >
-            <div className="pillar-visual-header">
-              <PillarIllustration variant="video" />
-            </div>
-            <div className="card-body stack-sm">
-              <div className="row-between">
-                <span className="badge badge-brand">Fitur Utama 1 • Video Edukasi</span>
-                <Play size={20} color="var(--brand-primary)" aria-hidden="true" />
-              </div>
-              <h3 style={{ margin: 0 }}>Video Animasi Gaya Kok Bisa? via QR</h3>
-              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                Pindai QR di lokasi wisata untuk menonton video animasi edukatif seputar
-                sejarah, demografi masyarakat, dan informasi tempat tersebut.
-              </p>
-            </div>
-          </Link>
-
-          <Link to="/quest" className="card pillar-visual-card" style={{ textDecoration: 'none' }}>
-            <div className="pillar-visual-header">
-              <PillarIllustration variant="quest" />
-            </div>
-            <div className="card-body stack-sm">
-              <div className="row-between">
-                <span className="badge badge-gold">Fitur Utama 2 • Sistem Misi</span>
-                <Trophy size={20} color="var(--brand-primary)" aria-hidden="true" />
-              </div>
-              <h3 style={{ margin: 0 }}>Misi Kuis, Medali Digital & Peringkat</h3>
-              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                Terinspirasi dari Ke Gunung & Duolingo: selesaikan kuis serta tantangan
-                area wisata untuk meraih medali digital dan menaikkan skor peringkat.
-              </p>
-            </div>
-          </Link>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* Enam Kelompok Wilayah — Kartu Berbentuk Pulau Asli Indonesia (Bukan Kotak!) */}
+      {/* Enam Kelompok Wilayah — Kartu Berbentuk Pulau Asli Indonesia */}
       <section aria-labelledby="regions-heading" className="regions-showcase-section">
         <div className="section-header">
           <div>
             <h2 id="regions-heading" className="section-title">
               30 Destinasi di Enam Wilayah Indonesia
             </h2>
-            <p className="section-subtitle">
-              Setiap kartu dibentuk mengikuti siluet pulau asli Nusantara dengan titik
-              sebaran 5 destinasi unggulan — klik pulau untuk langsung membuka Peta 3D.
-            </p>
           </div>
           <Link to="/destinasi" className="btn btn-ghost btn-sm">
-            Lihat Semua Destinasi
+            Lihat Semua
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>
@@ -420,61 +460,58 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Featured Quests */}
-      <section aria-labelledby="quest-preview-heading">
+      {/* Galeri Visual Pesona Nusantara */}
+      <section aria-labelledby="pesona-gallery-heading">
         <div className="section-header">
           <div>
-            <h2 id="quest-preview-heading" className="section-title">
-              Tantangan Eksplorasi (QUEST)
+            <h2 id="pesona-gallery-heading" className="section-title">
+              Galeri Visual Pesona Nusantara
             </h2>
-            <p className="section-subtitle">
-              Aktivitas membuka halaman destinasi dihitung secara adil tanpa duplikasi.
-            </p>
           </div>
-          <Link to="/quest" className="btn btn-ghost btn-sm">
-            Lihat Semua Quest
-            <ArrowRight size={15} aria-hidden="true" />
-          </Link>
         </div>
 
-        <div className="grid quest-cards-grid">
-          {featuredQuests.map((q) => {
-            const uq = state.userQuests[q.id];
-            const prog = uq?.progress ?? 0;
-            const pct = Math.min(100, Math.round((prog / q.target) * 100));
-            return (
-              <div
-                key={q.id}
-                className="card"
-                style={{ borderTop: '4px solid var(--brand-gold)' }}
-              >
-                <div className="card-body stack-sm">
-                  <div className="row-between">
-                    <span className="badge badge-brand">
-                      <Trophy size={13} aria-hidden="true" />
-                      Target: {q.targetLabel}
-                    </span>
-                    <span className="badge badge-gold">+{q.reward_xp} XP</span>
-                  </div>
-                  <h3 style={{ margin: 0, fontSize: '1.1rem' }}>{q.title}</h3>
-                  <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                    {q.description}
-                  </p>
-                  <div className="progress-track">
-                    <div className="progress-fill" style={{ width: `${pct}%` }} />
-                  </div>
-                  <div className="row-between" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                    <span>
-                      Progres: {prog}/{q.target}
-                    </span>
-                    <Link to="/quest" style={{ fontWeight: 700, color: 'var(--brand-primary)' }}>
-                      Buka Quest
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+        <div className="grid pesona-cards-grid">
+          <Link
+            to="/explore?region=maluku-papua"
+            className="card landing-showcase-card"
+            style={{ textDecoration: 'none' }}
+          >
+            <div className="landing-showcase-media">
+              <PesonaSceneArt scene="bahari" />
+              <span className="badge badge-gold landing-showcase-tag">Bahari Timur</span>
+            </div>
+            <div className="card-body" style={{ padding: '0.85rem' }}>
+              <h3 style={{ margin: 0, fontSize: '0.98rem' }}>Karst Zamrud &amp; Terumbu Karang</h3>
+            </div>
+          </Link>
+
+          <Link
+            to="/explore?region=jawa"
+            className="card landing-showcase-card"
+            style={{ textDecoration: 'none' }}
+          >
+            <div className="landing-showcase-media">
+              <PesonaSceneArt scene="warisan" />
+              <span className="badge badge-brand landing-showcase-tag">Warisan &amp; Vulkanik</span>
+            </div>
+            <div className="card-body" style={{ padding: '0.85rem' }}>
+              <h3 style={{ margin: 0, fontSize: '0.98rem' }}>Candi Agung &amp; Kaldera Fajar</h3>
+            </div>
+          </Link>
+
+          <Link
+            to="/explore?region=sulawesi"
+            className="card landing-showcase-card"
+            style={{ textDecoration: 'none' }}
+          >
+            <div className="landing-showcase-media">
+              <PesonaSceneArt scene="adat" />
+              <span className="badge badge-gold landing-showcase-tag">Adat &amp; Rimba</span>
+            </div>
+            <div className="card-body" style={{ padding: '0.85rem' }}>
+              <h3 style={{ margin: 0, fontSize: '0.98rem' }}>Arsitektur Adat &amp; Hutan Hujan</h3>
+            </div>
+          </Link>
         </div>
       </section>
 
@@ -505,7 +542,7 @@ export const HomePage: React.FC = () => {
                 <EventMediaSlot event={ev} compact />
               </button>
               <div className="card-body stack-sm" style={{ flex: 1 }}>
-                <h3 style={{ margin: 0, fontSize: '1.05rem' }}>
+                <h3 style={{ margin: 0, fontSize: '1.02rem' }}>
                   <button
                     type="button"
                     className="event-title-trigger"
@@ -516,22 +553,15 @@ export const HomePage: React.FC = () => {
                 </h3>
                 <div className="event-compact-meta">
                   <span className="event-meta-row">
-                    <Calendar size={14} color="var(--brand-primary)" aria-hidden="true" />
+                    <Calendar size={14} color="var(--text-primary)" aria-hidden="true" />
                     <span>
                       <strong>Jadwal:</strong> {ev.event_date}
-                      {ev.end_date ? ` s.d. ${ev.end_date}` : ''} ({ev.startTime}–{ev.endTime})
                     </span>
                   </span>
                   <span className="event-meta-row">
-                    <MapPin size={14} color="var(--brand-primary)" aria-hidden="true" />
+                    <MapPin size={14} color="var(--text-primary)" aria-hidden="true" />
                     <span>
-                      <strong>Lokasi:</strong> {ev.location}, {ev.province}
-                    </span>
-                  </span>
-                  <span className="event-meta-row">
-                    <Compass size={14} color="var(--brand-primary)" aria-hidden="true" />
-                    <span>
-                      <strong>Kawasan Wisata:</strong> {ev.destination}
+                      <strong>Lokasi:</strong> {ev.province}
                     </span>
                   </span>
                 </div>
@@ -550,25 +580,124 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Quick shortcut to Destinasi catalog */}
-      <section className="card" aria-label="Pintasan Katalog Destinasi">
-        <div className="card-body catalog-cta-body">
-          <CatalogPreviewIllustration />
-          <div style={{ flex: 1, minWidth: '220px' }}>
-            <h2 style={{ margin: 0, fontSize: '1.2rem' }}>
-              Ingin langsung mencari tanpa membuka Peta 3D?
-            </h2>
-            <p style={{ margin: '0.25rem 0 0', color: 'var(--text-secondary)', fontSize: '0.92rem' }}>
-              Akses katalog lengkap 30 destinasi dan QR Code masing-masing tempat
-              melalui menu Destinasi.
-            </p>
+      {/* Modal: Tentang 4 Pilar Eksplorasi (Compact on Home, Detailed in Modal) */}
+      {pillarsModalOpen && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPillarsModalOpen(false);
+          }}
+        >
+          <div
+            className="modal-card stack-md"
+            style={{ maxWidth: '820px' }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pillars-heading"
+          >
+            <div className="row-between">
+              <h2 id="pillars-heading" style={{ margin: 0, fontSize: '1.15rem' }}>
+                Tentang NUSANIMATOUR — Empat Pilar Eksplorasi
+              </h2>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Tutup 4 pilar eksplorasi"
+                onClick={() => setPillarsModalOpen(false)}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="grid grid-2">
+              <Link
+                to="/explore"
+                className="card pillar-visual-card"
+                style={{ textDecoration: 'none' }}
+                onClick={() => setPillarsModalOpen(false)}
+              >
+                <div className="pillar-visual-header">
+                  <PillarIllustration variant="globe" />
+                </div>
+                <div className="card-body stack-sm">
+                  <div className="row-between">
+                    <span className="badge badge-brand">Pilar 1 • Peta 3D</span>
+                    <Globe size={17} color="var(--text-primary)" aria-hidden="true" />
+                  </div>
+                  <h3 style={{ margin: 0, fontSize: '0.96rem' }}>Globe 3D 30 Destinasi</h3>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    Titik wisata tampil langsung pada peta 3D &amp; 2D.
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                to="/qr"
+                className="card pillar-visual-card"
+                style={{ textDecoration: 'none' }}
+                onClick={() => setPillarsModalOpen(false)}
+              >
+                <div className="pillar-visual-header">
+                  <PillarIllustration variant="qr" />
+                </div>
+                <div className="card-body stack-sm">
+                  <div className="row-between">
+                    <span className="badge badge-gold">Pilar 2 • QR Code</span>
+                    <QrCode size={17} color="var(--text-primary)" aria-hidden="true" />
+                  </div>
+                  <h3 style={{ margin: 0, fontSize: '0.96rem' }}>QR Code per Destinasi</h3>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    Pindai di lokasi untuk langsung memutar kisah destinasi.
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                to="/destinasi/raja-ampat"
+                className="card pillar-visual-card"
+                style={{ textDecoration: 'none' }}
+                onClick={() => setPillarsModalOpen(false)}
+              >
+                <div className="pillar-visual-header">
+                  <PillarIllustration variant="video" />
+                </div>
+                <div className="card-body stack-sm">
+                  <div className="row-between">
+                    <span className="badge badge-brand">Pilar 3 • Video</span>
+                    <Play size={17} color="var(--text-primary)" aria-hidden="true" />
+                  </div>
+                  <h3 style={{ margin: 0, fontSize: '0.96rem' }}>Video Gaya Kok Bisa?</h3>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    Sejarah, demografi, dan informasi singkat tiap tempat.
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                to="/quest"
+                className="card pillar-visual-card"
+                style={{ textDecoration: 'none' }}
+                onClick={() => setPillarsModalOpen(false)}
+              >
+                <div className="pillar-visual-header">
+                  <PillarIllustration variant="quest" />
+                </div>
+                <div className="card-body stack-sm">
+                  <div className="row-between">
+                    <span className="badge badge-gold">Pilar 4 • Misi</span>
+                    <Trophy size={17} color="var(--text-primary)" aria-hidden="true" />
+                  </div>
+                  <h3 style={{ margin: 0, fontSize: '0.96rem' }}>Kuis &amp; Medali Digital</h3>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    Kumpulkan XP, buka medali digital, dan naik peringkat.
+                  </p>
+                </div>
+              </Link>
+            </div>
           </div>
-          <Link to="/destinasi" className="btn btn-primary">
-            <Compass size={17} aria-hidden="true" />
-            Buka Daftar Destinasi
-          </Link>
         </div>
-      </section>
+      )}
 
       <EventDetailModal event={selectedEvent} onClose={() => setSelectedEvent(null)} />
     </div>

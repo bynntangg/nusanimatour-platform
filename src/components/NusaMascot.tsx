@@ -335,7 +335,7 @@ function getPageGuide(pathname: string): PageGuide {
  * Full-body Duolingo-style Bird Explorer mascot ("Nusa" - Cenderawasih Penjelajah)
  * with distinct full-body postures, wing gestures, props, and expressions per pose.
  */
-const NusaFullBodyFigure: React.FC<{
+export const NusaFullBodyFigure: React.FC<{
   pose: MascotPose;
   className?: string;
 }> = ({ pose, className }) => {

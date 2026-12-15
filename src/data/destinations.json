@@ -276,8 +276,8 @@
     "regionId": "sumatera",
     "region": "Sumatera",
     "province": "Sumatera Barat",
-    "latitude": -0.3051,
-    "longitude": 100.3692,
+    "latitude": -0.3052,
+    "longitude": 100.3696,
     "category": [
       "Budaya",
       "Sejarah"
@@ -404,8 +404,8 @@
     "regionId": "sumatera",
     "region": "Sumatera",
     "province": "Kep. Bangka Belitung",
-    "latitude": -2.5489,
-    "longitude": 107.6512,
+    "latitude": -2.5519,
+    "longitude": 107.7144,
     "category": [
       "Alam",
       "Bahari",
@@ -533,8 +533,8 @@
     "regionId": "sumatera",
     "region": "Sumatera",
     "province": "Aceh",
-    "latitude": 5.8897,
-    "longitude": 95.3164,
+    "latitude": 5.8942,
+    "longitude": 95.3192,
     "category": [
       "Alam",
       "Bahari",
@@ -1192,8 +1192,8 @@
     "regionId": "jawa",
     "region": "Jawa",
     "province": "DKI Jakarta",
-    "latitude": -5.6119,
-    "longitude": 106.5789,
+    "latitude": -5.745,
+    "longitude": 106.615,
     "category": [
       "Alam",
       "Bahari",
@@ -1453,8 +1453,8 @@
     "regionId": "kalimantan",
     "region": "Kalimantan",
     "province": "Kalimantan Tengah",
-    "latitude": -2.7421,
-    "longitude": 111.7582,
+    "latitude": -2.76,
+    "longitude": 111.94,
     "category": [
       "Alam",
       "Konservasi"
@@ -1838,8 +1838,8 @@
     "regionId": "kalimantan",
     "region": "Kalimantan",
     "province": "Kalimantan Timur",
-    "latitude": 1.2471,
-    "longitude": 118.6869,
+    "latitude": 1.254,
+    "longitude": 118.6845,
     "category": [
       "Alam",
       "Bahari"
@@ -1966,8 +1966,8 @@
     "regionId": "sulawesi",
     "region": "Sulawesi",
     "province": "Sulawesi Utara",
-    "latitude": 1.6214,
-    "longitude": 124.7568,
+    "latitude": 1.6228,
+    "longitude": 124.765,
     "category": [
       "Alam",
       "Bahari",
@@ -2095,8 +2095,8 @@
     "regionId": "sulawesi",
     "region": "Sulawesi",
     "province": "Sulawesi Selatan",
-    "latitude": -2.9879,
-    "longitude": 119.8654,
+    "latitude": -2.9706,
+    "longitude": 119.8986,
     "category": [
       "Budaya",
       "Sejarah"
@@ -2223,8 +2223,8 @@
     "regionId": "sulawesi",
     "region": "Sulawesi",
     "province": "Sulawesi Tenggara",
-    "latitude": -5.4517,
-    "longitude": 123.6001,
+    "latitude": -5.3193,
+    "longitude": 123.5948,
     "category": [
       "Alam",
       "Bahari",
@@ -2352,8 +2352,8 @@
     "regionId": "sulawesi",
     "region": "Sulawesi",
     "province": "Sulawesi Tengah",
-    "latitude": -0.3712,
-    "longitude": 121.9794,
+    "latitude": -0.4167,
+    "longitude": 121.8667,
     "category": [
       "Alam",
       "Bahari"
@@ -3129,8 +3129,8 @@
     "regionId": "bali-nusa-tenggara",
     "region": "Bali & Nusa Tenggara",
     "province": "Nusa Tenggara Timur",
-    "latitude": -8.7654,
-    "longitude": 121.8141,
+    "latitude": -8.7583,
+    "longitude": 121.8447,
     "category": [
       "Alam",
       "Budaya"
@@ -3257,8 +3257,8 @@
     "regionId": "maluku-papua",
     "region": "Maluku & Papua",
     "province": "Papua Barat Daya",
-    "latitude": -0.5067,
-    "longitude": 130.5204,
+    "latitude": -0.5642,
+    "longitude": 130.2706,
     "category": [
       "Alam",
       "Bahari",
@@ -3518,8 +3518,8 @@
     "regionId": "maluku-papua",
     "region": "Maluku & Papua",
     "province": "Maluku",
-    "latitude": -4.5253,
-    "longitude": 129.8981,
+    "latitude": -4.5175,
+    "longitude": 129.9025,
     "category": [
       "Budaya",
       "Sejarah",
@@ -3647,8 +3647,8 @@
     "regionId": "maluku-papua",
     "region": "Maluku & Papua",
     "province": "Maluku",
-    "latitude": -2.9718,
-    "longitude": 129.1528,
+    "latitude": -2.8667,
+    "longitude": 129.1,
     "category": [
       "Alam",
       "Bahari"
@@ -3775,8 +3775,8 @@
     "regionId": "maluku-papua",
     "region": "Maluku & Papua",
     "province": "Papua",
-    "latitude": -2.6075,
-    "longitude": 140.5784,
+    "latitude": -2.61,
+    "longitude": 140.56,
     "category": [
       "Alam",
       "Budaya"

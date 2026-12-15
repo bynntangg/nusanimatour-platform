@@ -15,6 +15,7 @@ import type {
   TextSizeSetting,
 } from '../types/models';
 import { useApp } from '../context/AppContext';
+import { PageHeroBanner } from '../components/PageVisuals';
 
 export const SettingsPage: React.FC = () => {
   const { state, exploredSlugs, updatePreferences, resetDemoProgress } = useApp();
@@ -30,25 +31,20 @@ export const SettingsPage: React.FC = () => {
 
   return (
     <div className="stack-lg">
-      <div className="row-between">
-        <div>
-          <span className="badge badge-brand">Inklusivitas & Preferensi</span>
-          <h1 style={{ margin: '0.35rem 0 0', fontSize: '1.75rem' }}>
-            Pengaturan & Aksesibilitas
-          </h1>
-          <p style={{ margin: '0.25rem 0 0', color: 'var(--text-secondary)' }}>
-            Seluruh preferensi langsung diterapkan dan tersimpan di browser perangkat
-            ini (mengacu prinsip kontras dan navigasi keyboard WCAG).
-          </p>
-        </div>
-
+      <PageHeroBanner
+        variant="settings"
+        showArt={false}
+        badgeText="Inklusivitas & Preferensi"
+        title="Pengaturan & Aksesibilitas"
+        description="Preferensi tampilan dan bahasa tersimpan otomatis pada browser perangkat ini."
+      >
         {savedNotice && (
           <span className="badge badge-success" role="status">
             <CheckCircle2 size={14} aria-hidden="true" />
             Preferensi tersimpan
           </span>
         )}
-      </div>
+      </PageHeroBanner>
 
       {/* Visual & Reading Accessibility */}
       <section className="card" aria-labelledby="acc-visual-heading">

@@ -47,7 +47,11 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
   }, [destination.slug]);
 
   const currentQ = questions[qIdx];
-  const passed = correctCount >= 2;
+  const minPassScore = Math.min(
+    questions.length,
+    Math.max(2, Math.ceil(questions.length * 0.6)),
+  );
+  const passed = correctCount >= minPassScore;
 
   const handleCheck = () => {
     if (selectedIdx === null || checked || !currentQ) return;
@@ -66,7 +70,7 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
     }
 
     setFinished(true);
-    if (correctCount >= 2) {
+    if (correctCount >= minPassScore) {
       const res = completeDestinationQuiz(destination.slug);
       setXpAwardedNow(res.xpAwarded);
     }
@@ -87,27 +91,29 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
       aria-labelledby={`quiz-heading-${destination.slug}`}
     >
       <div className="card-body stack-md">
-        <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
-          <div>
-            <span className="badge badge-gold">
-              <Sparkles size={13} aria-hidden="true" />
-              Misi Kuis Wisata • Ala Duolingo & Ke Gunung
+        <div className="row-between quiz-card-header" style={{ flexWrap: 'wrap', gap: '0.45rem' }}>
+          <div style={{ minWidth: 0 }}>
+            <span className="badge badge-gold badge-singleline">
+              <Sparkles size={12} aria-hidden="true" />
+              Misi Kuis {questions.length} Soal • +60 XP
             </span>
             <h2
               id={`quiz-heading-${destination.slug}`}
-              style={{ margin: '0.35rem 0 0', fontSize: '1.22rem' }}
+              style={{ margin: '0.32rem 0 0', fontSize: 'clamp(1.06rem, 2.5vw, 1.24rem)' }}
             >
               Kuis Edukasi {destination.name}
             </h2>
           </div>
 
           {alreadyCompleted ? (
-            <span className="badge badge-success">
-              <CheckCircle2 size={14} aria-hidden="true" />
+            <span className="badge badge-success badge-singleline">
+              <CheckCircle2 size={13} aria-hidden="true" />
               Misi Kuis Lulus (+60 XP)
             </span>
           ) : (
-            <span className="badge badge-brand">Hadiah +60 XP & Peringkat</span>
+            <span className="badge badge-brand badge-singleline">
+              Min. {minPassScore}/{questions.length} Benar
+            </span>
           )}
         </div>
 
@@ -126,8 +132,8 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
                       ? `Selamat! Misi Kuis ${destination.name} Tuntas`
                       : `Skor ${correctCount}/${questions.length} — Yuk Coba Lagi!`}
                   </div>
-                  <div style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-                    Skor benar: {correctCount} dari {questions.length} soal (syarat lulus minimal 2
+                  <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                    Skor benar: {correctCount} dari {questions.length} soal (syarat lulus minimal {minPassScore}{' '}
                     benar).
                     {passed &&
                       (xpAwardedNow > 0
@@ -141,14 +147,14 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
             <div className="chip-row">
               <button
                 type="button"
-                className="btn btn-secondary btn-sm"
+                className="btn btn-secondary btn-sm hero-compact-btn"
                 onClick={handleRestart}
               >
                 <RotateCcw size={14} aria-hidden="true" />
                 Ulangi Kuis
               </button>
               {!hideQuestLink && (
-                <Link to="/quest" className="btn btn-primary btn-sm">
+                <Link to="/quest" className="btn btn-primary btn-sm hero-compact-btn">
                   <Trophy size={14} aria-hidden="true" />
                   Lihat Medali & Peringkat
                 </Link>
@@ -158,18 +164,26 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
         ) : (
           currentQ && (
             <div className="stack-sm">
-              <div className="row-between" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                <span>
+              <div className="row-between" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                <strong>
                   Pertanyaan {qIdx + 1} dari {questions.length}
-                </span>
-                <span className="badge badge-neutral">Topik: {currentQ.topic}</span>
+                </strong>
+                <span className="badge badge-neutral badge-singleline">Topik: {currentQ.topic}</span>
               </div>
 
-              <div className="progress-track" style={{ height: '7px' }}>
-                <div
-                  className="progress-fill"
-                  style={{ width: `${Math.round(((qIdx + (checked ? 1 : 0)) / questions.length) * 100)}%` }}
-                />
+              <div className="quiz-segments-bar" aria-hidden="true">
+                {questions.map((item, idx) => (
+                  <span
+                    key={item.id}
+                    className={`quiz-segment-pip ${
+                      idx < qIdx || (idx === qIdx && checked)
+                        ? 'done'
+                        : idx === qIdx
+                          ? 'current'
+                          : ''
+                    }`}
+                  />
+                ))}
               </div>
 
               <p style={{ margin: '0.25rem 0 0', fontWeight: 700, fontSize: '1rem' }}>

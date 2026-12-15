@@ -199,17 +199,25 @@ describe('PRD v2.0 Dataset, QR Matrix, and Quest Engine', () => {
     expect(cleared.completedQuizzes).toEqual([]);
   });
 
-  it('builds Kok Bisa education brief, 3-question quiz per destination, and live explorer ranking', () => {
+  it('validates real Indonesia coordinates and builds Kok Bisa brief + 10-question quiz per destination + explorer ranking', () => {
     DESTINATIONS.forEach((dest) => {
+      expect(Number.isFinite(dest.latitude)).toBe(true);
+      expect(Number.isFinite(dest.longitude)).toBe(true);
+      expect(dest.latitude).toBeGreaterThanOrEqual(-11.2);
+      expect(dest.latitude).toBeLessThanOrEqual(6.2);
+      expect(dest.longitude).toBeGreaterThanOrEqual(94.8);
+      expect(dest.longitude).toBeLessThanOrEqual(141.1);
+
       const brief = getDestinationEducationBrief(dest);
       expect(brief.historyPoint.length).toBeGreaterThan(20);
       expect(brief.demographyPoint.length).toBeGreaterThan(20);
       expect(brief.infoPoint.length).toBeGreaterThan(20);
 
       const quiz = getDestinationQuiz(dest, DESTINATIONS);
-      expect(quiz).toHaveLength(3);
+      expect(quiz).toHaveLength(10);
       quiz.forEach((q) => {
         expect(q.options).toHaveLength(4);
+        expect(new Set(q.options.map((o) => o.toLowerCase())).size).toBe(4);
         expect(q.correctIndex).toBeGreaterThanOrEqual(0);
         expect(q.correctIndex).toBeLessThan(4);
       });

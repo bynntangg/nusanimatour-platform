@@ -50,7 +50,7 @@ export const MiniIslandSilhouette: React.FC<{
   active?: boolean;
   accentColor?: string;
   size?: number;
-}> = ({ regionId, active = true, accentColor = '#174C3C', size = 28 }) => {
+}> = ({ regionId, active = true, accentColor = '#202020', size = 28 }) => {
   const paths = useMemo(() => buildRegionPaths(regionId).paths, [regionId]);
   const height = Math.round((size * VIEW_H) / VIEW_W);
   return (
@@ -65,8 +65,8 @@ export const MiniIslandSilhouette: React.FC<{
         <path
           key={`mini-${regionId}-${idx}`}
           d={d}
-          fill={active ? accentColor : '#cbd5e1'}
-          stroke={active ? '#C7A45B' : '#94a3b8'}
+          fill={active ? accentColor : '#D4D4D0'}
+          stroke={active ? '#FFC928' : '#A3A3A0'}
           strokeWidth={active ? '8' : '6'}
           strokeLinejoin="round"
         />
@@ -113,9 +113,9 @@ export const IslandRegionCard: React.FC<IslandRegionCardProps> = ({
         >
           <defs>
             <radialGradient id={`sea-halo-${region.id}`} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor={region.accentColor} stopOpacity="0.22" />
-              <stop offset="68%" stopColor="#174C3C" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#F7F3E9" stopOpacity="0" />
+              <stop offset="0%" stopColor="#FFC928" stopOpacity="0.26" />
+              <stop offset="68%" stopColor="#202020" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="#F7F7F5" stopOpacity="0" />
             </radialGradient>
             <linearGradient
               id={`island-terrain-${region.id}`}
@@ -124,9 +124,9 @@ export const IslandRegionCard: React.FC<IslandRegionCardProps> = ({
               x2="100%"
               y2="100%"
             >
-              <stop offset="0%" stopColor="#26735a" />
-              <stop offset="55%" stopColor="#174C3C" />
-              <stop offset="100%" stopColor={region.accentColor} />
+              <stop offset="0%" stopColor="#353535" />
+              <stop offset="65%" stopColor="#202020" />
+              <stop offset="100%" stopColor="#2A261B" />
             </linearGradient>
           </defs>
 
@@ -168,9 +168,9 @@ export const IslandRegionCard: React.FC<IslandRegionCardProps> = ({
           ))}
 
           {/* 3D Relief Base Shadow Extrusion following real island silhouette */}
-          <g transform="translate(3, 7)" opacity="0.28">
+          <g transform="translate(3, 7)" opacity="0.22">
             {paths.map((d, idx) => (
-              <path key={`extrude-${idx}`} d={d} fill="#0e2c23" />
+              <path key={`extrude-${idx}`} d={d} fill="#000000" />
             ))}
           </g>
 
@@ -181,7 +181,7 @@ export const IslandRegionCard: React.FC<IslandRegionCardProps> = ({
                 key={`land-${idx}`}
                 d={d}
                 fill={`url(#island-terrain-${region.id})`}
-                stroke="#f7f3e9"
+                stroke="#F7F7F5"
                 strokeWidth="2.4"
                 strokeLinejoin="round"
               />
@@ -192,9 +192,9 @@ export const IslandRegionCard: React.FC<IslandRegionCardProps> = ({
                 key={`rim-${idx}`}
                 d={d}
                 fill="none"
-                stroke="#C7A45B"
-                strokeOpacity="0.45"
-                strokeWidth="1"
+                stroke="#FFC928"
+                strokeOpacity="0.55"
+                strokeWidth="1.2"
                 strokeLinejoin="round"
               />
             ))}
@@ -203,10 +203,10 @@ export const IslandRegionCard: React.FC<IslandRegionCardProps> = ({
           {/* 5 Real Geographic Destination Pins plotted onto the island */}
           {pins.map((pin) => (
             <g key={pin.slug} transform={`translate(${pin.x}, ${pin.y})`}>
-              <circle r="7.5" fill="#C7A45B" opacity="0.28" />
+              <circle r="7.5" fill="#FFC928" opacity="0.32" />
               <circle
                 r="4"
-                fill="#C7A45B"
+                fill="#FFC928"
                 stroke="#FFFFFF"
                 strokeWidth="1.6"
               />

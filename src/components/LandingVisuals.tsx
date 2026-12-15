@@ -290,30 +290,27 @@ export const PillarIllustration: React.FC<{
       <svg viewBox="0 0 360 130" className="pillar-art-svg" aria-hidden="true">
         <defs>
           <linearGradient id="p-globe-bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#e6f4ef" />
-            <stop offset="100%" stopColor="#cfeae0" />
+            <stop offset="0%" stopColor="#F7F7F5" />
+            <stop offset="100%" stopColor="#EFEFE9" />
           </linearGradient>
         </defs>
         <rect width="360" height="130" fill="url(#p-globe-bg)" />
-        {/* Stylized Globe Circle */}
-        <circle cx="180" cy="76" r="56" fill="#0f4d57" />
-        <circle cx="180" cy="76" r="56" fill="none" stroke="#C7A45B" strokeWidth="2.5" strokeDasharray="6 5" />
-        {/* Archipelago silhouettes inside globe */}
-        <path d="M138 64 L158 78 L153 84 L134 72 Z" fill="#3b8c66" />
-        <path d="M162 84 L190 88 L188 94 L160 90 Z" fill="#46a377" />
-        <path d="M168 58 L192 54 L194 74 L172 74 Z" fill="#3b8c66" />
-        <path d="M202 64 L216 62 L212 82 L200 78 Z" fill="#46a377" />
-        <path d="M218 68 L234 74 L232 90 L216 84 Z" fill="#3b8c66" />
-        {/* Floating Pin Callouts */}
+        <circle cx="180" cy="76" r="56" fill="#202020" />
+        <circle cx="180" cy="76" r="56" fill="none" stroke="#FFC928" strokeWidth="2.5" strokeDasharray="6 5" />
+        <path d="M138 64 L158 78 L153 84 L134 72 Z" fill="#FFC928" opacity="0.85" />
+        <path d="M162 84 L190 88 L188 94 L160 90 Z" fill="#FFD95A" />
+        <path d="M168 58 L192 54 L194 74 L172 74 Z" fill="#FFC928" opacity="0.85" />
+        <path d="M202 64 L216 62 L212 82 L200 78 Z" fill="#FFD95A" />
+        <path d="M218 68 L234 74 L232 90 L216 84 Z" fill="#FFC928" opacity="0.85" />
         <g transform="translate(95, 34)">
-          <rect width="74" height="22" rx="11" fill="#174C3C" />
-          <circle cx="12" cy="11" r="4" fill="#C7A45B" />
-          <rect x="22" y="8" width="40" height="6" rx="3" fill="#F7F3E9" />
+          <rect width="74" height="22" rx="11" fill="#202020" />
+          <circle cx="12" cy="11" r="4" fill="#FFC928" />
+          <rect x="22" y="8" width="40" height="6" rx="3" fill="#F7F7F5" />
         </g>
         <g transform="translate(215, 22)">
-          <rect width="78" height="22" rx="11" fill="#FFFFFF" stroke="#174C3C" strokeWidth="1.5" />
-          <circle cx="12" cy="11" r="4" fill="#C7A45B" />
-          <rect x="22" y="8" width="44" height="6" rx="3" fill="#174C3C" />
+          <rect width="78" height="22" rx="11" fill="#FFFFFF" stroke="#202020" strokeWidth="1.5" />
+          <circle cx="12" cy="11" r="4" fill="#FFC928" />
+          <rect x="22" y="8" width="44" height="6" rx="3" fill="#202020" />
         </g>
       </svg>
     );
@@ -324,31 +321,28 @@ export const PillarIllustration: React.FC<{
       <svg viewBox="0 0 360 130" className="pillar-art-svg" aria-hidden="true">
         <defs>
           <linearGradient id="p-qr-bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#fcf7eb" />
-            <stop offset="100%" stopColor="#f3e5c3" />
+            <stop offset="0%" stopColor="#FFF7DC" />
+            <stop offset="100%" stopColor="#FFE99F" />
           </linearGradient>
         </defs>
         <rect width="360" height="130" fill="url(#p-qr-bg)" />
-        {/* Botanical Palms */}
-        <circle cx="75" cy="115" r="36" fill="#174C3C" opacity="0.18" />
-        <circle cx="288" cy="115" r="40" fill="#174C3C" opacity="0.15" />
-        {/* QR Plinth Card */}
-        <rect x="136" y="18" width="88" height="94" rx="10" fill="#FFFFFF" stroke="#174C3C" strokeWidth="2.5" />
-        <g fill="#174C3C" transform="translate(151, 31)">
-          <rect x="0" y="0" width="20" height="20" rx="3" fill="none" stroke="#174C3C" strokeWidth="4" />
+        <circle cx="75" cy="115" r="36" fill="#202020" opacity="0.08" />
+        <circle cx="288" cy="115" r="40" fill="#202020" opacity="0.07" />
+        <rect x="136" y="18" width="88" height="94" rx="12" fill="#FFFFFF" stroke="#202020" strokeWidth="2.5" />
+        <g fill="#202020" transform="translate(151, 31)">
+          <rect x="0" y="0" width="20" height="20" rx="3" fill="none" stroke="#202020" strokeWidth="4" />
           <rect x="6" y="6" width="8" height="8" />
-          <rect x="38" y="0" width="20" height="20" rx="3" fill="none" stroke="#174C3C" strokeWidth="4" />
+          <rect x="38" y="0" width="20" height="20" rx="3" fill="none" stroke="#202020" strokeWidth="4" />
           <rect x="44" y="6" width="8" height="8" />
-          <rect x="0" y="38" width="20" height="20" rx="3" fill="none" stroke="#174C3C" strokeWidth="4" />
+          <rect x="0" y="38" width="20" height="20" rx="3" fill="none" stroke="#202020" strokeWidth="4" />
           <rect x="6" y="44" width="8" height="8" />
           <rect x="27" y="14" width="6" height="6" />
-          <rect x="26" y="28" width="10" height="10" fill="#C7A45B" />
+          <rect x="26" y="28" width="10" height="10" fill="#FFC928" />
           <rect x="42" y="32" width="12" height="6" />
           <rect x="28" y="46" width="14" height="10" />
           <rect x="48" y="44" width="10" height="14" />
         </g>
-        {/* Gold Scan Line */}
-        <line x1="126" y1="65" x2="234" y2="65" stroke="#C7A45B" strokeWidth="3" strokeLinecap="round" />
+        <line x1="126" y1="65" x2="234" y2="65" stroke="#FFC928" strokeWidth="3" strokeLinecap="round" />
       </svg>
     );
   }
@@ -358,20 +352,17 @@ export const PillarIllustration: React.FC<{
       <svg viewBox="0 0 360 130" className="pillar-art-svg" aria-hidden="true">
         <defs>
           <linearGradient id="p-vid-bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#134e3a" />
-            <stop offset="100%" stopColor="#0b2f24" />
+            <stop offset="0%" stopColor="#202020" />
+            <stop offset="100%" stopColor="#2E2E2E" />
           </linearGradient>
         </defs>
         <rect width="360" height="130" fill="url(#p-vid-bg)" />
-        {/* Stylized Coastal Frame */}
-        <rect x="70" y="14" width="220" height="102" rx="12" fill="#0f5c63" stroke="#C7A45B" strokeWidth="2" />
-        <path d="M70 84 Q120 56 175 78 T290 72 L290 116 L70 116 Z" fill="#174C3C" />
-        <circle cx="242" cy="40" r="14" fill="#fde68a" opacity="0.85" />
-        {/* Glowing Play Button */}
-        <circle cx="180" cy="65" r="22" fill="#C7A45B" />
-        <polygon points="174,54 193,65 174,76" fill="#174C3C" />
-        {/* Acoustic Wave Badges */}
-        <path d="M36 52 Q48 65 36 78 M324 52 Q312 65 324 78" stroke="#fde68a" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        <rect x="70" y="14" width="220" height="102" rx="14" fill="#181818" stroke="#FFC928" strokeWidth="2" />
+        <path d="M70 84 Q120 56 175 78 T290 72 L290 116 L70 116 Z" fill="#2A2A2A" />
+        <circle cx="242" cy="40" r="14" fill="#FFD95A" opacity="0.85" />
+        <circle cx="180" cy="65" r="22" fill="#FFC928" />
+        <polygon points="174,54 193,65 174,76" fill="#202020" />
+        <path d="M36 52 Q48 65 36 78 M324 52 Q312 65 324 78" stroke="#FFD95A" strokeWidth="2.5" fill="none" strokeLinecap="round" />
       </svg>
     );
   }
@@ -380,32 +371,30 @@ export const PillarIllustration: React.FC<{
     <svg viewBox="0 0 360 130" className="pillar-art-svg" aria-hidden="true">
       <defs>
         <linearGradient id="p-quest-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#fef9ec" />
-          <stop offset="100%" stopColor="#e8f3ee" />
+          <stop offset="0%" stopColor="#FFF9E6" />
+          <stop offset="100%" stopColor="#F5F3EC" />
         </linearGradient>
       </defs>
       <rect width="360" height="130" fill="url(#p-quest-bg)" />
-      {/* Dotted Treasure Quest Route */}
       <path
         d="M52 88 Q125 32 180 68 T310 46"
         fill="none"
-        stroke="#174C3C"
+        stroke="#202020"
         strokeWidth="2.8"
         strokeDasharray="6 6"
       />
-      <circle cx="52" cy="88" r="8" fill="#174C3C" />
-      <circle cx="310" cy="46" r="8" fill="#C7A45B" stroke="#174C3C" strokeWidth="2" />
-      {/* Central Trophy Shield Medallion */}
+      <circle cx="52" cy="88" r="8" fill="#202020" />
+      <circle cx="310" cy="46" r="8" fill="#FFC928" stroke="#202020" strokeWidth="2" />
       <g transform="translate(148, 28)">
         <path
           d="M32 0 L62 12 V38 C62 56 32 72 32 72 C32 72 2 56 2 38 V12 Z"
-          fill="#174C3C"
-          stroke="#C7A45B"
+          fill="#202020"
+          stroke="#FFC928"
           strokeWidth="3"
         />
         <polygon
           points="32,16 37,27 49,28 40,36 42,48 32,42 22,48 24,36 15,28 27,27"
-          fill="#C7A45B"
+          fill="#FFC928"
         />
       </g>
     </svg>

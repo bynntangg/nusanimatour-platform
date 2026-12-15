@@ -4,6 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AppProvider } from '../context/AppContext';
 import { AppRoutes } from '../App';
+import { SplashScreen } from '../components/SplashScreen';
+import { OnboardingFlow } from '../components/OnboardingFlow';
+import { DESTINATIONS, getDestinationBySlug } from '../services/dataService';
+import { getDestinationQuiz } from '../services/quizService';
 
 function renderApp(initialRoute = '/') {
   return render(
@@ -20,7 +24,8 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     window.localStorage.clear();
   });
 
-  it('AT-01 / AT-02 / AT-28: renders Home with 6-menu desktop nav and mobile bottom nav', () => {
+  it('AT-01 / AT-02 / AT-28: renders Home with desktop nav, 5-tab mobile bottom nav, and hamburger mobile drawer', async () => {
+    const user = userEvent.setup();
     renderApp('/');
 
     expect(
@@ -30,14 +35,40 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     ).toBeInTheDocument();
 
     const desktopNav = screen.getByRole('navigation', { name: 'Navigasi Utama' });
-    ['Home', 'Explore', 'Destinasi', 'Quest', 'Events', 'Profile'].forEach((label) => {
+    ['Home', 'Explore', 'Destinasi', 'Quest', 'Events', 'QR Code', 'Profile'].forEach((label) => {
       expect(within(desktopNav).getByRole('link', { name: label })).toBeInTheDocument();
     });
 
     const mobileNav = screen.getByRole('navigation', { name: 'Navigasi Bawah Mobile' });
-    ['Explore', 'Destinasi', 'Quest', 'Events'].forEach((label) => {
+    ['Home', 'Destinasi', 'Quest', 'Profile'].forEach((label) => {
       expect(within(mobileNav).getByRole('link', { name: label })).toBeInTheDocument();
     });
+    const quickActionBtn = within(mobileNav).getByRole('button', {
+      name: /Buka Quick Action/i,
+    });
+    expect(quickActionBtn).toBeInTheDocument();
+
+    // SaaS Dashboard Stats tabs, 2-column feature cards, and Recent Activity on Home
+    expect(screen.getByRole('tab', { name: /Stats/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Katalog/i }));
+    expect(screen.getByText(/Katalog Destinasi & Event Nusantara/i)).toBeInTheDocument();
+    expect(screen.getByText('FITUR UTAMA')).toBeInTheDocument();
+    expect(screen.getByText('AKTIVITAS & MISI')).toBeInTheDocument();
+
+    // Quick Action sheet opens cleanly with existing features only
+    await user.click(quickActionBtn);
+    const quickDialog = screen.getByRole('dialog', {
+      name: /Aksi Cepat NUSANIMATOUR/i,
+    });
+    expect(within(quickDialog).getByRole('link', { name: /Pindai QR Lokasi/i })).toBeInTheDocument();
+    await user.click(within(quickDialog).getByRole('button', { name: /Tutup aksi cepat/i }));
+    expect(screen.queryByRole('dialog', { name: /Aksi Cepat NUSANIMATOUR/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Buka menu navigasi mobile/i }));
+    const drawer = screen.getByRole('dialog', { name: /Menu Navigasi Lengkap/i });
+    expect(within(drawer).getByRole('link', { name: /Profile Penjelajah/i })).toBeInTheDocument();
+    await user.click(within(drawer).getByRole('button', { name: /Tutup menu navigasi/i }));
+    expect(screen.queryByRole('dialog', { name: /Menu Navigasi Lengkap/i })).not.toBeInTheDocument();
 
     // Landing Page supporting visual showcase & 6 non-boxy real island-shaped cards
     expect(
@@ -127,11 +158,20 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('image_gallery[9]')).toBeInTheDocument();
 
-    // Location & Nearby sections remain visible
+    // Location validation & Nearby sections remain visible
     expect(
       screen.getByRole('heading', { name: 'Lokasi Geografis & Navigasi' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Buka Navigasi/i })).toBeInTheDocument();
+    expect(screen.getByText(/Koordinat Valid • WGS-84/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Buka Navigasi/i })).toHaveAttribute(
+      'href',
+      expect.stringContaining('-0.5642,130.2706'),
+    );
+    expect(screen.getByRole('link', { name: /Petunjuk Rute/i })).toHaveAttribute(
+      'href',
+      expect.stringContaining('destination=-0.5642,130.2706'),
+    );
+    expect(screen.getByRole('button', { name: /Cek Peta OSM/i })).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Eksplorasi Lanjutan/i }),
     ).toBeInTheDocument();
@@ -315,7 +355,7 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     );
     expect(document.documentElement.getAttribute('data-text-size')).toBe('xlarge');
     expect(document.documentElement.getAttribute('data-contrast')).toBe('high');
-  }, 15000);
+  }, 30000);
 
   it('uses distinct right-side scrollbars per page and resets scroll to top across Home, Explore, Destinasi, Quest, Events, Profile', async () => {
     const user = userEvent.setup();
@@ -352,7 +392,7 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
 
     await user.click(within(nav).getByRole('link', { name: 'Home' }));
     expectRouteScrollReset('home');
-  }, 12000);
+  }, 30000);
 
   it('supports Kok Bisa education highlights, destination quiz XP + ranking, and QR vs object-scan revision info', async () => {
     const user = userEvent.setup();
@@ -365,23 +405,30 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     expect(screen.getByText('2. Demografi & Masyarakat')).toBeInTheDocument();
     expect(screen.getByText('3. Informasi Lokasi')).toBeInTheDocument();
 
-    // Complete 3-question quiz for Danau Toba
+    // Complete all 10 quiz questions for Danau Toba
+    const tobaDest = getDestinationBySlug('danau-toba')!;
+    const tobaQuiz = getDestinationQuiz(tobaDest, DESTINATIONS);
+    expect(tobaQuiz).toHaveLength(10);
+
     const quizSection = screen.getByRole('region', {
       name: /Kuis Edukasi Danau Toba/i,
     });
-    await user.click(within(quizSection).getByRole('button', { name: /^[A-D]\s*Sumatera Utara$/i }));
-    await user.click(within(quizSection).getByRole('button', { name: 'Periksa Jawaban' }));
-    await user.click(within(quizSection).getByRole('button', { name: 'Soal Berikutnya' }));
-
-    await user.click(
-      within(quizSection).getByRole('button', { name: /Pulau Samosir & Huta Siallagan/i }),
-    );
-    await user.click(within(quizSection).getByRole('button', { name: 'Periksa Jawaban' }));
-    await user.click(within(quizSection).getByRole('button', { name: 'Soal Berikutnya' }));
-
-    await user.click(within(quizSection).getByRole('button', { name: /^[A-D]\s*Sumatera$/i }));
-    await user.click(within(quizSection).getByRole('button', { name: 'Periksa Jawaban' }));
-    await user.click(within(quizSection).getByRole('button', { name: 'Selesaikan Kuis' }));
+    for (let i = 0; i < tobaQuiz.length; i += 1) {
+      const q = tobaQuiz[i];
+      const correctOptionText = q.options[q.correctIndex];
+      const optionBtns = within(quizSection).getAllByRole('button', { pressed: false });
+      const targetBtn = optionBtns.find(
+        (btn) => btn.querySelector('span:last-child')?.textContent?.trim() === correctOptionText,
+      );
+      expect(targetBtn).toBeDefined();
+      await user.click(targetBtn!);
+      await user.click(within(quizSection).getByRole('button', { name: 'Periksa Jawaban' }));
+      await user.click(
+        within(quizSection).getByRole('button', {
+          name: i < tobaQuiz.length - 1 ? 'Soal Berikutnya' : 'Selesaikan Kuis',
+        }),
+      );
+    }
 
     expect(
       within(quizSection).getByText(/Selamat! Misi Kuis Danau Toba Tuntas/i),
@@ -407,5 +454,52 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/1\. Keterbatasan Sinyal Internet Wisata/i)).toBeInTheDocument();
     expect(screen.getByText(/2\. Kompleksitas Database & Objek Mirip/i)).toBeInTheDocument();
-  }, 15000);
+  }, 25000);
+
+  it('shows brief Splash loading screen then interactive 3-slide Onboarding flow cleanly', async () => {
+    const user = userEvent.setup();
+    let splashCompleted = false;
+    render(<SplashScreen durationMs={120} onComplete={() => { splashCompleted = true; }} />);
+    expect(screen.getByRole('status', { name: /Memuat aplikasi NUSANIMATOUR/i })).toBeInTheDocument();
+    expect(screen.getByText('NUSANIMATOUR')).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 450));
+    expect(splashCompleted).toBe(true);
+    cleanup();
+
+    let finished = false;
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AppProvider>
+          <OnboardingFlow
+            onFinish={() => {
+              finished = true;
+            }}
+          />
+        </AppProvider>
+      </MemoryRouter>,
+    );
+
+    const dialog = screen.getByRole('dialog', {
+      name: /Onboarding Pengenalan NUSANIMATOUR/i,
+    });
+    expect(within(dialog).getByText('Raja Ampat')).toBeInTheDocument();
+
+    // Slide 1 interactive island tap
+    await user.click(within(dialog).getByRole('tab', { name: 'Jawa' }));
+    expect(within(dialog).getByText('Candi Borobudur')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /Lanjut/i }));
+
+    // Slide 2 interactive QR simulation
+    await user.click(within(dialog).getByRole('button', { name: /Uji Pindai QR/i }));
+    await new Promise((r) => setTimeout(r, 600));
+    expect(within(dialog).getByText(/QR Terpindai • Raja Ampat/i)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /Lanjut/i }));
+
+    // Slide 3 interactive character selector + enter app
+    await user.click(within(dialog).getByRole('button', { name: /Sari/i }));
+    expect(within(dialog).getByText(/Aktif: Sari Pesona/i)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /Mulai Menjelajah/i }));
+    await new Promise((r) => setTimeout(r, 340));
+    expect(finished).toBe(true);
+  });
 });

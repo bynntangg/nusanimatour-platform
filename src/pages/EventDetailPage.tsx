@@ -227,8 +227,7 @@ export const EventDetailPage: React.FC = () => {
               </label>
               <select
                 id="reminder-lead"
-                className="select"
-                style={{ width: 'auto', minWidth: '210px' }}
+                className="select reminder-lead-select"
                 value={leadTime}
                 onChange={(e) =>
                   setLeadTime(e.target.value as LocalReminder['leadTime'])
