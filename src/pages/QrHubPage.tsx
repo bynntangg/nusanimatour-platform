@@ -10,6 +10,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import type { RegionId } from '../types/models';
+import { useApp } from '../context/AppContext';
 import {
   DESTINATIONS,
   REGIONS,
@@ -41,6 +42,7 @@ function extractSlugFromQrInput(rawInput: string): string {
 
 export const QrHubPage: React.FC = () => {
   const navigate = useNavigate();
+  const { requestScanIntro } = useApp();
   const [regionFilter, setRegionFilter] = useState<RegionId | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [qrInput, setQrInput] = useState('');
@@ -48,8 +50,13 @@ export const QrHubPage: React.FC = () => {
   const [cameraError, setCameraError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const scanTimerRef = useRef<number | null>(null);
 
   const stopCamera = () => {
+    if (scanTimerRef.current !== null) {
+      window.clearInterval(scanTimerRef.current);
+      scanTimerRef.current = null;
+    }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((tr) => tr.stop());
       streamRef.current = null;
@@ -58,6 +65,14 @@ export const QrHubPage: React.FC = () => {
   };
 
   useEffect(() => () => stopCamera(), []);
+
+  const handleOpenScannedSlug = (raw: string) => {
+    const slug = extractSlugFromQrInput(raw);
+    if (!slug) return;
+    stopCamera();
+    requestScanIntro();
+    navigate(`/destinasi/${encodeURIComponent(slug)}?source=qr`);
+  };
 
   const handleRequestCamera = async () => {
     setCameraError(null);
@@ -75,19 +90,33 @@ export const QrHubPage: React.FC = () => {
       setCameraActive(true);
       window.setTimeout(() => {
         if (videoRef.current) videoRef.current.srcObject = stream;
+        const DetectorCtor = (window as unknown as {
+          BarcodeDetector?: new (opts?: { formats?: string[] }) => {
+            detect: (src: HTMLVideoElement) => Promise<Array<{ rawValue?: string }>>;
+          };
+        }).BarcodeDetector;
+        if (DetectorCtor && videoRef.current) {
+          const detector = new DetectorCtor({ formats: ['qr_code'] });
+          scanTimerRef.current = window.setInterval(() => {
+            const vid = videoRef.current;
+            if (!vid || vid.readyState < 2) return;
+            detector
+              .detect(vid)
+              .then((codes) => {
+                const raw = codes?.[0]?.rawValue;
+                if (raw) {
+                  handleOpenScannedSlug(raw);
+                }
+              })
+              .catch(() => {});
+          }, 400);
+        }
       }, 60);
     } catch {
       setCameraError(
         'Izin kamera ditolak atau tidak tersedia. Anda dapat menguji pemindaian QR melalui tombol simulasi atau input URL QR.',
       );
     }
-  };
-
-  const handleOpenScannedSlug = (raw: string) => {
-    const slug = extractSlugFromQrInput(raw);
-    if (!slug) return;
-    stopCamera();
-    navigate(`/destinasi/${encodeURIComponent(slug)}?source=qr`);
   };
 
   const filteredDestinations = useMemo(
@@ -102,7 +131,7 @@ export const QrHubPage: React.FC = () => {
         showArt={false}
         badgeText="QR Code Destinasi"
         title="Sistem QR Code & Pemindai Destinasi"
-        description="Pindai kode QR di titik wisata untuk menonton video edukasi seputar sejarah, demografi, dan informasi lokasi."
+        description="Pindai kode QR di titik wisata untuk menonton animasi edukasi seputar sejarah, demografi, dan informasi lokasi."
       />
 
       {/* Mengapa Scan QR di Lokasi (Bukan Scan Objek/Bangunan) */}

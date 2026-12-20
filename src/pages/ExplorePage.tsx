@@ -79,7 +79,7 @@ export const ExplorePage: React.FC = () => {
         showArt={false}
         badgeText="Peta Interaktif Nusantara"
         title="Explore Peta 3D Indonesia"
-        description="Pilih destinasi langsung di peta untuk menonton video & info."
+        description="Pilih destinasi langsung di peta untuk menonton animasi & info."
       >
         <div className="chip-row hero-compact-actions" role="group" aria-label="Mode tampilan peta">
           <button

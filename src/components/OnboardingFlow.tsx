@@ -90,7 +90,7 @@ const SLIDE_META = [
   },
   {
     id: 'qr',
-    badge: 'Langkah 2 • Video Edukasi via QR',
+    badge: 'Langkah 2 • Animasi Edukasi via QR',
     title: 'Pindai QR di Lokasi Wisata',
     pose: 'camera' as MascotPose,
     speech: 'Tanpa instal aplikasi! Tekan tombol uji di bawah untuk mencoba simulasi pindai QR.',
@@ -223,7 +223,14 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
       <div className="onboarding-shell">
         <header className="splash-header">
           <div className="splash-brand-pill">
-            <img src="/favicon.svg" alt="" width={26} height={26} style={{ borderRadius: '8px' }} aria-hidden="true" />
+            <img
+              src="/logo.png"
+              alt=""
+              width={28}
+              height={28}
+              style={{ borderRadius: '999px', objectFit: 'cover', flexShrink: 0 }}
+              aria-hidden="true"
+            />
             <div>
               <div className="splash-brand-name">NUSANIMATOUR</div>
               <div className="splash-brand-tagline">
@@ -369,7 +376,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
                         QR Terpindai • Raja Ampat
                       </span>
                       <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#FFFFFF' }}>
-                        Video Edukasi Animasi (Gaya Kok Bisa?) terbuka!
+                        Animasi Edukasi Destinasi terbuka!
                       </div>
                       <div className="onb-qr-pills">
                         <span>1. Sejarah</span>

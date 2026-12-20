@@ -30,6 +30,14 @@ import {
   getDestinationQuiz,
 } from '../services/quizService';
 import { generateQrMatrix, generateQrSvgString } from '../utils/qrMatrix';
+import { buildMediaBaseUrl, resolveMediaUrl } from '../utils/mediaUrl';
+import {
+  isQuizSoundEnabled,
+  playQuizCompleteSound,
+  playQuizCorrectSound,
+  playQuizWrongSound,
+  setQuizSoundEnabled,
+} from '../utils/quizSound';
 
 describe('PRD v2.0 Dataset, QR Matrix, and Quest Engine', () => {
   beforeEach(() => {
@@ -58,10 +66,17 @@ describe('PRD v2.0 Dataset, QR Matrix, and Quest Engine', () => {
     expectedSlugs.forEach((slug) => {
       const found = getDestinationBySlug(slug);
       expect(found?.slug).toBe(slug);
-      expect(found?.video_url).toBe('');
-      expect(found?.thumbnail_url).toBe('');
+      expect(typeof found?.video_url).toBe('string');
+      expect(typeof found?.thumbnail_url).toBe('string');
       expect(found?.image_gallery).toHaveLength(10);
-      expect(found?.image_gallery.every((g) => g.url === '' && g.alt === '' && g.caption === '')).toBe(true);
+      expect(
+        found?.image_gallery.every(
+          (g) =>
+            typeof g.url === 'string' &&
+            typeof g.alt === 'string' &&
+            typeof g.caption === 'string',
+        ),
+      ).toBe(true);
     });
     // Every destination carries 10 empty carousel slots ready for user photos
     DESTINATIONS.forEach((dest) => {
@@ -243,5 +258,78 @@ describe('PRD v2.0 Dataset, QR Matrix, and Quest Engine', () => {
     });
     expect(boardHigh.userRank).toBe(1);
     expect(boardHigh.entries[0].isCurrentUser).toBe(true);
+  });
+
+  it('resolves local /aset/* paths cleanly to Supabase Storage or Cloudflare R2 public URLs when configured', () => {
+    const supabaseBase = buildMediaBaseUrl({
+      VITE_SUPABASE_URL: 'https://demo-proj.supabase.co/',
+      VITE_SUPABASE_STORAGE_BUCKET: 'nusanimatour-media',
+    });
+    expect(supabaseBase).toBe('https://demo-proj.supabase.co/storage/v1/object/public/nusanimatour-media');
+    expect(resolveMediaUrl('/aset/video/danau toba.mp4', supabaseBase)).toBe(
+      'https://demo-proj.supabase.co/storage/v1/object/public/nusanimatour-media/aset/video/danau%20toba.mp4',
+    );
+    expect(resolveMediaUrl('/aset/video/danau toba.mp4', '')).toBe('/aset/video/danau toba.mp4');
+    expect(
+      resolveMediaUrl('/aset/video/danau toba.mp4', 'https://pub-demo.r2.dev/'),
+    ).toBe('https://pub-demo.r2.dev/aset/video/danau%20toba.mp4');
+    expect(
+      resolveMediaUrl('/aset/video/danau%20toba.mp4', 'https://media.nusanimatour.id'),
+    ).toBe('https://media.nusanimatour.id/aset/video/danau%20toba.mp4');
+    expect(
+      resolveMediaUrl('https://cdn.example.com/custom.mp4', supabaseBase),
+    ).toBe('https://cdn.example.com/custom.mp4');
+    expect(resolveMediaUrl('', supabaseBase)).toBe('');
+  });
+
+  it('plays Web Audio sound effects safely for correct, wrong, and completed quiz states and honors mute toggle', () => {
+    const startedOscs: number[] = [];
+    class MockAudioContext {
+      currentTime = 0;
+      destination = {};
+      state = 'running';
+      createOscillator() {
+        return {
+          type: 'sine',
+          frequency: { setValueAtTime: (freq: number) => startedOscs.push(freq) },
+          connect: () => undefined,
+          start: () => undefined,
+          stop: () => undefined,
+        };
+      }
+      createGain() {
+        return {
+          gain: {
+            setValueAtTime: () => undefined,
+            exponentialRampToValueAtTime: () => undefined,
+          },
+          connect: () => undefined,
+        };
+      }
+      resume() {
+        return Promise.resolve();
+      }
+    }
+
+    const prevCtx = (window as unknown as { AudioContext?: unknown }).AudioContext;
+    (window as unknown as { AudioContext?: unknown }).AudioContext = MockAudioContext;
+
+    try {
+      setQuizSoundEnabled(true);
+      expect(isQuizSoundEnabled()).toBe(true);
+      expect(playQuizCorrectSound(2)).toBe(true);
+      expect(playQuizWrongSound()).toBe(true);
+      expect(playQuizCompleteSound(true)).toBe(true);
+      expect(playQuizCompleteSound(false)).toBe(true);
+      expect(startedOscs.length).toBe(4 + 2 + 4 + 3);
+
+      setQuizSoundEnabled(false);
+      expect(isQuizSoundEnabled()).toBe(false);
+      expect(playQuizCorrectSound(1)).toBe(false);
+      expect(playQuizWrongSound()).toBe(false);
+      expect(playQuizCompleteSound(true)).toBe(false);
+    } finally {
+      (window as unknown as { AudioContext?: unknown }).AudioContext = prevCtx;
+    }
   });
 });

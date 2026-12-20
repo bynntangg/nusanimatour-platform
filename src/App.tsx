@@ -45,22 +45,27 @@ export const AppRoutes: React.FC = () => (
 );
 
 export const App: React.FC = () => {
-  const [introStage, setIntroStage] = useState<'splash' | 'onboarding' | 'ready'>(() => {
-    if (typeof window !== 'undefined' && window.location.search.includes('source=qr')) {
-      return 'ready';
-    }
-    return 'splash';
-  });
+  const [introStage, setIntroStage] = useState<'splash' | 'onboarding' | 'ready'>('splash');
+  const [scanSequence, setScanSequence] = useState(1);
 
   return (
     <BrowserRouter>
-      <AppProvider>
+      <AppProvider
+        isIntroReady={introStage === 'ready'}
+        scanSequence={scanSequence}
+        onRequestScanIntro={() => setIntroStage('splash')}
+      >
         <AppRoutes />
         {introStage === 'splash' && (
           <SplashScreen onComplete={() => setIntroStage('onboarding')} />
         )}
         {introStage === 'onboarding' && (
-          <OnboardingFlow onFinish={() => setIntroStage('ready')} />
+          <OnboardingFlow
+            onFinish={() => {
+              setIntroStage('ready');
+              setScanSequence((n) => n + 1);
+            }}
+          />
         )}
       </AppProvider>
     </BrowserRouter>

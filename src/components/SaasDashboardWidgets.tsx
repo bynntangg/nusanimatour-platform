@@ -136,7 +136,7 @@ export const QuickActionSheet: React.FC<QuickActionSheetProps> = ({ open, onClos
             </span>
             <span>Pindai QR Lokasi</span>
             <span style={{ fontSize: '0.74rem', opacity: 0.78, fontWeight: 500 }}>
-              Video edukasi &amp; 30 QR
+              Animasi edukasi &amp; 30 QR
             </span>
           </Link>
 

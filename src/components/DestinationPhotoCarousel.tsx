@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Image as ImageIcon, Maximize2 } from 'lucide-react';
-import type { Destination, GalleryImage } from '../types/models';
+import type { Destination, GalleryImage, VisitorMemoryUpload } from '../types/models';
 
 const DEFAULT_CAROUSEL_SLOTS = 10;
 
@@ -10,19 +10,40 @@ function createEmptySlots(count: number): GalleryImage[] {
 
 interface DestinationPhotoCarouselProps {
   destination: Destination;
+  visitorPhotos?: VisitorMemoryUpload[];
   onEnlargePhoto: (photo: GalleryImage) => void;
 }
 
 export const DestinationPhotoCarousel: React.FC<DestinationPhotoCarouselProps> = ({
   destination,
+  visitorPhotos = [],
   onEnlargePhoto,
 }) => {
   const slides = useMemo<GalleryImage[]>(() => {
-    if (destination.image_gallery && destination.image_gallery.length > 0) {
-      return destination.image_gallery;
-    }
-    return createEmptySlots(DEFAULT_CAROUSEL_SLOTS);
-  }, [destination.image_gallery]);
+    const base =
+      destination.image_gallery && destination.image_gallery.length > 0
+        ? destination.image_gallery.map((g) => ({ ...g }))
+        : createEmptySlots(DEFAULT_CAROUSEL_SLOTS);
+
+    const imageUploads = visitorPhotos.filter(
+      (u) => u.media_type === 'image' && Boolean(u.data_url),
+    );
+    if (imageUploads.length === 0) return base;
+
+    let uploadIdx = 0;
+    return base.map((slot) => {
+      if (!slot.url?.trim() && uploadIdx < imageUploads.length) {
+        const up = imageUploads[uploadIdx];
+        uploadIdx += 1;
+        return {
+          url: up.data_url,
+          alt: up.caption || `Foto kunjungan ${destination.name}`,
+          caption: up.caption || `${destination.name} (Unggahan Kunjungan)`,
+        };
+      }
+      return slot;
+    });
+  }, [destination.image_gallery, destination.name, visitorPhotos]);
 
   const [activeIndex, setActiveIndex] = useState(0);
 

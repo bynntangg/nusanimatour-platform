@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import {
   Bell,
   Bookmark,
+  Camera,
   CheckCircle2,
   Compass,
   Edit3,
+  RotateCcw,
   Settings,
   Sparkles,
   Trash2,
@@ -44,6 +46,7 @@ export const ProfilePage: React.FC = () => {
     exploredSlugs,
     toggleSavedItem,
     removeLocalReminder,
+    removeVisitorUpload,
     updateProfile,
   } = useApp();
 
@@ -221,6 +224,17 @@ export const ProfilePage: React.FC = () => {
               </div>
             </div>
           </div>
+
+          <div className="row-between" style={{ fontSize: '0.78rem', color: 'rgba(36, 36, 36, 0.78)', marginTop: '0.2rem', flexWrap: 'wrap', gap: '0.4rem' }}>
+            <span>
+              Kuis Lulus: {state.completedQuizzes.length} • Unggahan Kunjungan:{' '}
+              {(state.visitorUploads ?? []).length}
+            </span>
+            <Link to="/pengaturan#privacy-heading" style={{ fontWeight: 700, color: '#242424', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', textDecoration: 'none' }}>
+              <RotateCcw size={12} aria-hidden="true" />
+              Kelola / Reset ke 0
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -363,6 +377,55 @@ export const ProfilePage: React.FC = () => {
           </div>
         </section>
       </div>
+
+      {/* Kenangan Foto & Animasi Kunjungan */}
+      <section className="card" aria-labelledby="profile-uploads-heading">
+        <div className="card-body stack-sm">
+          <div className="row-between">
+            <h2 id="profile-uploads-heading" className="profile-section-heading">
+              <Camera size={17} color="var(--brand-primary)" aria-hidden="true" />
+              Kenangan Kunjungan Diunggah ({(state.visitorUploads ?? []).length})
+            </h2>
+            <Link to="/destinasi" className="btn btn-secondary btn-sm">
+              Jelajahi Destinasi
+            </Link>
+          </div>
+
+          {(state.visitorUploads ?? []).length === 0 ? (
+            <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '0.84rem' }}>
+              Belum ada foto atau animasi kunjungan yang diunggah. Buka detail destinasi setelah berkunjung untuk mengunggah momen perjalanan Anda.
+            </p>
+          ) : (
+            <div className="stack-sm">
+              {(state.visitorUploads ?? []).map((item) => (
+                <div key={item.id} className="profile-list-row">
+                  <div className="profile-list-main">
+                    <Link
+                      to={`/destinasi/${item.destination_slug}`}
+                      className="profile-list-title"
+                    >
+                      {item.destination_name} — {item.caption}
+                    </Link>
+                    <div className="profile-list-meta">
+                      {item.media_type === 'animation' ? 'Animasi' : 'Foto'} •{' '}
+                      {new Date(item.uploaded_at).toLocaleDateString('id-ID')}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    aria-label={`Hapus unggahan ${item.caption}`}
+                    onClick={() => removeVisitorUpload(item.id)}
+                  >
+                    <Trash2 size={13} aria-hidden="true" />
+                    Hapus
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* Modal: Item Tersimpan */}
       {savedModalOpen && (

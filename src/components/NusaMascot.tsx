@@ -67,7 +67,7 @@ const TOUR_STOPS: {
     route: '/explore',
     title: '2. Explore Peta 3D',
     explanation:
-      'Putar dan perbesar Globe 3D Indonesia! Semua 30 nama destinasi langsung tampil di peta—klik marker atau namanya untuk membuka video & info destinasi.',
+      'Putar dan perbesar Globe 3D Indonesia! Semua 30 nama destinasi langsung tampil di peta—klik marker atau namanya untuk membuka animasi & info destinasi.',
     pose: 'pointing',
     poseLabel: 'Menunjuk Peta 3D',
   },
@@ -104,7 +104,7 @@ const QA_TOPICS: QaTopic[] = [
     id: 'qa-qr',
     question: 'Untuk apa QR Code di tiap destinasi?',
     answer:
-      'QR Code menyimpan tautan permanen /destinasi/{slug}. Saat dipindai di lokasi wisata, pengunjung langsung menonton video edukasi animasi (gaya Kok Bisa?) berisi sejarah, demografi, dan informasi tempat tersebut tanpa instal aplikasi.',
+      'QR Code menyimpan tautan permanen /destinasi/{slug}. Saat dipindai di lokasi wisata, pengunjung disambut Loading Screen & Onboarding lalu langsung menyaksikan animasi edukasi layar penuh sebelum masuk ke detail destinasi.',
     pose: 'camera',
     poseLabel: 'Gaya Pemindai QR',
     route: '/qr',
@@ -122,19 +122,19 @@ const QA_TOPICS: QaTopic[] = [
   },
   {
     id: 'qa-media',
-    question: 'Bagaimana cara mengisi foto & video yang masih kosong?',
+    question: 'Bagaimana cara mengisi foto & animasi yang masih kosong?',
     answer:
-      'Saat ini slot video (video_url, thumbnail_url) dan carousel foto (image_gallery) memang dikosongkan. Anda cukup mengisi URL gambar/video masing-masing destinasi pada berkas src/data/destinations.json.',
+      'Anda dapat langsung mengunggah gambar/animasi kunjungan sendiri pada bagian "Unggah Gambar & Animasi Kunjungan" di halaman detail destinasi, atau mengisi berkas bawaan pada src/data/destinations.json.',
     pose: 'reading',
-    poseLabel: 'Membaca Panduan JSON',
+    poseLabel: 'Membaca Panduan Unggahan',
     route: '/destinasi/raja-ampat',
-    routeLabel: 'Lihat Contoh Slot Media',
+    routeLabel: 'Lihat Halaman Detail',
   },
   {
     id: 'qa-quest',
     question: 'Bagaimana cara dapat Medali Digital & naik Peringkat?',
     answer:
-      'Terinspirasi Ke Gunung dan Duolingo: jelajahi destinasi berbeda dan selesaikan kuis 3 soal di halaman destinasi atau tab Quest. Sistem anti-duplikasi otomatis menambah skor XP, membuka medali digital, dan menaikkan peringkat Anda!',
+      'Terinspirasi Ke Gunung dan Duolingo: jelajahi destinasi berbeda dan selesaikan kuis 10 soal di halaman destinasi atau tab Quest. Sistem anti-duplikasi otomatis menambah skor XP, membuka medali digital, dan menaikkan peringkat Anda!',
     pose: 'celebrate',
     poseLabel: 'Selebrasi Skor & Peringkat',
     route: '/quest',
@@ -166,7 +166,7 @@ function getPageGuide(pathname: string): PageGuide {
         },
         {
           title: 'Kenali 4 Pilar Utama',
-          body: 'Website ini menggabungkan Peta 3D berlabel langsung, QR Code per destinasi, pengalaman Video-First, dan gamifikasi Quest.',
+          body: 'Website ini menggabungkan Peta 3D berlabel langsung, QR Code per destinasi, pengalaman Animasi-First, dan gamifikasi Quest.',
           pose: 'pointing',
           poseLabel: 'Menunjuk 4 Pilar',
         },
@@ -208,19 +208,19 @@ function getPageGuide(pathname: string): PageGuide {
   if (pathname.startsWith('/destinasi/')) {
     return {
       heading: 'Panduan Halaman Detail Destinasi',
-      teaser: 'Video pembuka di atas, lalu info, carousel foto & lokasi!',
+      teaser: 'Animasi pembuka di atas, lalu info, unggahan kunjungan & lokasi!',
       steps: [
         {
-          title: 'Bagian 1: Video Pembuka (Slot Siap Isi)',
-          body: 'Konsep video-first menaruh video di paling atas. Saat ini video & thumbnail dikosongkan agar Anda bisa menambahkan file sendiri di destinations.json.',
+          title: 'Bagian 1: Animasi Pembuka (Siap Layar Penuh)',
+          body: 'Saat QR dipindai, animasi terbuka penuh lalu kembali ke halaman detail destinasi ini. Anda juga bisa memutar layar penuh kapan saja.',
           pose: 'camera',
-          poseLabel: 'Menyiapkan Video Pembuka',
+          poseLabel: 'Menyiapkan Animasi Pembuka',
         },
         {
-          title: 'Bagian 2 & 3: Info, QR & Carousel Foto',
-          body: 'Baca sejarah, aktivitas, dan QR Code unik destinasi, lalu geser Carousel Galeri Foto (memuat 10 format slot kosong siap isi).',
+          title: 'Bagian 2 & 3: Kuis, Galeri & Unggahan Kunjungan',
+          body: 'Baca sejarah & budaya, tuntaskan kuis 10 soal, geser Carousel 10 foto, atau unggah gambar/animasi momen kunjungan Anda (+20 XP)!',
           pose: 'reading',
-          poseLabel: 'Membaca Info & Carousel',
+          poseLabel: 'Membaca Info & Mengunggah Momen',
         },
         {
           title: 'Bagian 4 & 5: Lokasi & Terdekat',
@@ -244,7 +244,7 @@ function getPageGuide(pathname: string): PageGuide {
         },
         {
           title: 'Simpan & Buka Detail',
-          body: 'Tekan ikon bookmark untuk menyimpan ke Profile, atau klik "Lihat Destinasi" untuk membuka video pembuka & carousel foto.',
+          body: 'Tekan ikon bookmark untuk menyimpan ke Profile, atau klik "Lihat Destinasi" untuk membuka animasi pembuka & carousel foto.',
           pose: 'pointing',
           poseLabel: 'Membuka Kartu Destinasi',
         },

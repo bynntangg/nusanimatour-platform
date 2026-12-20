@@ -10,19 +10,19 @@ const FAQS = [
   },
   {
     q: 'Apa yang terjadi ketika saya memindai QR Code destinasi atau mengeklik marker/nama destinasi?',
-    a: 'Keduanya mengarah ke halaman detail destinasi yang sama (/destinasi/{slug}), menampilkan Video Pembuka sebagai bagian pertama yang dilihat pengguna, diikuti Informasi Destinasi, Galeri, Lokasi, dan Eksplorasi Lanjutan.',
+    a: 'Saat QR dipindai, aplikasi menampilkan Loading Screen lalu Onboarding sebelum membuka tampilan penuh animasi edukasi. Ketika animasi ditutup, Anda tetap berada di dalam halaman detail destinasi (/destinasi/{slug}) untuk melihat informasi, kuis, unggahan kunjungan, galeri, dan lokasi.',
   },
   {
-    q: 'Mengapa video pembuka dimulai tanpa suara (muted)?',
-    a: 'Browser modern membatasi pemutaran otomatis bersuara. Video pembuka memulai pemutaran otomatis dalam kondisi muted dan menyediakan tombol "Ketuk: Aktifkan Suara" serta fallback poster apabila video gagal dimuat.',
+    q: 'Mengapa animasi pembuka dimulai tanpa suara (muted)?',
+    a: 'Browser modern membatasi pemutaran otomatis bersuara. Animasi pembuka memulai pemutaran otomatis dalam kondisi muted dan menyediakan tombol "Aktifkan Suara" di panel kontrol bawah serta fallback poster apabila animasi gagal dimuat.',
   },
   {
     q: 'Mengapa menggunakan Scan QR di lokasi, bukan fitur scan kamera ke objek/bangunan?',
     a: 'Fitur scan objek/bangunan dibatalkan dalam revisi konsep karena dua kendala utama: (1) membutuhkan koneksi internet stabil untuk sinkronisasi dengan Google Maps padahal banyak lokasi wisata terbatas sinyal, dan (2) membutuhkan database visual sangat besar agar sistem tidak salah mengenali objek mirip seperti membedakan antar-candi.',
   },
   {
-    q: 'Apa isi video edukasi ketika kode QR dipindai di tempat wisata?',
-    a: 'Video edukasi dirancang berkonsep animasi informatif (bergaya kanal Kok Bisa?) yang memaparkan sejarah, demografi masyarakat lokal, serta informasi penting seputar tempat wisata tersebut, disertai kuis dan sistem misi ala Ke Gunung dan Duolingo.',
+    q: 'Apa isi animasi edukasi ketika kode QR dipindai di tempat wisata?',
+    a: 'Animasi edukasi dirancang berkonsep informatif yang memaparkan sejarah, demografi masyarakat lokal, serta informasi penting seputar tempat wisata tersebut, disertai kuis 10 soal dan sistem misi ala Ke Gunung dan Duolingo.',
   },
   {
     q: 'Bagaimana sistem QUEST menghitung aktivitas eksplorasi?',
@@ -71,12 +71,12 @@ export const HelpPage: React.FC = () => {
               </li>
               <li>
                 <strong>QR URL Permanen:</strong> Setiap QR menyimpan URL{' '}
-                <code>/destinasi/{'{slug}'}</code> (bukan file video) sehingga konten
+                <code>/destinasi/{'{slug}'}</code> (bukan berkas statis) sehingga konten
                 dapat diperbarui tanpa mencetak ulang QR.
               </li>
               <li>
-                <strong>Video-First + Fallback:</strong> Video tampil pertama dengan
-                poster cadangan jika koneksi bermasalah.
+                <strong>Animasi-First + Fallback:</strong> Animasi tampil pertama dalam layar penuh
+                saat pemindaian QR dan dilengkapi poster cadangan jika koneksi bermasalah.
               </li>
               <li>
                 <strong>Inklusivitas:</strong> Daftar destinasi alternatif, kontrol

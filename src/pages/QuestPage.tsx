@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Award,
   CheckCircle2,
   Compass,
+  Play,
   Sparkles,
   Trophy,
   X,
@@ -26,6 +27,7 @@ export const QuestPage: React.FC = () => {
   const { state, levelInfo, badgeEvaluations, exploredSlugs } = useApp();
   const [selectedQuizSlug, setSelectedQuizSlug] = useState(DESTINATIONS[0]?.slug ?? 'danau-toba');
   const [quizModalOpen, setQuizModalOpen] = useState(false);
+  const quizModalCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!quizModalOpen) return undefined;
@@ -36,11 +38,37 @@ export const QuestPage: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [quizModalOpen]);
 
+  const scrollQuizModalTop = () => {
+    const el = quizModalCardRef.current;
+    if (!el) return;
+    if (typeof el.scrollTo === 'function') {
+      el.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      el.scrollTop = 0;
+    }
+  };
+
   const selectedQuizDest = useMemo(
     () =>
       DESTINATIONS.find((d) => d.slug === selectedQuizSlug) ?? DESTINATIONS[0],
     [selectedQuizSlug],
   );
+
+  const completedQuizSet = useMemo(
+    () => new Set(state.completedQuizzes),
+    [state.completedQuizzes],
+  );
+  const isSelectedQuizPassed = Boolean(
+    selectedQuizDest && completedQuizSet.has(selectedQuizDest.slug),
+  );
+  const quizArenaPct = Math.round(
+    (state.completedQuizzes.length / Math.max(1, DESTINATIONS.length)) * 100,
+  );
+  const quickArenaDestinations = useMemo(() => {
+    const pending = DESTINATIONS.filter((d) => !completedQuizSet.has(d.slug));
+    const passed = DESTINATIONS.filter((d) => completedQuizSet.has(d.slug));
+    return [...pending, ...passed].slice(0, 6);
+  }, [completedQuizSet]);
 
   const completedQuestsCount = useMemo(
     () =>
@@ -145,6 +173,89 @@ export const QuestPage: React.FC = () => {
                 style={{ width: `${levelInfo.progressPercent}%` }}
               />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Arena Kuis Edukasi Destinasi */}
+      <section className="card quest-arena-card" aria-labelledby="quest-arena-heading">
+        <div className="card-body stack-sm">
+          <div className="quest-arena-head">
+            <div style={{ minWidth: 0 }}>
+              <h2 id="quest-arena-heading" className="quest-arena-title">
+                Arena Kuis Edukasi ({state.completedQuizzes.length}/{DESTINATIONS.length} Lulus)
+              </h2>
+              <p className="quest-arena-subtitle">
+                Min. 6/10 benar (+60 XP/destinasi) • Lulus 3 kuis buka Medali Juara Kuis.
+              </p>
+            </div>
+            <span className="badge badge-brand badge-singleline">
+              {state.completedQuizzes.length * 60} XP
+            </span>
+          </div>
+
+          <div className="quest-arena-progress">
+            <div className="row-between" style={{ fontSize: '0.76rem', marginBottom: '0.24rem' }}>
+              <span style={{ color: 'var(--text-muted)' }}>Progres Arena</span>
+              <strong>
+                {state.completedQuizzes.length} / {DESTINATIONS.length} ({quizArenaPct}%)
+              </strong>
+            </div>
+            <div className="progress-track" aria-hidden="true">
+              <div className="progress-fill" style={{ width: `${quizArenaPct}%` }} />
+            </div>
+          </div>
+
+          <div className="quest-arena-quick-strip" role="group" aria-label="Pilih cepat destinasi kuis">
+            {quickArenaDestinations.map((dest) => {
+              const passed = completedQuizSet.has(dest.slug);
+              const active = selectedQuizSlug === dest.slug;
+              return (
+                <button
+                  key={dest.slug}
+                  type="button"
+                  className={`quest-arena-chip ${active ? 'active' : ''} ${passed ? 'is-passed' : ''}`}
+                  aria-pressed={active}
+                  onClick={() => setSelectedQuizSlug(dest.slug)}
+                >
+                  <span className="quest-arena-chip-name">{dest.name}</span>
+                  {passed && (
+                    <span className="quest-arena-chip-check" aria-label="Lulus">
+                      ✓
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="quest-arena-launcher">
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <label htmlFor="quest-arena-select" className="sr-only">
+                Pilih destinasi Arena Kuis
+              </label>
+              <select
+                id="quest-arena-select"
+                className="select"
+                aria-label="Pilih destinasi Arena Kuis"
+                value={selectedQuizSlug}
+                onChange={(e) => setSelectedQuizSlug(e.target.value)}
+              >
+                {DESTINATIONS.map((d) => (
+                  <option key={d.slug} value={d.slug}>
+                    {d.name} ({d.province}){completedQuizSet.has(d.slug) ? ' — ✓ Lulus' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary quest-arena-start-btn"
+              onClick={() => setQuizModalOpen(true)}
+            >
+              <Play size={15} aria-hidden="true" />
+              {isSelectedQuizPassed ? `Ulangi Kuis ${selectedQuizDest?.name}` : `Mulai Kuis • ${selectedQuizDest?.name}`}
+            </button>
           </div>
         </div>
       </section>
@@ -287,19 +398,17 @@ export const QuestPage: React.FC = () => {
           }}
         >
           <div
-            className="modal-card stack-md"
+            ref={quizModalCardRef}
+            className="modal-card stack-sm"
             role="dialog"
             aria-modal="true"
             aria-labelledby="quest-quiz-modal-title"
           >
-            <div className="row-between">
-              <div>
-                <h2 id="quest-quiz-modal-title" style={{ margin: 0, fontSize: '1.15rem' }}>
+            <div className="row-between" style={{ gap: '0.5rem', flexWrap: 'nowrap' }}>
+              <div style={{ minWidth: 0 }}>
+                <h2 id="quest-quiz-modal-title" style={{ margin: 0, fontSize: '1.04rem', lineHeight: 1.25 }}>
                   Arena Kuis Edukasi (+60 XP)
                 </h2>
-                <p style={{ margin: '0.15rem 0 0', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                  Pilih destinasi untuk menjawab 10 soal sejarah, budaya &amp; wawasan wisata.
-                </p>
               </div>
               <button
                 type="button"
@@ -311,21 +420,36 @@ export const QuestPage: React.FC = () => {
               </button>
             </div>
 
-            <select
-              className="select"
-              aria-label="Pilih destinasi untuk kuis"
-              value={selectedQuizSlug}
-              onChange={(e) => setSelectedQuizSlug(e.target.value)}
-            >
-              {DESTINATIONS.map((d) => (
-                <option key={d.slug} value={d.slug}>
-                  {d.name} ({d.province})
-                </option>
-              ))}
-            </select>
+            <div className="quest-modal-picker-bar">
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <select
+                  className="select"
+                  aria-label="Pilih destinasi untuk kuis"
+                  value={selectedQuizSlug}
+                  onChange={(e) => {
+                    setSelectedQuizSlug(e.target.value);
+                    scrollQuizModalTop();
+                  }}
+                >
+                  {DESTINATIONS.map((d) => (
+                    <option key={d.slug} value={d.slug}>
+                      {d.name} ({d.province}){completedQuizSet.has(d.slug) ? ' — ✓ Lulus' : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <span className={`badge badge-singleline ${isSelectedQuizPassed ? 'badge-success' : 'badge-neutral'}`}>
+                {isSelectedQuizPassed ? '✓ Lulus' : 'Min. 6/10 Benar'}
+              </span>
+            </div>
 
             {selectedQuizDest && (
-              <DestinationQuizCard destination={selectedQuizDest} hideQuestLink />
+              <DestinationQuizCard
+                destination={selectedQuizDest}
+                hideQuestLink
+                variant="embedded"
+                onStepChange={scrollQuizModalTop}
+              />
             )}
           </div>
         </div>

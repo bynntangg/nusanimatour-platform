@@ -50,7 +50,7 @@ export const DestinationsPage: React.FC = () => {
         showArt={false}
         badgeText="Katalog • 6 Wilayah"
         title={`Daftar Destinasi Nusantara (${DESTINATIONS.length})`}
-        description="30 destinasi unggulan Sabang sampai Merauke dengan video edukasi & QR Code."
+        description="30 destinasi unggulan Sabang sampai Merauke dengan animasi edukasi & QR Code."
       >
         <div className="chip-row hero-compact-actions">
           <Link to="/explore" className="btn btn-gold btn-sm hero-compact-btn" aria-label="Buka Peta Globe 3D">

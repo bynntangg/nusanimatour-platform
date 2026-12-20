@@ -262,6 +262,21 @@ export interface LocalReminder {
   createdAt: string;
 }
 
+export interface VisitorMemoryUpload {
+  id: string;
+  user_id: string;
+  destination_slug: string;
+  destination_name: string;
+  media_type: 'image' | 'animation';
+  file_name: string;
+  mime_type: string;
+  data_url: string;
+  persisted_locally: boolean;
+  caption: string;
+  visit_source: ExplorationSource;
+  uploaded_at: string;
+}
+
 export interface LevelThreshold {
   level: number;
   minXp: number;
@@ -278,4 +293,5 @@ export interface AppProgressState {
   completedQuizzes: string[];
   savedItems: SavedItem[];
   reminders: LocalReminder[];
+  visitorUploads: VisitorMemoryUpload[];
 }

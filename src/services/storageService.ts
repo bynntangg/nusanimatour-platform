@@ -1,7 +1,7 @@
 import type { AppProgressState, UserPreferences } from '../types/models';
 
-export const STORAGE_KEY = 'nusanimatour_prototype_v2';
-export const CURRENT_SCHEMA_VERSION = 2;
+export const STORAGE_KEY = 'nusanimatour_v4_clean';
+export const CURRENT_SCHEMA_VERSION = 4;
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
   language: 'id',
@@ -9,8 +9,8 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   contrast: 'standard',
   reducedMotion: 'system',
   audioNarration: false,
-  captionsEnabled: true,
-  transcriptExpanded: true,
+  captionsEnabled: false,
+  transcriptExpanded: false,
   notificationsEnabled: true,
   simulateOfflineMedia: false,
 };
@@ -19,7 +19,7 @@ export function createDefaultState(): AppProgressState {
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     user: {
-      id: 'explorer-demo-01',
+      id: 'explorer-01',
       name: 'Penjelajah Nusantara',
       email: 'penjelajah@nusanimatour.id',
       avatar: 'nakhoda-samudra',
@@ -34,6 +34,7 @@ export function createDefaultState(): AppProgressState {
     completedQuizzes: [],
     savedItems: [],
     reminders: [],
+    visitorUploads: [],
   };
 }
 
@@ -42,6 +43,17 @@ export function loadProgressState(): AppProgressState {
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
       return fallback;
+    }
+    // Clear all legacy NUSANIMATOUR storage keys so the platform starts strictly from 0
+    for (let i = window.localStorage.length - 1; i >= 0; i -= 1) {
+      const k = window.localStorage.key(i);
+      if (k && k !== STORAGE_KEY && k.startsWith('nusanimatour')) {
+        try {
+          window.localStorage.removeItem(k);
+        } catch {
+          // Ignore storage cleanup errors safely
+        }
+      }
     }
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
@@ -73,6 +85,9 @@ export function loadProgressState(): AppProgressState {
         : [],
       savedItems: Array.isArray(parsed.savedItems) ? parsed.savedItems : [],
       reminders: Array.isArray(parsed.reminders) ? parsed.reminders : [],
+      visitorUploads: Array.isArray(parsed.visitorUploads)
+        ? parsed.visitorUploads.filter((u) => u && u.persisted_locally !== false)
+        : [],
     };
   } catch {
     return fallback;
@@ -82,7 +97,13 @@ export function loadProgressState(): AppProgressState {
 export function saveProgressState(state: AppProgressState): void {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return;
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const persistable: AppProgressState = {
+      ...state,
+      visitorUploads: (state.visitorUploads ?? []).filter(
+        (u) => u.persisted_locally !== false,
+      ),
+    };
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(persistable));
   } catch {
     // Ignore storage quota or private mode errors safely
   }

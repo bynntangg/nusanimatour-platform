@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AppProgressState,
   Badge,
@@ -7,6 +7,7 @@ import type {
   LocalReminder,
   SavedItemType,
   UserPreferences,
+  VisitorMemoryUpload,
 } from '../types/models';
 import {
   BADGES,
@@ -38,11 +39,18 @@ interface AppContextValue {
   badgeEvaluations: BadgeEvaluation[];
   exploredSlugs: string[];
   toasts: BadgeToast[];
+  isIntroReady: boolean;
+  scanSequence: number;
+  requestScanIntro: () => void;
   dismissToast: (id: string) => void;
   recordExploration: (destination: Destination, source: ExplorationSource) => void;
   completeDestinationQuiz: (
     destinationSlug: string,
   ) => { xpAwarded: number; alreadyCompleted: boolean };
+  addVisitorUpload: (
+    payload: Omit<VisitorMemoryUpload, 'id' | 'user_id' | 'uploaded_at'>,
+  ) => { upload: VisitorMemoryUpload; xpAwarded: number };
+  removeVisitorUpload: (uploadId: string) => void;
   isItemSaved: (itemType: SavedItemType, itemSlug: string) => boolean;
   toggleSavedItem: (itemType: SavedItemType, itemSlug: string) => boolean;
   addLocalReminder: (
@@ -59,13 +67,54 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+interface AppProviderProps {
+  children: React.ReactNode;
+  isIntroReady?: boolean;
+  scanSequence?: number;
+  onRequestScanIntro?: () => void;
+}
+
+export const AppProvider: React.FC<AppProviderProps> = ({
+  children,
+  isIntroReady = true,
+  scanSequence = 1,
+  onRequestScanIntro,
+}) => {
   const [state, setState] = useState<AppProgressState>(() => loadProgressState());
   const [toasts, setToasts] = useState<BadgeToast[]>([]);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const seenBadgeIdsRef = useRef<Set<string>>(
+    new Set(state.unlockedBadges.map((ub) => ub.badge_id)),
+  );
+
+  const requestScanIntro = useCallback(() => {
+    onRequestScanIntro?.();
+  }, [onRequestScanIntro]);
 
   useEffect(() => {
     saveProgressState(state);
   }, [state]);
+
+  useEffect(() => {
+    const currentIds = new Set(state.unlockedBadges.map((ub) => ub.badge_id));
+    const newlyUnlockedBadges = state.unlockedBadges
+      .filter((ub) => !seenBadgeIdsRef.current.has(ub.badge_id))
+      .map((ub) => BADGES.find((b) => b.id === ub.badge_id))
+      .filter((b): b is Badge => Boolean(b));
+
+    seenBadgeIdsRef.current = currentIds;
+
+    if (newlyUnlockedBadges.length > 0) {
+      setToasts((prev) => [
+        ...prev,
+        ...newlyUnlockedBadges.map((badge) => ({
+          id: `${badge.id}-${Date.now()}`,
+          badge,
+        })),
+      ]);
+    }
+  }, [state.unlockedBadges]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -80,10 +129,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setToasts((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
+  /** Shared transition helper that syncs quest progress, level thresholds, and newly earned badges */
+  const applyProgressTransition = useCallback(
+    (draft: AppProgressState, baseXpAwarded = 0) => {
+      const questSync = syncQuestsFromExplorations(draft, QUESTS, DESTINATIONS);
+      const xpAwarded = baseXpAwarded + questSync.xpGainedNow;
+      const totalXp = draft.user.total_xp + xpAwarded;
+      const levelCalc = calculateLevelInfo(totalXp, LEVEL_THRESHOLDS);
+
+      const withQuests: AppProgressState = {
+        ...draft,
+        user: {
+          ...draft.user,
+          total_xp: totalXp,
+          level: levelCalc.level,
+          title: levelCalc.title,
+        },
+        userQuests: questSync.userQuests,
+      };
+
+      const badgeRes = evaluateBadges(withQuests, QUESTS, DESTINATIONS, BADGES);
+      return {
+        xpAwarded,
+        nextState: {
+          ...withQuests,
+          unlockedBadges: [...withQuests.unlockedBadges, ...badgeRes.newlyUnlocked],
+        },
+      };
+    },
+    [],
+  );
+
   const recordExploration = useCallback(
     (destination: Destination, source: ExplorationSource) => {
-      let unlockedNow: Badge[] = [];
-
       setState((prev) => {
         // Anti-duplication rule (PRD 18.2 #8): do not record duplicate exploration for same destination slug
         const alreadyExplored = prev.explorations.some(
@@ -105,114 +183,49 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           ...prev.explorations,
         ];
 
-        const draft: AppProgressState = {
-          ...prev,
-          explorations: nextExplorations,
-        };
-
-        // Sync Quest progression and award quest XP once
-        const questSync = syncQuestsFromExplorations(draft, QUESTS, DESTINATIONS);
-        const totalXp = draft.user.total_xp + questSync.xpGainedNow;
-        const levelCalc = calculateLevelInfo(totalXp, LEVEL_THRESHOLDS);
-
-        const withQuests: AppProgressState = {
-          ...draft,
-          user: {
-            ...draft.user,
-            total_xp: totalXp,
-            level: levelCalc.level,
-            title: levelCalc.title,
-          },
-          userQuests: questSync.userQuests,
-        };
-
-        const badgeRes = evaluateBadges(withQuests, QUESTS, DESTINATIONS, BADGES);
-        if (badgeRes.newlyUnlocked.length > 0) {
-          unlockedNow = badgeRes.newlyUnlocked
-            .map((ub) => BADGES.find((b) => b.id === ub.badge_id))
-            .filter((b): b is Badge => Boolean(b));
-        }
-
-        return {
-          ...withQuests,
-          unlockedBadges: [...withQuests.unlockedBadges, ...badgeRes.newlyUnlocked],
-        };
+        const result = applyProgressTransition(
+          { ...prev, explorations: nextExplorations },
+          0,
+        );
+        return result.nextState;
       });
-
-      if (unlockedNow.length > 0) {
-        setToasts((prev) => [
-          ...prev,
-          ...unlockedNow.map((badge) => ({
-            id: `${badge.id}-${Date.now()}`,
-            badge,
-          })),
-        ]);
-      }
     },
-    [],
+    [applyProgressTransition],
   );
 
-  const completeDestinationQuiz = useCallback((destinationSlug: string) => {
-    if (state.completedQuizzes.includes(destinationSlug)) {
-      return { xpAwarded: 0, alreadyCompleted: true };
-    }
-
-    const baseQuizXp = 60;
-    let totalAwarded = baseQuizXp;
-    let unlockedNow: Badge[] = [];
-
-    setState((prev) => {
-      if (prev.completedQuizzes.includes(destinationSlug)) {
-        totalAwarded = 0;
-        return prev;
+  const completeDestinationQuiz = useCallback(
+    (destinationSlug: string) => {
+      const current = stateRef.current;
+      if (current.completedQuizzes.includes(destinationSlug)) {
+        return { xpAwarded: 0, alreadyCompleted: true };
       }
 
-      const draft: AppProgressState = {
-        ...prev,
-        completedQuizzes: [...prev.completedQuizzes, destinationSlug],
-      };
-
-      const questSync = syncQuestsFromExplorations(draft, QUESTS, DESTINATIONS);
-      totalAwarded = baseQuizXp + questSync.xpGainedNow;
-      const totalXp = draft.user.total_xp + totalAwarded;
-      const levelCalc = calculateLevelInfo(totalXp, LEVEL_THRESHOLDS);
-
-      const withQuests: AppProgressState = {
-        ...draft,
-        user: {
-          ...draft.user,
-          total_xp: totalXp,
-          level: levelCalc.level,
-          title: levelCalc.title,
+      const baseQuizXp = 60;
+      const computed = applyProgressTransition(
+        {
+          ...current,
+          completedQuizzes: [...current.completedQuizzes, destinationSlug],
         },
-        userQuests: questSync.userQuests,
-      };
+        baseQuizXp,
+      );
 
-      const badgeRes = evaluateBadges(withQuests, QUESTS, DESTINATIONS, BADGES);
-      if (badgeRes.newlyUnlocked.length > 0) {
-        unlockedNow = badgeRes.newlyUnlocked
-          .map((ub) => BADGES.find((b) => b.id === ub.badge_id))
-          .filter((b): b is Badge => Boolean(b));
-      }
+      setState((prev) => {
+        if (prev.completedQuizzes.includes(destinationSlug)) {
+          return prev;
+        }
+        return applyProgressTransition(
+          {
+            ...prev,
+            completedQuizzes: [...prev.completedQuizzes, destinationSlug],
+          },
+          baseQuizXp,
+        ).nextState;
+      });
 
-      return {
-        ...withQuests,
-        unlockedBadges: [...withQuests.unlockedBadges, ...badgeRes.newlyUnlocked],
-      };
-    });
-
-    if (unlockedNow.length > 0) {
-      setToasts((prev) => [
-        ...prev,
-        ...unlockedNow.map((badge) => ({
-          id: `${badge.id}-${Date.now()}`,
-          badge,
-        })),
-      ]);
-    }
-
-    return { xpAwarded: totalAwarded, alreadyCompleted: false };
-  }, [state.completedQuizzes]);
+      return { xpAwarded: computed.xpAwarded, alreadyCompleted: false };
+    },
+    [applyProgressTransition],
+  );
 
   const isItemSaved = useCallback(
     (itemType: SavedItemType, itemSlug: string) =>
@@ -314,11 +327,74 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }));
   }, []);
 
+  const addVisitorUpload = useCallback(
+    (payload: Omit<VisitorMemoryUpload, 'id' | 'user_id' | 'uploaded_at'>) => {
+      const firstUploadForDest = !(state.visitorUploads ?? []).some(
+        (u) => u.destination_slug === payload.destination_slug,
+      );
+      const xpAwarded = firstUploadForDest ? 20 : 0;
+      const newUpload: VisitorMemoryUpload = {
+        ...payload,
+        id: `upl-${payload.destination_slug}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        user_id: state.user.id,
+        uploaded_at: new Date().toISOString(),
+      };
+
+      setState((prev) => {
+        const alreadyHadForDest = (prev.visitorUploads ?? []).some(
+          (u) => u.destination_slug === payload.destination_slug,
+        );
+        const gained = alreadyHadForDest ? 0 : 20;
+        const totalXp = prev.user.total_xp + gained;
+        const levelCalc = calculateLevelInfo(totalXp, LEVEL_THRESHOLDS);
+        return {
+          ...prev,
+          user: {
+            ...prev.user,
+            total_xp: totalXp,
+            level: levelCalc.level,
+            title: levelCalc.title,
+          },
+          visitorUploads: [newUpload, ...(prev.visitorUploads ?? [])],
+        };
+      });
+
+      return { upload: newUpload, xpAwarded };
+    },
+    [state.visitorUploads, state.user.id],
+  );
+
+  const removeVisitorUpload = useCallback((uploadId: string) => {
+    setState((prev) => {
+      const target = (prev.visitorUploads ?? []).find((u) => u.id === uploadId);
+      if (target && !target.persisted_locally && target.data_url.startsWith('blob:')) {
+        try {
+          URL.revokeObjectURL(target.data_url);
+        } catch {
+          // Ignore object URL revoke failure
+        }
+      }
+      return {
+        ...prev,
+        visitorUploads: (prev.visitorUploads ?? []).filter((u) => u.id !== uploadId),
+      };
+    });
+  }, []);
+
   const resetDemoProgress = useCallback(() => {
+    (state.visitorUploads ?? []).forEach((u) => {
+      if (!u.persisted_locally && u.data_url.startsWith('blob:')) {
+        try {
+          URL.revokeObjectURL(u.data_url);
+        } catch {
+          // Ignore object URL revoke failure
+        }
+      }
+    });
     const fresh = clearProgressState();
     setState(fresh);
     setToasts([]);
-  }, []);
+  }, [state.visitorUploads]);
 
   const levelInfo = useMemo(
     () => calculateLevelInfo(state.user.total_xp, LEVEL_THRESHOLDS),
@@ -342,9 +418,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       badgeEvaluations,
       exploredSlugs,
       toasts,
+      isIntroReady,
+      scanSequence,
+      requestScanIntro,
       dismissToast,
       recordExploration,
       completeDestinationQuiz,
+      addVisitorUpload,
+      removeVisitorUpload,
       isItemSaved,
       toggleSavedItem,
       addLocalReminder,
@@ -359,9 +440,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       badgeEvaluations,
       exploredSlugs,
       toasts,
+      isIntroReady,
+      scanSequence,
+      requestScanIntro,
       dismissToast,
       recordExploration,
       completeDestinationQuiz,
+      addVisitorUpload,
+      removeVisitorUpload,
       isItemSaved,
       toggleSavedItem,
       addLocalReminder,

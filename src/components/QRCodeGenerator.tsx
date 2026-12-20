@@ -2,17 +2,21 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Download, QrCode, ExternalLink } from 'lucide-react';
 import type { Destination } from '../types/models';
+import { useApp } from '../context/AppContext';
 import { generateQrSvgString } from '../utils/qrMatrix';
 
 interface QRCodeGeneratorProps {
   destination: Destination;
   compact?: boolean;
+  onScanTrigger?: () => void;
 }
 
 const QRCodeGeneratorComponent: React.FC<QRCodeGeneratorProps> = ({
   destination,
   compact = false,
+  onScanTrigger,
 }) => {
+  const { requestScanIntro } = useApp();
   const originUrl =
     typeof window !== 'undefined' && window.location.origin
       ? `${window.location.origin}/destinasi/${destination.slug}?source=qr`
@@ -80,6 +84,10 @@ const QRCodeGeneratorComponent: React.FC<QRCodeGeneratorProps> = ({
               <Link
                 to={`/destinasi/${destination.slug}?source=qr`}
                 className="btn btn-primary btn-sm hero-compact-btn"
+                onClick={() => {
+                  onScanTrigger?.();
+                  requestScanIntro();
+                }}
               >
                 <ExternalLink size={13} aria-hidden="true" />
                 Simulasi Pindai QR

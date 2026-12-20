@@ -45,7 +45,7 @@ function getHeaderMeta(pathname: string): { title: string; subtitle: string; isS
     return { title: 'Destinasi', subtitle: 'Katalog 6 Wilayah Kepulauan', isSubPage: false };
   }
   if (pathname.startsWith('/destinasi/')) {
-    return { title: 'Detail Destinasi', subtitle: 'Video Edukasi & Kuis QR', isSubPage: true };
+    return { title: 'Detail Destinasi', subtitle: 'Animasi Edukasi & Kuis QR', isSubPage: true };
   }
   if (pathname.startsWith('/quest') || pathname.startsWith('/misi')) {
     return { title: 'Quest & Medali', subtitle: 'Tantangan Kuis & Peringkat', isSubPage: false };
@@ -133,7 +133,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Desktop Left Sidebar Navigation (min-width: 1024px) */}
       <aside className="desktop-sidebar" aria-label="Sidebar Navigasi NUSANIMATOUR">
         <Link to="/" className="sidebar-brand" aria-label="Beranda NUSANIMATOUR">
-          <img src="/favicon.svg" alt="" className="brand-logo" aria-hidden="true" />
+          <img src="/logo.png" alt="Logo NUSANIMATOUR" className="brand-logo" />
           <div className="brand-text">
             <span className="brand-name">NUSANIMATOUR</span>
             <span className="brand-tagline">{t(lang, 'brandTagline')}</span>
@@ -277,6 +277,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
             {/* Mobile Centered Page Title */}
             <div className="mobile-header-title-wrap">
+              <img
+                src="/logo.png"
+                alt=""
+                width={22}
+                height={22}
+                className="mobile-header-logo"
+                aria-hidden="true"
+              />
               <span className="mobile-header-title">{headerMeta.title}</span>
             </div>
 
@@ -480,7 +488,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           >
             <div className="row-between">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
-                <img src="/favicon.svg" alt="" width={28} height={28} aria-hidden="true" />
+                <img
+                  src="/logo.png"
+                  alt=""
+                  width={30}
+                  height={30}
+                  style={{ borderRadius: '999px', objectFit: 'cover', flexShrink: 0 }}
+                  aria-hidden="true"
+                />
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '0.96rem' }}>
                     NUSANIMATOUR

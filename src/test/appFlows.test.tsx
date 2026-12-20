@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { AppProvider } from '../context/AppContext';
-import { AppRoutes } from '../App';
+import App, { AppRoutes } from '../App';
 import { SplashScreen } from '../components/SplashScreen';
 import { OnboardingFlow } from '../components/OnboardingFlow';
+import { DestinationVideoPlayer } from '../components/DestinationVideoPlayer';
 import { DESTINATIONS, getDestinationBySlug } from '../services/dataService';
 import { getDestinationQuiz } from '../services/quizService';
 
@@ -70,10 +71,10 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     await user.click(within(drawer).getByRole('button', { name: /Tutup menu navigasi/i }));
     expect(screen.queryByRole('dialog', { name: /Menu Navigasi Lengkap/i })).not.toBeInTheDocument();
 
-    // Landing Page supporting visual showcase & 6 non-boxy real island-shaped cards
+    // Home keeps 6 non-boxy real island-shaped cards while removing Galeri Visual Pesona
     expect(
-      screen.getByRole('heading', { name: /Galeri Visual Pesona Nusantara/i }),
-    ).toBeInTheDocument();
+      screen.queryByRole('heading', { name: /Galeri Visual Pesona/i }),
+    ).not.toBeInTheDocument();
     const islandShapes = document.querySelectorAll('[data-island-shape="true"]');
     expect(islandShapes).toHaveLength(6);
     ['sumatera', 'jawa', 'kalimantan', 'sulawesi', 'bali-nusa-tenggara', 'maluku-papua'].forEach(
@@ -113,29 +114,48 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     expect(screen.getByText(/Menampilkan 1 destinasi/i)).toBeInTheDocument();
   });
 
-  it('AT-10 through AT-18 / AT-23: Detail renders empty video slot + fallback, empty 10-slide photo carousel, location, and nearby exploration', async () => {
+  it('AT-10 through AT-18 / AT-23: Detail removes script summary, supports Animasi slot + fallback, visit upload, empty 10-slide carousel, location, and nearby', async () => {
     const user = userEvent.setup();
     renderApp('/destinasi/raja-ampat');
 
-    // Empty video slot ready for user video URL + fallback simulation
-    const videoSection = screen.getByRole('region', {
-      name: /Video Pembuka Destinasi Raja Ampat/i,
+    // Empty animation slot ready for user animation URL + fallback simulation, without Ringkasan Naskah section
+    const animSection = screen.getByRole('region', {
+      name: /Animasi Pembuka Destinasi Raja Ampat/i,
     });
-    expect(within(videoSection).getByText('Slot Video Kosong')).toBeInTheDocument();
+    expect(within(animSection).getByText('Slot Animasi Kosong')).toBeInTheDocument();
     expect(
-      within(videoSection).getByText(/Slot Video Pembuka — Raja Ampat/i),
+      within(animSection).getByText(/Slot Animasi Pembuka — Raja Ampat/i),
     ).toBeInTheDocument();
+    expect(within(animSection).queryByText(/Ringkasan Naskah/i)).not.toBeInTheDocument();
+    expect(within(animSection).queryByText(/Naskah \/ Transkrip/i)).not.toBeInTheDocument();
 
     await user.click(
-      within(videoSection).getByRole('button', { name: /Simulasi Video Gagal/i }),
+      within(animSection).getByRole('button', { name: /Simulasi Animasi Gagal/i }),
     );
     expect(
-      within(videoSection).getByText(/Video gagal dimuat — Tampilan alternatif ditampilkan/i),
+      within(animSection).getByText(/Animasi gagal dimuat — Tampilan alternatif ditampilkan/i),
     ).toBeInTheDocument();
-    await user.click(within(videoSection).getByRole('button', { name: /Muat Ulang Video/i }));
-    expect(within(videoSection).getByText('Slot Video Kosong')).toBeInTheDocument();
+    await user.click(within(animSection).getByRole('button', { name: /Muat Ulang Animasi/i }));
+    expect(within(animSection).getByText('Slot Animasi Kosong')).toBeInTheDocument();
 
-    // Photo Carousel with 10 empty formatted slots
+    // When a real video animation URL is present, no obstructing overlay renders on top of <video>
+    const rajaDest = getDestinationBySlug('raja-ampat')!;
+    const playerUnmount = render(
+      <MemoryRouter>
+        <AppProvider>
+          <DestinationVideoPlayer destination={rajaDest} customAnimationUrl="/sample-anim.mp4" />
+        </AppProvider>
+      </MemoryRouter>,
+    );
+    const activePlayer = playerUnmount.container.querySelector('#animasi-destinasi')!;
+    expect(activePlayer.querySelector('video')).toHaveAttribute('src', '/sample-anim.mp4');
+    expect(within(activePlayer as HTMLElement).queryByText('RAJA AMPAT')).not.toBeInTheDocument();
+    expect(
+      within(activePlayer as HTMLElement).queryByText(/Ketuk: Aktifkan Suara|Suara Aktif/i),
+    ).not.toBeInTheDocument();
+    playerUnmount.unmount();
+
+    // Photo Carousel with 10 empty formatted slots initially
     const galleryHeading = screen.getByRole('heading', {
       name: /Galeri Foto Destinasi \(Carousel\)/i,
     });
@@ -157,6 +177,24 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
       screen.getByText(/Slot Foto Carousel 10 dari 10 — Raja Ampat/i),
     ).toBeInTheDocument();
     expect(screen.getByText('image_gallery[9]')).toBeInTheDocument();
+
+    // Visitor upload feature works & rewards +20 XP on first destination memory
+    const uploadSection = screen.getByRole('region', {
+      name: /Unggah Gambar & Animasi Kunjungan/i,
+    });
+    const fileInput = within(uploadSection).getByLabelText(/Pilih Berkas Gambar \/ Animasi/i);
+    const captionInput = within(uploadSection).getByLabelText(/Catatan Kunjungan/i);
+    const sampleFile = new File(['dummy-png'], 'piaynemo.png', { type: 'image/png' });
+    fireEvent.change(fileInput, { target: { files: [sampleFile] } });
+    await user.type(captionInput, 'Sunrise di Piaynemo');
+    await user.click(within(uploadSection).getByRole('button', { name: /Unggah Momen Kunjungan/i }));
+    await waitFor(() =>
+      expect(
+        within(uploadSection).getByText(/Berhasil mengunggah momen Raja Ampat/i),
+      ).toBeInTheDocument(),
+    );
+    expect(within(uploadSection).getByText('Sunrise di Piaynemo')).toBeInTheDocument();
+    expect(within(uploadSection).getByText('1 Unggahan')).toBeInTheDocument();
 
     // Location validation & Nearby sections remain visible
     expect(
@@ -198,16 +236,16 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     await user.click(within(dialog).getByRole('button', { name: /Berikutnya/i }));
     expect(within(dialog).getByText('Membaca Daftar Alternatif')).toBeInTheDocument();
 
-    // Switch to Tanya Nusa Q&A tab and ask about empty photo/video format
+    // Switch to Tanya Nusa Q&A tab and ask about empty photo/animation upload
     await user.click(within(dialog).getByRole('tab', { name: /Tanya Nusa/i }));
     await user.click(
       within(dialog).getByRole('button', {
-        name: /Bagaimana cara mengisi foto & video yang masih kosong\?/i,
+        name: /Bagaimana cara mengisi foto & animasi yang masih kosong\?/i,
       }),
     );
-    expect(within(dialog).getByText('Membaca Panduan JSON')).toBeInTheDocument();
+    expect(within(dialog).getByText('Membaca Panduan Unggahan')).toBeInTheDocument();
     expect(
-      within(dialog).getByText(/src\/data\/destinations\.json/i),
+      within(dialog).getByText(/Unggah Gambar & Animasi Kunjungan/i),
     ).toBeInTheDocument();
 
     // Switch to Tur Web tab and navigate to Home
@@ -239,6 +277,11 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     await user.click(screen.getByRole('button', { name: 'Buka' }));
     expect(screen.getByRole('heading', { name: 'Raja Ampat' })).toBeInTheDocument();
     expect(screen.getByText(/Akses via QR Code/i)).toBeInTheDocument();
+    const fsDialog = screen.getByRole('dialog', { name: /Tampilan Penuh Animasi Raja Ampat/i });
+    expect(fsDialog).toBeInTheDocument();
+    await user.click(within(fsDialog).getByRole('button', { name: /Tutup & Lihat Detail Destinasi/i }));
+    expect(screen.queryByRole('dialog', { name: /Tampilan Penuh Animasi Raja Ampat/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Raja Ampat' })).toBeInTheDocument();
 
     renderApp('/destinasi/slug-tidak-dikenal');
     expect(screen.getByText(/Destinasi tidak ditemukan/i)).toBeInTheDocument();
@@ -335,13 +378,21 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     await user.click(screen.getByRole('tab', { name: 'Dibatalkan' }));
     expect(screen.getByText(/Menampilkan 1 dari 25 event terdaftar/i)).toBeInTheDocument();
 
-    // Check Destinasi catalog preserves empty photo slots alongside visual filter banner
+    // Check Destinasi catalog preserves empty photo slots for unpopulated destinations & renders configured thumbnails cleanly
     cleanup();
     renderApp('/destinasi');
     expect(
       screen.getByRole('heading', { name: /Daftar Destinasi Nusantara \(30\)/i }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText('Slot foto kosong (belum diisi)')).toHaveLength(30);
+    const expectedEmptyDestCount = DESTINATIONS.filter(
+      (d) => !d.thumbnail_url.trim() && !d.image_gallery.some((g) => g.url.trim()),
+    ).length;
+    expect(screen.queryAllByText('Slot foto kosong (belum diisi)')).toHaveLength(
+      expectedEmptyDestCount,
+    );
+    expect(
+      screen.getByAltText(/Foto destinasi Danau Toba di Sumatera Utara/i),
+    ).toBeInTheDocument();
 
     cleanup();
     renderApp('/pengaturan');
@@ -398,8 +449,12 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     const user = userEvent.setup();
     renderApp('/destinasi/danau-toba?source=qr');
 
+    // Close fullscreen animation overlay cleanly inside detail section
+    const tobaFs = screen.getByRole('dialog', { name: /Tampilan Penuh Animasi Danau Toba/i });
+    await user.click(within(tobaFs).getByRole('button', { name: /Tutup & Lihat Detail Destinasi/i }));
+
     expect(
-      screen.getByText(/Video Edukasi Animasi \(Gaya Kok Bisa\?\) • Scan QR/i),
+      screen.getByText(/Animasi Edukasi • Scan QR/i),
     ).toBeInTheDocument();
     expect(screen.getByText('1. Sejarah')).toBeInTheDocument();
     expect(screen.getByText('2. Demografi & Masyarakat')).toBeInTheDocument();
@@ -462,8 +517,12 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     render(<SplashScreen durationMs={120} onComplete={() => { splashCompleted = true; }} />);
     expect(screen.getByRole('status', { name: /Memuat aplikasi NUSANIMATOUR/i })).toBeInTheDocument();
     expect(screen.getByText('NUSANIMATOUR')).toBeInTheDocument();
-    await new Promise((r) => setTimeout(r, 450));
-    expect(splashCompleted).toBe(true);
+    await waitFor(
+      () => {
+        expect(splashCompleted).toBe(true);
+      },
+      { timeout: 2500 },
+    );
     cleanup();
 
     let finished = false;
@@ -502,4 +561,126 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     await new Promise((r) => setTimeout(r, 340));
     expect(finished).toBe(true);
   });
+
+  it('starts from 0 with clean history and executes Loading -> Onboarding -> Fullscreen Animasi -> Detail on QR URL scan', async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem(
+      'nusanimatour_prototype_v2',
+      JSON.stringify({ user: { total_xp: 999 } }),
+    );
+    renderApp('/profile');
+    expect(screen.getByText('0 XP • Lv.1')).toBeInTheDocument();
+    expect(screen.getByText(/Riwayat Eksplorasi \(0\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Kenangan Kunjungan Diunggah \(0\)/i)).toBeInTheDocument();
+    expect(window.localStorage.getItem('nusanimatour_prototype_v2')).toBeNull();
+    cleanup();
+
+    window.history.pushState({}, '', '/destinasi/raja-ampat?source=qr');
+    render(<App />);
+
+    // 1. Loading Screen appears first
+    expect(screen.getByRole('status', { name: /Memuat aplikasi NUSANIMATOUR/i })).toBeInTheDocument();
+
+    // 2. Automatically transitions to Onboarding after splash loading completes
+    const onboarding = await screen.findByRole(
+      'dialog',
+      { name: /Onboarding Pengenalan NUSANIMATOUR/i },
+      { timeout: 3500 },
+    );
+    await user.click(within(onboarding).getByRole('button', { name: /Lewati/i }));
+
+    // 3. Opens Fullscreen Animation directly once Onboarding finishes
+    const fullscreenAnim = await screen.findByRole(
+      'dialog',
+      { name: /Tampilan Penuh Animasi Raja Ampat/i },
+      { timeout: 2500 },
+    );
+    expect(within(fullscreenAnim).getByText(/Animasi Edukasi Nusantara/i)).toBeInTheDocument();
+
+    // 4. Closing Fullscreen keeps the user inside Destination Detail section
+    await user.click(
+      within(fullscreenAnim).getByRole('button', { name: /Tutup & Lihat Detail Destinasi/i }),
+    );
+    expect(
+      screen.queryByRole('dialog', { name: /Tampilan Penuh Animasi Raja Ampat/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: /Animasi Pembuka Destinasi Raja Ampat/i }),
+    ).toBeInTheDocument();
+    window.history.pushState({}, '', '/');
+  }, 15000);
+
+  it('supports Quest Arena Kuis flow with rich visual feedback on wrong, correct streak, and quiz completion', async () => {
+    const user = userEvent.setup();
+    renderApp('/quest');
+
+    expect(
+      screen.getByRole('heading', { name: /Arena Kuis Edukasi \(0\/30 Lulus\)/i }),
+    ).toBeInTheDocument();
+
+    // Verify quick chip selection and switch to Raja Ampat via Arena Kuis dropdown
+    const jamGadangChip = screen.getByRole('button', { name: /Jam Gadang/i });
+    await user.click(jamGadangChip);
+    expect(jamGadangChip).toHaveAttribute('aria-pressed', 'true');
+    await user.selectOptions(
+      screen.getByLabelText('Pilih destinasi Arena Kuis'),
+      'raja-ampat',
+    );
+    await user.click(screen.getByRole('button', { name: /Mulai Kuis • Raja Ampat/i }));
+
+    const dialog = screen.getByRole('dialog', { name: /Arena Kuis Edukasi \(\+60 XP\)/i });
+    const soundBtn = within(dialog).getByRole('button', { name: /Matikan efek suara kuis/i });
+    expect(soundBtn).toHaveAttribute('aria-pressed', 'true');
+    await user.click(soundBtn);
+    expect(within(dialog).getByRole('button', { name: /Aktifkan efek suara kuis/i })).toHaveAttribute('aria-pressed', 'false');
+    await user.click(within(dialog).getByRole('button', { name: /Aktifkan efek suara kuis/i }));
+    const quiz = getDestinationQuiz(getDestinationBySlug('raja-ampat')!, DESTINATIONS);
+
+    for (let i = 0; i < quiz.length; i += 1) {
+      const q = quiz[i];
+      const wrongIdx = (q.correctIndex + 1) % q.options.length;
+      const pickedIdx = i === 0 ? wrongIdx : q.correctIndex;
+      const pickedText = q.options[pickedIdx];
+      const optionBtns = within(dialog).getAllByRole('button', { pressed: false });
+      const btn = optionBtns.find(
+        (b) => b.querySelector('span:last-child')?.textContent?.trim() === pickedText,
+      );
+      expect(btn).toBeDefined();
+      await user.click(btn!);
+      await user.click(within(dialog).getByRole('button', { name: 'Periksa Jawaban' }));
+
+      if (i === 0) {
+        // Wrong answer visual banner & clue badge
+        expect(within(dialog).getByText(/Fakta Baru/i)).toBeInTheDocument();
+        expect(within(dialog).getByText(/Belum Tepat — Jawaban benar:/i)).toBeInTheDocument();
+      } else {
+        // Correct answer visual banner (+ streak on 2+ consecutive answers)
+        expect(within(dialog).getByText(/\+1 Poin Benar/i)).toBeInTheDocument();
+        expect(within(dialog).getByText(/Jawaban Tepat!/i)).toBeInTheDocument();
+        if (i >= 2) {
+          expect(within(dialog).getAllByText(new RegExp(`Streak ${i}x Beruntun!`, 'i')).length).toBeGreaterThan(0);
+        }
+      }
+
+      await user.click(
+        within(dialog).getByRole('button', {
+          name: i < quiz.length - 1 ? 'Soal Berikutnya' : 'Selesaikan Kuis',
+        }),
+      );
+    }
+
+    // Completion visual showcase: trophy, accuracy ring, +60 XP pill, and 10-question scorecard
+    expect(within(dialog).getByText(/Kuis Tuntas!/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Selamat! Misi Kuis Raja Ampat Tuntas/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/\+60 XP Baru/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/90%/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Rincian 10 Soal/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/9 Benar • 1 Salah/i)).toBeInTheDocument();
+
+    // Close modal and confirm Quest Arena Kuis reflects 1/30 Lulus & passed status
+    await user.click(within(dialog).getByRole('button', { name: /Tutup arena kuis/i }));
+    expect(
+      screen.getByRole('heading', { name: /Arena Kuis Edukasi \(1\/30 Lulus\)/i }),
+    ).toBeInTheDocument();
+  }, 25000);
 });

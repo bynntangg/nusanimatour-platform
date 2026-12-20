@@ -32,6 +32,7 @@ import {
 import { REGION_COASTS, buildOrganicIslandPath } from '../utils/indonesiaGeo';
 import { DestinationVideoPlayer } from '../components/DestinationVideoPlayer';
 import { DestinationPhotoCarousel } from '../components/DestinationPhotoCarousel';
+import { DestinationVisitUploadCard } from '../components/DestinationVisitUploadCard';
 import { DestinationQuizCard } from '../components/DestinationQuizCard';
 import { QRCodeGenerator } from '../components/QRCodeGenerator';
 import { ErrorState } from '../components/StateFeedback';
@@ -90,6 +91,7 @@ export const DestinationDetailPage: React.FC = () => {
   const {
     state,
     exploredSlugs,
+    isIntroReady,
     recordExploration,
     isItemSaved,
     toggleSavedItem,
@@ -104,12 +106,12 @@ export const DestinationDetailPage: React.FC = () => {
   const [showLiveMap, setShowLiveMap] = useState(false);
 
   useEffect(() => {
-    if (destination) {
+    if (destination && isIntroReady) {
       recordExploration(destination, source);
     }
     setCopiedCoord(false);
     setShowLiveMap(false);
-  }, [destination, source, recordExploration]);
+  }, [destination, source, isIntroReady, recordExploration]);
 
   useEffect(() => {
     if (!qrModalOpen && !enlargedPhoto) return undefined;
@@ -130,6 +132,23 @@ export const DestinationDetailPage: React.FC = () => {
   const relatedEvents = useMemo(
     () => (destination ? getEventsForDestination(destination.slug) : []),
     [destination],
+  );
+
+  const destinationUploads = useMemo(
+    () =>
+      destination
+        ? (state.visitorUploads ?? []).filter(
+            (u) => u.destination_slug === destination.slug,
+          )
+        : [],
+    [destination, state.visitorUploads],
+  );
+  const customAnimationUrl = useMemo(
+    () =>
+      destinationUploads.find(
+        (u) => u.media_type === 'animation' && u.mime_type.startsWith('video/'),
+      )?.data_url ?? '',
+    [destinationUploads],
   );
 
   if (!destination) {
@@ -263,7 +282,7 @@ export const DestinationDetailPage: React.FC = () => {
             </div>
             <div className="hero-stat-box">
               <div className="hero-stat-lbl">Galeri Media</div>
-              <div className="hero-stat-val">Video • 10 Slide</div>
+              <div className="hero-stat-val">Animasi • 10 Slide</div>
             </div>
             <div className="hero-stat-box">
               <div className="hero-stat-lbl">Koordinat GPS</div>
@@ -293,8 +312,12 @@ export const DestinationDetailPage: React.FC = () => {
         </div>
       )}
 
-      {/* BAGIAN 1: VIDEO PEMBUKA */}
-      <DestinationVideoPlayer destination={destination} />
+      {/* BAGIAN 1: ANIMASI PEMBUKA */}
+      <DestinationVideoPlayer
+        destination={destination}
+        autoOpenFullscreen={source === 'qr'}
+        customAnimationUrl={customAnimationUrl}
+      />
 
       {/* BAGIAN 2: INFORMASI DESTINASI (Compact Tabbed Card) */}
       <section className="card" aria-labelledby="info-dest-heading">
@@ -440,6 +463,14 @@ export const DestinationDetailPage: React.FC = () => {
       {/* BAGIAN 3: GALERI FOTO CAROUSEL */}
       <DestinationPhotoCarousel
         destination={destination}
+        visitorPhotos={destinationUploads}
+        onEnlargePhoto={setEnlargedPhoto}
+      />
+
+      {/* BAGIAN 3B: UNGGAH FOTO & ANIMASI KUNJUNGAN */}
+      <DestinationVisitUploadCard
+        destination={destination}
+        visitSource={source}
         onEnlargePhoto={setEnlargedPhoto}
       />
 
@@ -658,7 +689,7 @@ export const DestinationDetailPage: React.FC = () => {
                   className="card dest-card"
                   style={{ textDecoration: 'none' }}
                 >
-                  <div className="dest-card-media">
+                  <div className={`dest-card-media ${nearThumb ? 'has-image' : ''}`}>
                     {nearThumb ? (
                       <img
                         src={nearThumb}
@@ -717,7 +748,10 @@ export const DestinationDetailPage: React.FC = () => {
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
-            <QRCodeGenerator destination={destination} />
+            <QRCodeGenerator
+              destination={destination}
+              onScanTrigger={() => setQrModalOpen(false)}
+            />
           </div>
         </div>
       )}

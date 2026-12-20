@@ -231,6 +231,7 @@ export function getDestinationQuiz(
     'Belahan Selatan (LS) • Zona WIB (UTC+7)',
     'Belahan Utara (LU) • Zona WITA (UTC+8)',
     'Belahan Selatan (LS) • Zona WITA (UTC+8)',
+    'Belahan Utara (LU) • Zona WIT (UTC+9)',
     'Belahan Selatan (LS) • Zona WIT (UTC+9)',
   ];
   const q10 = buildUniqueOptions(

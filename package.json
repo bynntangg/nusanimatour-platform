@@ -9,7 +9,11 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "media:supabase": "node scripts/upload-to-supabase.mjs",
+    "media:supabase:dry": "node scripts/upload-to-supabase.mjs --dry-run",
+    "media:r2": "node scripts/upload-to-r2.mjs",
+    "media:r2:dry": "node scripts/upload-to-r2.mjs --dry-run"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

@@ -22,7 +22,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({ destination })
 
   return (
     <article className="card dest-card">
-      <div className="dest-card-media">
+      <div className={`dest-card-media ${coverUrl ? 'has-image' : ''}`}>
         {coverUrl ? (
           <img
             src={coverUrl}
@@ -40,35 +40,36 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({ destination })
             </span>
           </div>
         )}
-
-        <button
-          type="button"
-          className={`dest-card-save ${saved ? 'saved' : ''}`}
-          aria-pressed={saved}
-          aria-label={
-            saved
-              ? `Hapus ${destination.name} dari daftar tersimpan`
-              : `Simpan ${destination.name} ke daftar favorit`
-          }
-          onClick={() => toggleSavedItem('destination', destination.slug)}
-        >
-          {saved ? (
-            <BookmarkCheck size={18} aria-hidden="true" />
-          ) : (
-            <Bookmark size={18} aria-hidden="true" />
-          )}
-        </button>
       </div>
 
       <div className="dest-card-content">
-        <div className="row-between" style={{ gap: '0.3rem' }}>
-          <span className="badge badge-brand badge-singleline">{destination.region}</span>
-          {explored && (
-            <span className="badge badge-success badge-singleline">
-              <CheckCircle2 size={12} aria-hidden="true" />
-              Dieksplorasi
-            </span>
-          )}
+        <div className="row-between" style={{ gap: '0.3rem', alignItems: 'center' }}>
+          <div className="chip-row" style={{ gap: '0.28rem', flex: 1, minWidth: 0 }}>
+            <span className="badge badge-brand badge-singleline">{destination.region}</span>
+            {explored && (
+              <span className="badge badge-success badge-singleline">
+                <CheckCircle2 size={12} aria-hidden="true" />
+                Dieksplorasi
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            className={`dest-card-save-inline ${saved ? 'saved' : ''}`}
+            aria-pressed={saved}
+            aria-label={
+              saved
+                ? `Hapus ${destination.name} dari daftar tersimpan`
+                : `Simpan ${destination.name} ke daftar favorit`
+            }
+            onClick={() => toggleSavedItem('destination', destination.slug)}
+          >
+            {saved ? (
+              <BookmarkCheck size={16} aria-hidden="true" />
+            ) : (
+              <Bookmark size={16} aria-hidden="true" />
+            )}
+          </button>
         </div>
 
         <div>
@@ -96,7 +97,7 @@ export const DestinationCard: React.FC<DestinationCardProps> = ({ destination })
         <div className="dest-card-actions">
           <span className="dest-card-media-hint">
             <Play size={12} aria-hidden="true" />
-            Video &amp; galeri
+            Animasi &amp; galeri
           </span>
           <Link
             to={`/destinasi/${destination.slug}`}

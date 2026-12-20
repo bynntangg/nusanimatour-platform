@@ -10,7 +10,6 @@ import {
   Play,
   QrCode,
   Search,
-  Sparkles,
   Trophy,
   X,
 } from 'lucide-react';
@@ -31,10 +30,7 @@ import { EventDetailModal } from '../components/EventDetailModal';
 import { IslandRegionCard } from '../components/IslandRegionCard';
 import { EventMediaSlot } from '../components/EventMediaSlot';
 import { CircularProgressRing } from '../components/SaasDashboardWidgets';
-import {
-  PesonaSceneArt,
-  PillarIllustration,
-} from '../components/LandingVisuals';
+import { PillarIllustration } from '../components/LandingVisuals';
 
 export const HomePage: React.FC = () => {
   const { state, levelInfo, exploredSlugs } = useApp();
@@ -123,7 +119,14 @@ export const HomePage: React.FC = () => {
                   color: '#242424',
                 }}
               >
-                <Sparkles size={12} aria-hidden="true" />
+                <img
+                  src="/logo.png"
+                  alt=""
+                  width={18}
+                  height={18}
+                  style={{ borderRadius: '999px', objectFit: 'cover' }}
+                  aria-hidden="true"
+                />
                 NUSANIMATOUR
               </span>
               <button
@@ -146,7 +149,7 @@ export const HomePage: React.FC = () => {
                 color: '#242424',
               }}
             >
-              Eksplorasi Pariwisata Indonesia Melalui Peta 3D, QR Code & Video
+              Eksplorasi Pariwisata Indonesia Melalui Peta 3D, QR Code &amp; Animasi
             </h1>
             <p
               style={{
@@ -155,7 +158,7 @@ export const HomePage: React.FC = () => {
                 color: 'rgba(36, 36, 36, 0.84)',
               }}
             >
-              Peta 3D, Video Edukasi via QR &amp; Misi Gamifikasi.
+              Peta 3D, Animasi Edukasi via QR &amp; Misi Gamifikasi.
             </p>
 
             <form className="hero-search-form" style={{ marginBottom: 0 }} onSubmit={handleHeroSearch}>
@@ -460,61 +463,6 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Galeri Visual Pesona Nusantara */}
-      <section aria-labelledby="pesona-gallery-heading">
-        <div className="section-header">
-          <div>
-            <h2 id="pesona-gallery-heading" className="section-title">
-              Galeri Visual Pesona Nusantara
-            </h2>
-          </div>
-        </div>
-
-        <div className="grid pesona-cards-grid">
-          <Link
-            to="/explore?region=maluku-papua"
-            className="card landing-showcase-card"
-            style={{ textDecoration: 'none' }}
-          >
-            <div className="landing-showcase-media">
-              <PesonaSceneArt scene="bahari" />
-              <span className="badge badge-gold landing-showcase-tag">Bahari Timur</span>
-            </div>
-            <div className="card-body" style={{ padding: '0.85rem' }}>
-              <h3 style={{ margin: 0, fontSize: '0.98rem' }}>Karst Zamrud &amp; Terumbu Karang</h3>
-            </div>
-          </Link>
-
-          <Link
-            to="/explore?region=jawa"
-            className="card landing-showcase-card"
-            style={{ textDecoration: 'none' }}
-          >
-            <div className="landing-showcase-media">
-              <PesonaSceneArt scene="warisan" />
-              <span className="badge badge-brand landing-showcase-tag">Warisan &amp; Vulkanik</span>
-            </div>
-            <div className="card-body" style={{ padding: '0.85rem' }}>
-              <h3 style={{ margin: 0, fontSize: '0.98rem' }}>Candi Agung &amp; Kaldera Fajar</h3>
-            </div>
-          </Link>
-
-          <Link
-            to="/explore?region=sulawesi"
-            className="card landing-showcase-card"
-            style={{ textDecoration: 'none' }}
-          >
-            <div className="landing-showcase-media">
-              <PesonaSceneArt scene="adat" />
-              <span className="badge badge-gold landing-showcase-tag">Adat &amp; Rimba</span>
-            </div>
-            <div className="card-body" style={{ padding: '0.85rem' }}>
-              <h3 style={{ margin: 0, fontSize: '0.98rem' }}>Arsitektur Adat &amp; Hutan Hujan</h3>
-            </div>
-          </Link>
-        </div>
-      </section>
-
       {/* Featured Events */}
       <section aria-labelledby="events-heading">
         <div className="section-header">
@@ -664,10 +612,10 @@ export const HomePage: React.FC = () => {
                 </div>
                 <div className="card-body stack-sm">
                   <div className="row-between">
-                    <span className="badge badge-brand">Pilar 3 • Video</span>
+                    <span className="badge badge-brand">Pilar 3 • Animasi</span>
                     <Play size={17} color="var(--text-primary)" aria-hidden="true" />
                   </div>
-                  <h3 style={{ margin: 0, fontSize: '0.96rem' }}>Video Gaya Kok Bisa?</h3>
+                  <h3 style={{ margin: 0, fontSize: '0.96rem' }}>Animasi Edukasi Destinasi</h3>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     Sejarah, demografi, dan informasi singkat tiap tempat.
                   </p>

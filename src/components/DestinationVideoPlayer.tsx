@@ -1,53 +1,118 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  Captions,
-  FileText,
   Film,
   Maximize2,
   Pause,
   Play,
   RefreshCw,
+  Sparkles,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import type { Destination } from '../types/models';
 import { useApp } from '../context/AppContext';
 import { getDestinationEducationBrief } from '../services/quizService';
+import { speakNarration, stopNarration } from '../services/narrationService';
 
 interface DestinationVideoPlayerProps {
   destination: Destination;
+  autoOpenFullscreen?: boolean;
+  customAnimationUrl?: string;
 }
 
 export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   destination,
+  autoOpenFullscreen = false,
+  customAnimationUrl = '',
 }) => {
-  const { state, updatePreferences } = useApp();
-  const { captionsEnabled, transcriptExpanded, simulateOfflineMedia } =
-    state.user.preferences;
+  const { state, isIntroReady, scanSequence, updatePreferences } = useApp();
+  const { simulateOfflineMedia } = state.user.preferences;
 
-  const hasVideoUrl = Boolean(destination.video_url?.trim());
+  const effectiveMediaUrl =
+    destination.video_url?.trim() || customAnimationUrl.trim() || '';
+  const hasAnimationUrl = Boolean(effectiveMediaUrl);
   const hasPosterUrl = Boolean(destination.thumbnail_url?.trim());
 
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const fullscreenVideoRef = useRef<HTMLVideoElement>(null);
 
-  const [videoError, setVideoError] = useState<boolean>(() => simulateOfflineMedia);
+  const [mediaError, setMediaError] = useState<boolean>(() => simulateOfflineMedia);
   const [isPlaying, setIsPlaying] = useState<boolean>(
-    () => hasVideoUrl && !simulateOfflineMedia,
+    () => hasAnimationUrl && !simulateOfflineMedia,
   );
   const [isMuted, setIsMuted] = useState<boolean>(true);
-  const [showTranscript, setShowTranscript] = useState<boolean>(transcriptExpanded);
+  const [fullscreenOpen, setFullscreenOpen] = useState<boolean>(false);
+  const [activePillarIdx, setActivePillarIdx] = useState<number>(0);
+  const [narratingFullscreen, setNarratingFullscreen] = useState<boolean>(false);
+
+  const eduBrief = useMemo(
+    () => getDestinationEducationBrief(destination),
+    [destination],
+  );
+
+  const pillarSlides = useMemo(
+    () => [
+      {
+        label: '1. Sejarah',
+        title: `Jejak Sejarah ${destination.name}`,
+        text: eduBrief.historyPoint,
+      },
+      {
+        label: '2. Demografi & Masyarakat',
+        title: `Budaya & Masyarakat ${destination.province}`,
+        text: eduBrief.demographyPoint,
+      },
+      {
+        label: '3. Informasi Lokasi',
+        title: `Panduan Kunjungan ${destination.name}`,
+        text: eduBrief.infoPoint,
+      },
+    ],
+    [destination.name, destination.province, eduBrief],
+  );
 
   useEffect(() => {
-    setVideoError(simulateOfflineMedia);
+    setMediaError(simulateOfflineMedia);
     setIsMuted(true);
-    setIsPlaying(hasVideoUrl && !simulateOfflineMedia);
-  }, [destination.slug, hasVideoUrl, simulateOfflineMedia]);
+    setIsPlaying(hasAnimationUrl && !simulateOfflineMedia);
+    setActivePillarIdx(0);
+  }, [destination.slug, hasAnimationUrl, simulateOfflineMedia]);
+
+  // Open fullscreen automatically after QR scan + Splash + Onboarding complete
+  useEffect(() => {
+    if (autoOpenFullscreen && isIntroReady) {
+      setFullscreenOpen(true);
+    }
+  }, [autoOpenFullscreen, isIntroReady, destination.slug, scanSequence]);
+
+  useEffect(() => {
+    if (!fullscreenOpen) return undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handleCloseFullscreen();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [fullscreenOpen]);
+
+  useEffect(() => () => stopNarration(), []);
+
+  const handleCloseFullscreen = () => {
+    setFullscreenOpen(false);
+    stopNarration();
+    setNarratingFullscreen(false);
+    window.requestAnimationFrame?.(() => {
+      containerRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   const handleTogglePlay = () => {
-    const vid = videoRef.current;
-    if (!vid || !hasVideoUrl || videoError) return;
+    const vid = fullscreenOpen ? fullscreenVideoRef.current : videoRef.current;
+    if (!vid || !hasAnimationUrl || mediaError) return;
     if (vid.paused) {
       vid.play().catch(() => {});
       setIsPlaying(true);
@@ -60,54 +125,65 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   const handleToggleSound = () => {
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
-    if (videoRef.current) {
-      videoRef.current.muted = nextMuted;
-    }
+    if (videoRef.current) videoRef.current.muted = nextMuted;
+    if (fullscreenVideoRef.current) fullscreenVideoRef.current.muted = nextMuted;
     updatePreferences({ audioNarration: !nextMuted });
-  };
-
-  const handleFullscreen = () => {
-    const el = containerRef.current;
-    if (!el) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen?.().catch(() => {});
-    } else {
-      el.requestFullscreen?.().catch(() => {});
-    }
   };
 
   const handleRetry = () => {
     if (simulateOfflineMedia) {
       updatePreferences({ simulateOfflineMedia: false });
     }
-    setVideoError(false);
-    if (hasVideoUrl && videoRef.current) {
-      videoRef.current.load();
-      videoRef.current.play().catch(() => {});
+    setMediaError(false);
+    if (hasAnimationUrl) {
+      [videoRef.current, fullscreenVideoRef.current].forEach((el) => {
+        if (el) {
+          el.load();
+          el.play().catch(() => {});
+        }
+      });
       setIsPlaying(true);
     }
   };
 
-  const chapters = destination.storytelling?.chapters ?? [];
-  const eduBrief = useMemo(
-    () => getDestinationEducationBrief(destination),
-    [destination],
-  );
+  const handleToggleNarration = () => {
+    if (narratingFullscreen) {
+      stopNarration();
+      setNarratingFullscreen(false);
+      return;
+    }
+    const slide = pillarSlides[activePillarIdx] ?? pillarSlides[0];
+    const spoken = speakNarration(
+      `${slide.title}. ${slide.text}`,
+      state.user.preferences.language,
+      () => setNarratingFullscreen(false),
+    );
+    setNarratingFullscreen(spoken);
+  };
+
+  const activeSlide = pillarSlides[activePillarIdx] ?? pillarSlides[0];
 
   return (
     <section
+      id="animasi-destinasi"
       ref={containerRef}
       className="card video-cinema-card"
-      aria-label={`Video Pembuka Destinasi ${destination.name}`}
+      aria-label={`Animasi Pembuka Destinasi ${destination.name}`}
     >
       <div className="video-cinema-header">
         <div className="row-between" style={{ alignItems: 'flex-start', gap: '0.45rem' }}>
           <div style={{ minWidth: 0 }}>
             <span className="badge badge-gold edu-video-pill">
-              Video Edukasi Animasi (Gaya Kok Bisa?) • Scan QR
+              Animasi Edukasi • Scan QR
             </span>
-            <h2 style={{ margin: '0.35rem 0 0', fontSize: 'clamp(1.04rem, 2.5vw, 1.25rem)', color: '#FFFFFF' }}>
-              {destination.storytelling?.title || `Video Edukasi ${destination.name}`}
+            <h2
+              style={{
+                margin: '0.35rem 0 0',
+                fontSize: 'clamp(1.04rem, 2.5vw, 1.25rem)',
+                color: '#FFFFFF',
+              }}
+            >
+              {destination.storytelling?.title || `Animasi Edukasi ${destination.name}`}
             </h2>
           </div>
 
@@ -119,19 +195,19 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
               borderColor: 'rgba(255, 201, 40, 0.35)',
             }}
           >
-            {videoError
+            {mediaError
               ? 'Poster / Fallback'
-              : hasVideoUrl
-                ? 'Video Siap'
-                : 'Slot Video Kosong'}
+              : hasAnimationUrl
+                ? 'Animasi Siap'
+                : 'Slot Animasi Kosong'}
           </span>
         </div>
       </div>
-      <div className="card-body stack-md">
 
-        {/* Video Container: Fallback Error OR Real Video OR Empty Placeholder Format */}
+      <div className="card-body stack-md">
+        {/* Main Animation Viewport */}
         <div style={{ position: 'relative', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
-          {videoError ? (
+          {mediaError ? (
             <div>
               {hasPosterUrl ? (
                 <img
@@ -139,8 +215,10 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
                   alt={`Poster alternatif ${destination.name}`}
                   style={{
                     width: '100%',
+                    height: 'auto',
                     aspectRatio: '16 / 9',
-                    objectFit: 'cover',
+                    objectFit: 'contain',
+                    background: '#141414',
                     display: 'block',
                   }}
                 />
@@ -162,10 +240,10 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
               >
                 <AlertTriangle size={19} style={{ flexShrink: 0 }} aria-hidden="true" />
                 <div style={{ flex: 1 }}>
-                  <strong>Video gagal dimuat — Tampilan alternatif ditampilkan</strong>
+                  <strong>Animasi gagal dimuat — Tampilan alternatif ditampilkan</strong>
                   <p style={{ margin: '0.2rem 0 0.65rem' }}>
-                    Koneksi lambat atau berkas video belum tersedia. Informasi
-                    destinasi di bawah tetap dapat dibaca secara penuh.
+                    Koneksi lambat atau berkas animasi belum tersedia. Informasi destinasi di
+                    bawah tetap dapat dibaca secara penuh.
                   </p>
                   <button
                     type="button"
@@ -173,82 +251,30 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
                     onClick={handleRetry}
                   >
                     <RefreshCw size={14} aria-hidden="true" />
-                    Muat Ulang Video
+                    Muat Ulang Animasi
                   </button>
                 </div>
               </div>
             </div>
-          ) : hasVideoUrl ? (
-            <div style={{ position: 'relative' }}>
-              <video
-                ref={videoRef}
-                src={destination.video_url}
-                poster={hasPosterUrl ? destination.thumbnail_url : undefined}
-                autoPlay
-                muted={isMuted}
-                playsInline
-                controls
-                onPlay={() => setIsPlaying(true)}
-                onPause={() => setIsPlaying(false)}
-                onError={() => setVideoError(true)}
-                  style={{
-                    width: '100%',
-                    aspectRatio: '16 / 9',
-                    background: '#202020',
-                    display: 'block',
-                  }}
-                />
-
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: '0.75rem',
-                    left: '0.75rem',
-                    right: '0.75rem',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'flex-start',
-                    gap: '0.5rem',
-                    pointerEvents: 'none',
-                  }}
-                >
-                  <div
-                    style={{
-                      background: 'rgba(32, 32, 32, 0.86)',
-                      color: '#ffffff',
-                      padding: '0.45rem 0.75rem',
-                      borderRadius: '10px',
-                    }}
-                  >
-                    <div style={{ fontWeight: 800, fontSize: '0.95rem' }}>
-                      {destination.name.toUpperCase()}
-                    </div>
-                    <div style={{ fontSize: '0.76rem', color: '#F7F7F5' }}>
-                      {destination.province}
-                    </div>
-                  </div>
-
-                <button
-                  type="button"
-                  className="btn btn-gold btn-sm"
-                  style={{ pointerEvents: 'auto' }}
-                  aria-pressed={!isMuted}
-                  onClick={handleToggleSound}
-                >
-                  {isMuted ? (
-                    <>
-                      <VolumeX size={15} aria-hidden="true" />
-                      Ketuk: Aktifkan Suara
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 size={15} aria-hidden="true" />
-                      Suara Aktif
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
+          ) : hasAnimationUrl ? (
+            <video
+              ref={videoRef}
+              src={effectiveMediaUrl}
+              poster={hasPosterUrl ? destination.thumbnail_url : undefined}
+              autoPlay
+              muted={isMuted}
+              playsInline
+              controls
+              onPlay={() => setIsPlaying(true)}
+              onPause={() => setIsPlaying(false)}
+              onError={() => setMediaError(true)}
+              style={{
+                width: '100%',
+                aspectRatio: '16 / 9',
+                background: '#202020',
+                display: 'block',
+              }}
+            />
           ) : (
             <div className="media-empty-slot media-empty-slot-lg">
               <div
@@ -267,24 +293,25 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
               </div>
               <div style={{ textAlign: 'center', maxWidth: '50ch' }}>
                 <div style={{ fontWeight: 800, fontSize: '1.02rem', color: 'var(--text-primary)' }}>
-                  Slot Video Pembuka — {destination.name}
+                  Slot Animasi Pembuka — {destination.name}
                 </div>
                 <p style={{ margin: '0.25rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                  Isi <code>video_url</code> dan <code>thumbnail_url</code> untuk{' '}
-                  <code>{destination.slug}</code> di <code>src/data/destinations.json</code>.
+                  Tambahkan URL animasi pada <code>video_url</code> dan{' '}
+                  <code>thumbnail_url</code> untuk <code>{destination.slug}</code> di{' '}
+                  <code>src/data/destinations.json</code>, atau unggah langsung di bawah.
                 </p>
               </div>
             </div>
           )}
         </div>
 
-        {/* Video Controls */}
+        {/* Animation Controls */}
         <div className="row-between">
           <div className="chip-row">
             <button
               type="button"
               className="btn btn-primary btn-sm"
-              disabled={!hasVideoUrl || videoError}
+              disabled={!hasAnimationUrl || mediaError}
               onClick={handleTogglePlay}
             >
               {isPlaying ? (
@@ -295,7 +322,7 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
               ) : (
                 <>
                   <Play size={15} aria-hidden="true" />
-                  Putar Video
+                  Putar Animasi
                 </>
               )}
             </button>
@@ -303,7 +330,7 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
             <button
               type="button"
               className="btn btn-gold btn-sm"
-              disabled={!hasVideoUrl || videoError}
+              disabled={!hasAnimationUrl || mediaError}
               aria-pressed={!isMuted}
               onClick={handleToggleSound}
             >
@@ -323,9 +350,8 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              disabled={!hasVideoUrl || videoError}
-              onClick={handleFullscreen}
-              aria-label="Layar penuh video"
+              onClick={() => setFullscreenOpen(true)}
+              aria-label="Tampilan penuh animasi"
             >
               <Maximize2 size={15} aria-hidden="true" />
               Layar Penuh
@@ -333,92 +359,182 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
           </div>
 
           <div className="chip-row">
-            <button
-              type="button"
-              className={`filter-chip ${captionsEnabled ? 'active' : ''}`}
-              aria-pressed={captionsEnabled}
-              onClick={() => updatePreferences({ captionsEnabled: !captionsEnabled })}
-            >
-              <Captions size={15} aria-hidden="true" />
-              Subtitle
-            </button>
-            <button
-              type="button"
-              className={`filter-chip ${showTranscript ? 'active' : ''}`}
-              aria-expanded={showTranscript}
-              onClick={() => setShowTranscript((v) => !v)}
-            >
-              <FileText size={15} aria-hidden="true" />
-              Transkrip
-            </button>
-            {!videoError && (
+            {!mediaError && (
               <button
                 type="button"
                 className="filter-chip"
                 onClick={() => {
                   setIsPlaying(false);
-                  setVideoError(true);
+                  setMediaError(true);
                 }}
               >
-                Simulasi Video Gagal
+                Simulasi Animasi Gagal
               </button>
             )}
           </div>
         </div>
 
-        {captionsEnabled && chapters[0] && (
-          <div className="caption-box" role="region" aria-live="polite" aria-label="Subtitle Video">
-            <span style={{ color: '#FFC928', marginRight: '0.45rem' }}>
-              [Ringkasan Naskah]
-            </span>
-            {chapters[0].caption}
-          </div>
-        )}
-
-        {showTranscript && chapters.length > 0 && (
-          <div
-            style={{
-              background: 'var(--bg-subtle)',
-              padding: '0.9rem 1rem',
-              borderRadius: 'var(--radius-sm)',
-              border: '1px solid var(--border-color)',
-            }}
-          >
-            <h3 style={{ margin: '0 0 0.6rem', fontSize: '0.95rem' }}>
-              Naskah / Transkrip Video Edukasi Animasi (Sejarah, Demografi & Info)
-            </h3>
-            <div className="stack-sm">
-              {chapters.map((ch) => (
-                <div key={ch.id} style={{ fontSize: '0.9rem' }}>
-                  <strong>{ch.title}:</strong> {ch.narration}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Ringkasan Edukasi 3 Pilar Gaya Kok Bisa? (Tetap Terbaca Saat Sinyal Lemah) */}
-        <div className="grid grid-3 video-edu-grid" aria-label="Poin Edukasi Sejarah, Demografi, dan Informasi">
+        {/* 3 Pilar Animasi Edukasi */}
+        <div
+          className="grid grid-3 video-edu-grid"
+          aria-label="Poin Edukasi Sejarah, Demografi, dan Informasi"
+        >
           <div className="edu-digest-box">
             <span className="badge badge-brand badge-singleline">1. Sejarah</span>
-            <p className="edu-digest-text">
-              {eduBrief.historyPoint}
-            </p>
+            <p className="edu-digest-text">{eduBrief.historyPoint}</p>
           </div>
           <div className="edu-digest-box">
             <span className="badge badge-gold badge-singleline">2. Demografi &amp; Masyarakat</span>
-            <p className="edu-digest-text">
-              {eduBrief.demographyPoint}
-            </p>
+            <p className="edu-digest-text">{eduBrief.demographyPoint}</p>
           </div>
           <div className="edu-digest-box">
             <span className="badge badge-info badge-singleline">3. Informasi Lokasi</span>
-            <p className="edu-digest-text">
-              {eduBrief.infoPoint}
-            </p>
+            <p className="edu-digest-text">{eduBrief.infoPoint}</p>
           </div>
         </div>
       </div>
+
+      {/* Interactive Fullscreen Animation Overlay (Opened automatically after QR scan -> Loading -> Onboarding) */}
+      {fullscreenOpen && (
+        <div
+          className="anim-fullscreen-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Tampilan Penuh Animasi ${destination.name}`}
+        >
+          <div className="anim-fullscreen-topbar">
+            <div style={{ minWidth: 0 }}>
+              <span className="badge badge-gold badge-singleline">
+                <Sparkles size={12} aria-hidden="true" />
+                Animasi Edukasi • {destination.region}
+              </span>
+              <div className="anim-fullscreen-title">
+                {destination.name} — {destination.province}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="btn btn-hero-glass btn-sm anim-fullscreen-close-btn"
+              aria-label="Tutup tampilan penuh animasi"
+              onClick={handleCloseFullscreen}
+            >
+              <X size={16} aria-hidden="true" />
+              Tutup
+            </button>
+          </div>
+
+          <div className="anim-fullscreen-stage">
+            {hasAnimationUrl && !mediaError ? (
+              <div className="anim-fullscreen-video-wrap">
+                <video
+                  ref={fullscreenVideoRef}
+                  src={effectiveMediaUrl}
+                  poster={hasPosterUrl ? destination.thumbnail_url : undefined}
+                  autoPlay
+                  muted={isMuted}
+                  playsInline
+                  controls
+                  onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                  onError={() => setMediaError(true)}
+                  className="anim-fullscreen-video"
+                />
+                <div className="anim-fullscreen-video-actions">
+                  <button
+                    type="button"
+                    className="btn btn-gold btn-sm"
+                    onClick={handleToggleSound}
+                  >
+                    {isMuted ? (
+                      <>
+                        <VolumeX size={15} aria-hidden="true" />
+                        Aktifkan Suara
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 size={15} aria-hidden="true" />
+                        Matikan Suara
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="anim-fullscreen-storyboard">
+                <div className="anim-storyboard-glow" aria-hidden="true" />
+                <div className="anim-storyboard-badges">
+                  <span className="badge badge-gold badge-singleline">
+                    <Film size={12} aria-hidden="true" />
+                    Animasi Edukasi Nusantara
+                  </span>
+                  <span className="badge badge-neutral badge-singleline">
+                    {mediaError ? 'Mode Fallback Luring' : 'Slot Berkas Animasi Siap Diisi'}
+                  </span>
+                </div>
+
+                <div className="anim-storyboard-card">
+                  <span className="badge badge-brand badge-singleline">{activeSlide.label}</span>
+                  <h3>{activeSlide.title}</h3>
+                  <p>{activeSlide.text}</p>
+                </div>
+
+                <div className="anim-storyboard-controls">
+                  <div className="chip-row" role="tablist" aria-label="Adegan animasi edukasi">
+                    {pillarSlides.map((slide, idx) => (
+                      <button
+                        key={slide.label}
+                        type="button"
+                        role="tab"
+                        aria-selected={activePillarIdx === idx}
+                        className={`splash-chip ${activePillarIdx === idx ? 'active' : ''}`}
+                        onClick={() => {
+                          setActivePillarIdx(idx);
+                          stopNarration();
+                          setNarratingFullscreen(false);
+                        }}
+                      >
+                        {slide.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="btn btn-gold btn-sm"
+                    onClick={handleToggleNarration}
+                  >
+                    {narratingFullscreen ? (
+                      <>
+                        <VolumeX size={15} aria-hidden="true" />
+                        Hentikan Narasi Suara
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 size={15} aria-hidden="true" />
+                        Putar Narasi Suara
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="anim-fullscreen-footer">
+            <span className="anim-fullscreen-hint">
+              Menutup layar penuh akan tetap menampilkan bagian Detail Destinasi {destination.name}.
+            </span>
+            <button
+              type="button"
+              className="btn btn-gold btn-sm"
+              onClick={handleCloseFullscreen}
+            >
+              Tutup &amp; Lihat Detail Destinasi
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

@@ -146,25 +146,16 @@ export const SettingsPage: React.FC = () => {
               }}
             >
               <Volume2 size={19} aria-hidden="true" />
-              Video, Subtitle & Transkrip
+              Pemutar Animasi &amp; Mode Luring
             </h2>
 
             <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer' }}>
               <input
                 type="checkbox"
-                checked={prefs.captionsEnabled}
-                onChange={(e) => applyChange({ captionsEnabled: e.target.checked })}
+                checked={prefs.audioNarration}
+                onChange={(e) => applyChange({ audioNarration: e.target.checked })}
               />
-              <span>Tampilkan subtitle tersinkronisasi pada pemutar video pembuka</span>
-            </label>
-
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer' }}>
-              <input
-                type="checkbox"
-                checked={prefs.transcriptExpanded}
-                onChange={(e) => applyChange({ transcriptExpanded: e.target.checked })}
-              />
-              <span>Buka panel transkrip lengkap secara otomatis</span>
+              <span>Aktifkan dukungan audio narasi saat memutar animasi</span>
             </label>
 
             <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer' }}>
@@ -177,7 +168,7 @@ export const SettingsPage: React.FC = () => {
               />
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
                 <WifiOff size={15} aria-hidden="true" />
-                Simulasi gagal muat video / offline fallback (uji AT-15 & AT-29)
+                Simulasi gagal muat animasi / offline fallback (uji AT-15 & AT-29)
               </span>
             </label>
           </div>
@@ -270,7 +261,7 @@ export const SettingsPage: React.FC = () => {
               onClick={() => setConfirmResetOpen(true)}
             >
               <RotateCcw size={15} aria-hidden="true" />
-              Reset Progres Demo
+              Reset Semua Riwayat ke 0
             </button>
           </div>
         </div>
@@ -280,12 +271,11 @@ export const SettingsPage: React.FC = () => {
         <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-dialog-title">
           <div className="modal-card stack-md">
             <h2 id="reset-dialog-title" style={{ margin: 0 }}>
-              Konfirmasi Reset Progres Demo
+              Konfirmasi Reset Riwayat &amp; Progres ke 0
             </h2>
             <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-              Tindakan ini akan menghapus total XP, riwayat eksplorasi, progres Quest,
-              badge, item tersimpan, dan mengembalikan preferensi aksesibilitas ke
-              setelan awal pada browser ini.
+              Tindakan ini akan mengosongkan total XP, riwayat eksplorasi, unggahan kunjungan,
+              progres Quest, badge, item tersimpan, dan mengembalikan semua status ke 0 pada browser ini.
             </p>
             <div className="row-between">
               <button

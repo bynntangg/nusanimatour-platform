@@ -55,7 +55,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
         <div className="splash-emblem-wrap" aria-hidden="true">
           <div className="splash-emblem-pulse" />
           <div className="splash-emblem-core">
-            <img src="/favicon.svg" alt="" width={54} height={54} className="splash-logo-img" />
+            <img src="/logo.png" alt="Logo NUSANIMATOUR" width={92} height={92} className="splash-logo-img" />
           </div>
         </div>
 

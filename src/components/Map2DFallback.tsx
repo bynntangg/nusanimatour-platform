@@ -327,7 +327,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
       >
         <MapPin size={15} aria-hidden="true" />
         Klik marker atau nama destinasi langsung pada peta (atau daftar di samping/bawah)
-        untuk membuka detail destinasi dan video pembuka.
+        untuk membuka detail destinasi dan animasi pembuka.
       </p>
     </div>
   );
