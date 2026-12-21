@@ -4,8 +4,5 @@ dist/
 .env.local
 .env.*.local
 
-# Video berukuran besar (>100 MB) dihosting di penyimpanan eksternal (Supabase Storage)
-public/aset/video/*.mp4
-public/aset/video/*.webm
-public/aset/video/*.mov
-!public/aset/video/.gitkeep
+# Catatan: GitHub membatasi ukuran berkas maksimal 100 MB per file.
+# Untuk video berukuran sangat besar, gunakan Supabase Storage (VITE_SUPABASE_URL).

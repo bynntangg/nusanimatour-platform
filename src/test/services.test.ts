@@ -332,4 +332,16 @@ describe('PRD v2.0 Dataset, QR Matrix, and Quest Engine', () => {
       (window as unknown as { AudioContext?: unknown }).AudioContext = prevCtx;
     }
   });
+
+  it('keeps local video paths lowercase and URL-safe for Linux/Vercel deployment compatibility', () => {
+    const toba = getDestinationBySlug('danau-toba');
+    expect(toba?.video_url).toBe('/aset/video/danau-toba.mp4');
+
+    DESTINATIONS.forEach((d) => {
+      if (d.video_url && d.video_url.startsWith('/aset/')) {
+        expect(d.video_url).toBe(d.video_url.toLowerCase());
+        expect(d.video_url).not.toContain(' ');
+      }
+    });
+  });
 });
