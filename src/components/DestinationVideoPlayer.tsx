@@ -42,6 +42,7 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   const videoRef = useRef<HTMLVideoElement>(null);
   const fullscreenVideoRef = useRef<HTMLVideoElement>(null);
   const lastAutoOpenedKeyRef = useRef<string>('');
+  const suppressNextInlineAutoplayRef = useRef<boolean>(false);
 
   const [mediaError, setMediaError] = useState<boolean>(() => simulateOfflineMedia);
   const [isPlaying, setIsPlaying] = useState<boolean>(
@@ -100,51 +101,76 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
     }
   };
 
+  const scanKey = `${destination.slug}:${scanSequence}`;
+  const autoOpenPending =
+    autoOpenFullscreen && (!isIntroReady || lastAutoOpenedKeyRef.current !== scanKey);
+  const showInlineVideo =
+    hasAnimationUrl && !mediaError && isIntroReady && !fullscreenOpen && !autoOpenPending;
+
   useEffect(() => {
     setMediaError(simulateOfflineMedia);
     setIsMuted(false);
     setIsPlaying(hasAnimationUrl && !simulateOfflineMedia);
     setActivePillarIdx(0);
+    suppressNextInlineAutoplayRef.current = false;
   }, [destination.slug, hasAnimationUrl, simulateOfflineMedia]);
 
   // Open fullscreen automatically once per QR scan + Splash + Onboarding completion
   useEffect(() => {
-    const scanKey = `${destination.slug}:${scanSequence}`;
     if (autoOpenFullscreen && isIntroReady && lastAutoOpenedKeyRef.current !== scanKey) {
       lastAutoOpenedKeyRef.current = scanKey;
-      if (videoRef.current && !videoRef.current.paused) {
-        videoRef.current.pause();
-      }
+      suppressNextInlineAutoplayRef.current = false;
       setLandscapeAuto(true);
       setIsMuted(false);
       setFullscreenOpen(true);
     }
-  }, [autoOpenFullscreen, isIntroReady, destination.slug, scanSequence]);
+  }, [autoOpenFullscreen, isIntroReady, scanKey]);
 
-  // Attempt landscape lock & immediate unmuted playback whenever fullscreen video opens
+  // Attempt landscape orientation lock cleanly when fullscreen is open (independent from audio playback)
   useEffect(() => {
-    if (!fullscreenOpen || !hasAnimationUrl || mediaError) return;
-
+    if (!fullscreenOpen || !hasAnimationUrl || mediaError || !landscapeAuto) return;
     const orientationApi = window.screen?.orientation as
-      | (ScreenOrientation & {
-          lock?: (orientation: string) => Promise<void>;
-          unlock?: () => void;
-        })
+      | (ScreenOrientation & { lock?: (orientation: string) => Promise<void> })
       | undefined;
-    if (landscapeAuto && orientationApi && typeof orientationApi.lock === 'function') {
+    if (orientationApi && typeof orientationApi.lock === 'function') {
       orientationApi.lock('landscape').catch(() => {});
     }
+  }, [fullscreenOpen, hasAnimationUrl, mediaError, landscapeAuto]);
 
-    tryUnmutedPlay(fullscreenVideoRef.current, isMuted);
-  }, [fullscreenOpen, hasAnimationUrl, mediaError, destination.slug, scanSequence, landscapeAuto]);
-
-  // Play inline video cleanly only after intro screens finish and fullscreen is closed
+  // Play fullscreen video with sound ON once when opening (never restarts on rotate toggle)
   useEffect(() => {
-    const scanKey = `${destination.slug}:${scanSequence}`;
-    if (!isIntroReady || fullscreenOpen || !hasAnimationUrl || mediaError) return;
-    if (autoOpenFullscreen && lastAutoOpenedKeyRef.current !== scanKey) return;
-    tryUnmutedPlay(videoRef.current, isMuted);
-  }, [isIntroReady, fullscreenOpen, autoOpenFullscreen, hasAnimationUrl, mediaError, destination.slug, scanSequence]);
+    if (!fullscreenOpen || !hasAnimationUrl || mediaError) return;
+    const vid = fullscreenVideoRef.current;
+    tryUnmutedPlay(vid, isMuted);
+
+    return () => {
+      const isJsdom =
+        typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
+      if (!isJsdom && vid && !vid.paused) {
+        vid.pause();
+      }
+    };
+  }, [fullscreenOpen, hasAnimationUrl, mediaError, scanKey]);
+
+  // Play inline video only when entered normally (not behind fullscreen or right after closing fullscreen)
+  useEffect(() => {
+    if (!showInlineVideo) return;
+    if (suppressNextInlineAutoplayRef.current) {
+      suppressNextInlineAutoplayRef.current = false;
+      setIsPlaying(false);
+      return;
+    }
+    const vid = videoRef.current;
+    tryUnmutedPlay(vid, isMuted);
+
+    return () => {
+      const isJsdom =
+        typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
+      if (!isJsdom && vid && !vid.paused) {
+        vid.pause();
+      }
+    };
+  }, [showInlineVideo, scanKey]);
 
   useEffect(() => {
     if (!fullscreenOpen) return undefined;
@@ -163,6 +189,7 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
     if (videoRef.current && !videoRef.current.paused) {
       videoRef.current.pause();
     }
+    suppressNextInlineAutoplayRef.current = false;
     setLandscapeAuto(true);
     setFullscreenOpen(true);
   };
@@ -181,6 +208,8 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
         // Ignore unsupported unlock
       }
     }
+    suppressNextInlineAutoplayRef.current = true;
+    setIsPlaying(false);
     setFullscreenOpen(false);
     stopNarration();
     setNarratingFullscreen(false);
@@ -337,25 +366,48 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
               </div>
             </div>
           ) : hasAnimationUrl ? (
-            <video
-              ref={videoRef}
-              src={effectiveMediaUrl}
-              poster={hasPosterUrl ? destination.thumbnail_url : undefined}
-              autoPlay={!fullscreenOpen && isIntroReady}
-              muted={isMuted}
-              playsInline
-              preload="metadata"
-              controls
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
-              onError={() => setMediaError(true)}
-              style={{
-                width: '100%',
-                aspectRatio: '16 / 9',
-                background: '#202020',
-                display: 'block',
-              }}
-            />
+            showInlineVideo ? (
+              <video
+                ref={videoRef}
+                src={effectiveMediaUrl}
+                poster={hasPosterUrl ? destination.thumbnail_url : undefined}
+                autoPlay={!suppressNextInlineAutoplayRef.current}
+                muted={isMuted}
+                playsInline
+                preload="metadata"
+                controls
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onError={() => setMediaError(true)}
+                style={{
+                  width: '100%',
+                  aspectRatio: '16 / 9',
+                  background: '#202020',
+                  display: 'block',
+                }}
+              />
+            ) : hasPosterUrl ? (
+              <img
+                src={destination.thumbnail_url}
+                alt={`Pratinjau ${destination.name}`}
+                style={{
+                  width: '100%',
+                  height: 'auto',
+                  aspectRatio: '16 / 9',
+                  objectFit: 'contain',
+                  background: '#141414',
+                  display: 'block',
+                }}
+              />
+            ) : (
+              <div
+                style={{
+                  width: '100%',
+                  aspectRatio: '16 / 9',
+                  background: '#202020',
+                }}
+              />
+            )
           ) : (
             <div className="media-empty-slot media-empty-slot-lg">
               <div

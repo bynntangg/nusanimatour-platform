@@ -636,6 +636,8 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     );
     expect(fullscreenVideoDialog).toHaveClass('is-video-mode');
     expect(fullscreenVideoDialog).toHaveClass('is-landscape-auto');
+    // Strictly a single <video> element may be mounted during fullscreen so audio never doubles
+    expect(document.querySelectorAll('video')).toHaveLength(1);
     const vid = fullscreenVideoDialog.querySelector('video.anim-fullscreen-video-edge') as HTMLVideoElement;
     expect(vid).toBeInTheDocument();
     expect(vid).toHaveAttribute('src', '/aset/video/danau-toba.mp4');
