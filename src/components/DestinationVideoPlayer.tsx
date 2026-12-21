@@ -6,6 +6,7 @@ import {
   Pause,
   Play,
   RefreshCw,
+  RotateCw,
   Sparkles,
   Volume2,
   VolumeX,
@@ -46,8 +47,9 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   const [isPlaying, setIsPlaying] = useState<boolean>(
     () => hasAnimationUrl && !simulateOfflineMedia,
   );
-  const [isMuted, setIsMuted] = useState<boolean>(true);
+  const [isMuted, setIsMuted] = useState<boolean>(false);
   const [fullscreenOpen, setFullscreenOpen] = useState<boolean>(false);
+  const [landscapeAuto, setLandscapeAuto] = useState<boolean>(true);
   const [activePillarIdx, setActivePillarIdx] = useState<number>(0);
   const [narratingFullscreen, setNarratingFullscreen] = useState<boolean>(false);
 
@@ -77,9 +79,30 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
     [destination.name, destination.province, eduBrief],
   );
 
+  const tryUnmutedPlay = (vid: HTMLVideoElement | null, desiredMuted: boolean) => {
+    if (!vid) return;
+    const isJsdom =
+      typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
+    if (isJsdom) return;
+
+    vid.muted = desiredMuted;
+    vid.volume = 1;
+    const playPromise = vid.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch((err: unknown) => {
+        const errName = (err as { name?: string })?.name;
+        if (!vid.muted && errName === 'NotAllowedError') {
+          vid.muted = true;
+          setIsMuted(true);
+          vid.play().catch(() => {});
+        }
+      });
+    }
+  };
+
   useEffect(() => {
     setMediaError(simulateOfflineMedia);
-    setIsMuted(true);
+    setIsMuted(false);
     setIsPlaying(hasAnimationUrl && !simulateOfflineMedia);
     setActivePillarIdx(0);
   }, [destination.slug, hasAnimationUrl, simulateOfflineMedia]);
@@ -92,9 +115,36 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
       if (videoRef.current && !videoRef.current.paused) {
         videoRef.current.pause();
       }
+      setLandscapeAuto(true);
+      setIsMuted(false);
       setFullscreenOpen(true);
     }
   }, [autoOpenFullscreen, isIntroReady, destination.slug, scanSequence]);
+
+  // Attempt landscape lock & immediate unmuted playback whenever fullscreen video opens
+  useEffect(() => {
+    if (!fullscreenOpen || !hasAnimationUrl || mediaError) return;
+
+    const orientationApi = window.screen?.orientation as
+      | (ScreenOrientation & {
+          lock?: (orientation: string) => Promise<void>;
+          unlock?: () => void;
+        })
+      | undefined;
+    if (landscapeAuto && orientationApi && typeof orientationApi.lock === 'function') {
+      orientationApi.lock('landscape').catch(() => {});
+    }
+
+    tryUnmutedPlay(fullscreenVideoRef.current, isMuted);
+  }, [fullscreenOpen, hasAnimationUrl, mediaError, destination.slug, scanSequence, landscapeAuto]);
+
+  // Play inline video cleanly only after intro screens finish and fullscreen is closed
+  useEffect(() => {
+    const scanKey = `${destination.slug}:${scanSequence}`;
+    if (!isIntroReady || fullscreenOpen || !hasAnimationUrl || mediaError) return;
+    if (autoOpenFullscreen && lastAutoOpenedKeyRef.current !== scanKey) return;
+    tryUnmutedPlay(videoRef.current, isMuted);
+  }, [isIntroReady, fullscreenOpen, autoOpenFullscreen, hasAnimationUrl, mediaError, destination.slug, scanSequence]);
 
   useEffect(() => {
     if (!fullscreenOpen) return undefined;
@@ -109,9 +159,27 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
 
   useEffect(() => () => stopNarration(), []);
 
+  const handleOpenFullscreen = () => {
+    if (videoRef.current && !videoRef.current.paused) {
+      videoRef.current.pause();
+    }
+    setLandscapeAuto(true);
+    setFullscreenOpen(true);
+  };
+
   const handleCloseFullscreen = () => {
     if (fullscreenVideoRef.current && !fullscreenVideoRef.current.paused) {
       fullscreenVideoRef.current.pause();
+    }
+    const orientationApi = window.screen?.orientation as
+      | (ScreenOrientation & { unlock?: () => void })
+      | undefined;
+    if (orientationApi && typeof orientationApi.unlock === 'function') {
+      try {
+        orientationApi.unlock();
+      } catch {
+        // Ignore unsupported unlock
+      }
     }
     setFullscreenOpen(false);
     stopNarration();
@@ -273,7 +341,7 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
               ref={videoRef}
               src={effectiveMediaUrl}
               poster={hasPosterUrl ? destination.thumbnail_url : undefined}
-              autoPlay={!fullscreenOpen}
+              autoPlay={!fullscreenOpen && isIntroReady}
               muted={isMuted}
               playsInline
               preload="metadata"
@@ -363,7 +431,7 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
             <button
               type="button"
               className="btn btn-secondary btn-sm"
-              onClick={() => setFullscreenOpen(true)}
+              onClick={handleOpenFullscreen}
               aria-label="Tampilan penuh animasi"
             >
               <Maximize2 size={15} aria-hidden="true" />
@@ -411,63 +479,76 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
       {fullscreenOpen &&
         (hasAnimationUrl && !mediaError ? (
           <div
-            className="anim-fullscreen-backdrop is-video-mode"
+            className={`anim-fullscreen-backdrop is-video-mode ${
+              landscapeAuto ? 'is-landscape-auto' : ''
+            }`}
             role="dialog"
             aria-modal="true"
             aria-label={`Tampilan Penuh Animasi ${destination.name}`}
           >
-            <div className="anim-fullscreen-hud-top">
-              <div className="anim-fullscreen-hud-pill">
-                <Sparkles size={13} color="#FFC928" aria-hidden="true" />
-                <span>
-                  {destination.name} • {destination.province}
-                </span>
+            <div className="anim-landscape-frame">
+              <div className="anim-fullscreen-hud-top">
+                <div className="anim-fullscreen-hud-pill">
+                  <Sparkles size={13} color="#FFC928" aria-hidden="true" />
+                  <span>
+                    {destination.name} • {destination.province}
+                  </span>
+                </div>
+
+                <div className="anim-fullscreen-hud-actions">
+                  <button
+                    type="button"
+                    className="btn btn-sm anim-hud-btn anim-hud-rotate-btn"
+                    aria-pressed={landscapeAuto}
+                    onClick={() => setLandscapeAuto((v) => !v)}
+                  >
+                    <RotateCw size={14} aria-hidden="true" />
+                    {landscapeAuto ? 'Mode Tegak' : 'Mode Landscape'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-sm anim-hud-btn"
+                    onClick={handleToggleSound}
+                  >
+                    {isMuted ? (
+                      <>
+                        <VolumeX size={15} aria-hidden="true" />
+                        Aktifkan Suara
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 size={15} aria-hidden="true" />
+                        Matikan Suara
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-gold btn-sm anim-hud-close-btn"
+                    onClick={handleCloseFullscreen}
+                  >
+                    <X size={15} aria-hidden="true" />
+                    Tutup &amp; Lihat Detail Destinasi
+                  </button>
+                </div>
               </div>
 
-              <div className="anim-fullscreen-hud-actions">
-                <button
-                  type="button"
-                  className="btn btn-sm anim-hud-btn"
-                  onClick={handleToggleSound}
-                >
-                  {isMuted ? (
-                    <>
-                      <VolumeX size={15} aria-hidden="true" />
-                      Aktifkan Suara
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 size={15} aria-hidden="true" />
-                      Matikan Suara
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-gold btn-sm anim-hud-close-btn"
-                  onClick={handleCloseFullscreen}
-                >
-                  <X size={15} aria-hidden="true" />
-                  Tutup &amp; Lihat Detail Destinasi
-                </button>
+              <div className="anim-fullscreen-video-stage">
+                <video
+                  ref={fullscreenVideoRef}
+                  src={effectiveMediaUrl}
+                  poster={hasPosterUrl ? destination.thumbnail_url : undefined}
+                  autoPlay
+                  muted={isMuted}
+                  playsInline
+                  preload="auto"
+                  controls
+                  onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                  onError={() => setMediaError(true)}
+                  className="anim-fullscreen-video-edge"
+                />
               </div>
-            </div>
-
-            <div className="anim-fullscreen-video-stage">
-              <video
-                ref={fullscreenVideoRef}
-                src={effectiveMediaUrl}
-                poster={hasPosterUrl ? destination.thumbnail_url : undefined}
-                autoPlay
-                muted={isMuted}
-                playsInline
-                preload="auto"
-                controls
-                onPlay={() => setIsPlaying(true)}
-                onPause={() => setIsPlaying(false)}
-                onError={() => setMediaError(true)}
-                className="anim-fullscreen-video-edge"
-              />
             </div>
           </div>
         ) : (

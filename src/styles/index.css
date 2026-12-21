@@ -6161,8 +6161,45 @@ html[data-reduced-motion='true'] .onb-laser-line {
   height: 100dvh;
 }
 
+.anim-landscape-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #000000;
+  transition: transform 0.25s ease;
+}
+
+@media (orientation: portrait) {
+  .anim-fullscreen-backdrop.is-video-mode.is-landscape-auto .anim-landscape-frame {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 100dvh;
+    height: 100vw;
+    transform: translate(-50%, -50%) rotate(90deg);
+    transform-origin: center center;
+  }
+
+  .anim-fullscreen-backdrop.is-video-mode.is-landscape-auto .anim-fullscreen-hud-top {
+    padding: 0.6rem max(1rem, env(safe-area-inset-top, 0px), env(safe-area-inset-right, 0px))
+      0.45rem max(1rem, env(safe-area-inset-bottom, 0px), env(safe-area-inset-left, 0px));
+  }
+}
+
+.anim-hud-rotate-btn {
+  display: inline-flex;
+}
+
+@media (orientation: landscape) {
+  .anim-hud-rotate-btn {
+    display: none;
+  }
+}
+
 .anim-fullscreen-hud-top {
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   right: 0;
@@ -6171,7 +6208,7 @@ html[data-reduced-motion='true'] .onb-laser-line {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.45rem;
   padding: calc(0.75rem + env(safe-area-inset-top, 0px))
     max(0.85rem, env(safe-area-inset-right, 0px))
     0.55rem
@@ -6191,12 +6228,12 @@ html[data-reduced-motion='true'] .onb-laser-line {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.38rem 0.78rem;
+  padding: 0.36rem 0.72rem;
   border-radius: 999px;
   background: rgba(20, 20, 20, 0.76);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: #ffffff;
   max-width: 100%;
@@ -6206,7 +6243,7 @@ html[data-reduced-motion='true'] .onb-laser-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
   margin-left: auto;
 }
 
@@ -6234,8 +6271,8 @@ html[data-reduced-motion='true'] .onb-laser-line {
 .anim-fullscreen-video-edge {
   width: 100%;
   height: 100%;
-  max-width: 100vw;
-  max-height: 100dvh;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
   display: block;
   background: #000000;

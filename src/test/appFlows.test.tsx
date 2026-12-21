@@ -628,16 +628,23 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     await user.click(within(onboarding).getByRole('button', { name: /Lanjut/i }));
     await user.click(within(onboarding).getByRole('button', { name: /Mulai Menjelajah/i }));
 
-    // 3. Automatically opens edge-to-edge Fullscreen Video once Onboarding finishes
+    // 3. Automatically opens edge-to-edge landscape Fullscreen Video with sound active once Onboarding finishes
     const fullscreenVideoDialog = await screen.findByRole(
       'dialog',
       { name: /Tampilan Penuh Animasi Danau Toba/i },
       { timeout: 2500 },
     );
     expect(fullscreenVideoDialog).toHaveClass('is-video-mode');
-    const vid = fullscreenVideoDialog.querySelector('video.anim-fullscreen-video-edge');
+    expect(fullscreenVideoDialog).toHaveClass('is-landscape-auto');
+    const vid = fullscreenVideoDialog.querySelector('video.anim-fullscreen-video-edge') as HTMLVideoElement;
     expect(vid).toBeInTheDocument();
     expect(vid).toHaveAttribute('src', '/aset/video/danau-toba.mp4');
+    expect(vid.muted).toBe(false);
+    const muteBtn = within(fullscreenVideoDialog).getByRole('button', { name: /Matikan Suara/i });
+    await user.click(muteBtn);
+    expect(vid.muted).toBe(true);
+    await user.click(within(fullscreenVideoDialog).getByRole('button', { name: /Aktifkan Suara/i }));
+    expect(vid.muted).toBe(false);
 
     // 4. Closing Fullscreen keeps user in Destination Detail section with QR source badge
     await user.click(
