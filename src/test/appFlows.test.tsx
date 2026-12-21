@@ -610,6 +610,51 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     window.history.pushState({}, '', '/');
   }, 15000);
 
+  it('automatically launches edge-to-edge fullscreen video after Loading -> Onboarding when scanning bare /destinasi/danau-toba QR URL without ?source=qr', async () => {
+    const user = userEvent.setup();
+    window.history.pushState({}, '', '/destinasi/danau-toba');
+    render(<App />);
+
+    // 1. Loading Screen appears first
+    expect(screen.getByRole('status', { name: /Memuat aplikasi NUSANIMATOUR/i })).toBeInTheDocument();
+
+    // 2. Transitions to Onboarding and completes via "Mulai Menjelajah"
+    const onboarding = await screen.findByRole(
+      'dialog',
+      { name: /Onboarding Pengenalan NUSANIMATOUR/i },
+      { timeout: 3500 },
+    );
+    await user.click(within(onboarding).getByRole('button', { name: /Lanjut/i }));
+    await user.click(within(onboarding).getByRole('button', { name: /Lanjut/i }));
+    await user.click(within(onboarding).getByRole('button', { name: /Mulai Menjelajah/i }));
+
+    // 3. Automatically opens edge-to-edge Fullscreen Video once Onboarding finishes
+    const fullscreenVideoDialog = await screen.findByRole(
+      'dialog',
+      { name: /Tampilan Penuh Animasi Danau Toba/i },
+      { timeout: 2500 },
+    );
+    expect(fullscreenVideoDialog).toHaveClass('is-video-mode');
+    const vid = fullscreenVideoDialog.querySelector('video.anim-fullscreen-video-edge');
+    expect(vid).toBeInTheDocument();
+    expect(vid).toHaveAttribute('src', '/aset/video/danau-toba.mp4');
+
+    // 4. Closing Fullscreen keeps user in Destination Detail section with QR source badge
+    await user.click(
+      within(fullscreenVideoDialog).getByRole('button', {
+        name: /Tutup & Lihat Detail Destinasi/i,
+      }),
+    );
+    expect(
+      screen.queryByRole('dialog', { name: /Tampilan Penuh Animasi Danau Toba/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: /Animasi Pembuka Destinasi Danau Toba/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Akses via QR Code/i)).toBeInTheDocument();
+    window.history.pushState({}, '', '/');
+  }, 15000);
+
   it('supports Quest Arena Kuis flow with rich visual feedback on wrong, correct streak, and quiz completion', async () => {
     const user = userEvent.setup();
     renderApp('/quest');

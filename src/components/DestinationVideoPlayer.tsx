@@ -20,12 +20,14 @@ interface DestinationVideoPlayerProps {
   destination: Destination;
   autoOpenFullscreen?: boolean;
   customAnimationUrl?: string;
+  onFullscreenClose?: () => void;
 }
 
 export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   destination,
   autoOpenFullscreen = false,
   customAnimationUrl = '',
+  onFullscreenClose,
 }) => {
   const { state, isIntroReady, scanSequence, updatePreferences } = useApp();
   const { simulateOfflineMedia } = state.user.preferences;
@@ -38,6 +40,7 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   const containerRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const fullscreenVideoRef = useRef<HTMLVideoElement>(null);
+  const lastAutoOpenedKeyRef = useRef<string>('');
 
   const [mediaError, setMediaError] = useState<boolean>(() => simulateOfflineMedia);
   const [isPlaying, setIsPlaying] = useState<boolean>(
@@ -81,9 +84,14 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
     setActivePillarIdx(0);
   }, [destination.slug, hasAnimationUrl, simulateOfflineMedia]);
 
-  // Open fullscreen automatically after QR scan + Splash + Onboarding complete
+  // Open fullscreen automatically once per QR scan + Splash + Onboarding completion
   useEffect(() => {
-    if (autoOpenFullscreen && isIntroReady) {
+    const scanKey = `${destination.slug}:${scanSequence}`;
+    if (autoOpenFullscreen && isIntroReady && lastAutoOpenedKeyRef.current !== scanKey) {
+      lastAutoOpenedKeyRef.current = scanKey;
+      if (videoRef.current && !videoRef.current.paused) {
+        videoRef.current.pause();
+      }
       setFullscreenOpen(true);
     }
   }, [autoOpenFullscreen, isIntroReady, destination.slug, scanSequence]);
@@ -102,9 +110,13 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   useEffect(() => () => stopNarration(), []);
 
   const handleCloseFullscreen = () => {
+    if (fullscreenVideoRef.current && !fullscreenVideoRef.current.paused) {
+      fullscreenVideoRef.current.pause();
+    }
     setFullscreenOpen(false);
     stopNarration();
     setNarratingFullscreen(false);
+    onFullscreenClose?.();
     window.requestAnimationFrame?.(() => {
       containerRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
     });
@@ -261,9 +273,10 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
               ref={videoRef}
               src={effectiveMediaUrl}
               poster={hasPosterUrl ? destination.thumbnail_url : undefined}
-              autoPlay
+              autoPlay={!fullscreenOpen}
               muted={isMuted}
               playsInline
+              preload="metadata"
               controls
               onPlay={() => setIsPlaying(true)}
               onPause={() => setIsPlaying(false)}
@@ -395,72 +408,98 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
       </div>
 
       {/* Interactive Fullscreen Animation Overlay (Opened automatically after QR scan -> Loading -> Onboarding) */}
-      {fullscreenOpen && (
-        <div
-          className="anim-fullscreen-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Tampilan Penuh Animasi ${destination.name}`}
-        >
-          <div className="anim-fullscreen-topbar">
-            <div style={{ minWidth: 0 }}>
-              <span className="badge badge-gold badge-singleline">
-                <Sparkles size={12} aria-hidden="true" />
-                Animasi Edukasi • {destination.region}
-              </span>
-              <div className="anim-fullscreen-title">
-                {destination.name} — {destination.province}
+      {fullscreenOpen &&
+        (hasAnimationUrl && !mediaError ? (
+          <div
+            className="anim-fullscreen-backdrop is-video-mode"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Tampilan Penuh Animasi ${destination.name}`}
+          >
+            <div className="anim-fullscreen-hud-top">
+              <div className="anim-fullscreen-hud-pill">
+                <Sparkles size={13} color="#FFC928" aria-hidden="true" />
+                <span>
+                  {destination.name} • {destination.province}
+                </span>
+              </div>
+
+              <div className="anim-fullscreen-hud-actions">
+                <button
+                  type="button"
+                  className="btn btn-sm anim-hud-btn"
+                  onClick={handleToggleSound}
+                >
+                  {isMuted ? (
+                    <>
+                      <VolumeX size={15} aria-hidden="true" />
+                      Aktifkan Suara
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 size={15} aria-hidden="true" />
+                      Matikan Suara
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-gold btn-sm anim-hud-close-btn"
+                  onClick={handleCloseFullscreen}
+                >
+                  <X size={15} aria-hidden="true" />
+                  Tutup &amp; Lihat Detail Destinasi
+                </button>
               </div>
             </div>
 
-            <button
-              type="button"
-              className="btn btn-hero-glass btn-sm anim-fullscreen-close-btn"
-              aria-label="Tutup tampilan penuh animasi"
-              onClick={handleCloseFullscreen}
-            >
-              <X size={16} aria-hidden="true" />
-              Tutup
-            </button>
+            <div className="anim-fullscreen-video-stage">
+              <video
+                ref={fullscreenVideoRef}
+                src={effectiveMediaUrl}
+                poster={hasPosterUrl ? destination.thumbnail_url : undefined}
+                autoPlay
+                muted={isMuted}
+                playsInline
+                preload="auto"
+                controls
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onError={() => setMediaError(true)}
+                className="anim-fullscreen-video-edge"
+              />
+            </div>
           </div>
-
-          <div className="anim-fullscreen-stage">
-            {hasAnimationUrl && !mediaError ? (
-              <div className="anim-fullscreen-video-wrap">
-                <video
-                  ref={fullscreenVideoRef}
-                  src={effectiveMediaUrl}
-                  poster={hasPosterUrl ? destination.thumbnail_url : undefined}
-                  autoPlay
-                  muted={isMuted}
-                  playsInline
-                  controls
-                  onPlay={() => setIsPlaying(true)}
-                  onPause={() => setIsPlaying(false)}
-                  onError={() => setMediaError(true)}
-                  className="anim-fullscreen-video"
-                />
-                <div className="anim-fullscreen-video-actions">
-                  <button
-                    type="button"
-                    className="btn btn-gold btn-sm"
-                    onClick={handleToggleSound}
-                  >
-                    {isMuted ? (
-                      <>
-                        <VolumeX size={15} aria-hidden="true" />
-                        Aktifkan Suara
-                      </>
-                    ) : (
-                      <>
-                        <Volume2 size={15} aria-hidden="true" />
-                        Matikan Suara
-                      </>
-                    )}
-                  </button>
+        ) : (
+          <div
+            className="anim-fullscreen-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Tampilan Penuh Animasi ${destination.name}`}
+          >
+            <div className="anim-fullscreen-topbar">
+              <div style={{ minWidth: 0 }}>
+                <span className="badge badge-gold badge-singleline">
+                  <Sparkles size={12} aria-hidden="true" />
+                  Animasi Edukasi • {destination.region}
+                </span>
+                <div className="anim-fullscreen-title">
+                  {destination.name} — {destination.province}
                 </div>
               </div>
-            ) : (
+
+              <button
+                type="button"
+                className="btn btn-hero-glass btn-sm anim-fullscreen-close-btn"
+                aria-label="Tutup tampilan penuh animasi"
+                onClick={handleCloseFullscreen}
+              >
+                <X size={16} aria-hidden="true" />
+                Tutup
+              </button>
+            </div>
+
+            <div className="anim-fullscreen-stage">
               <div className="anim-fullscreen-storyboard">
                 <div className="anim-storyboard-glow" aria-hidden="true" />
                 <div className="anim-storyboard-badges">
@@ -518,23 +557,22 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
                   </button>
                 </div>
               </div>
-            )}
-          </div>
+            </div>
 
-          <div className="anim-fullscreen-footer">
-            <span className="anim-fullscreen-hint">
-              Menutup layar penuh akan tetap menampilkan bagian Detail Destinasi {destination.name}.
-            </span>
-            <button
-              type="button"
-              className="btn btn-gold btn-sm"
-              onClick={handleCloseFullscreen}
-            >
-              Tutup &amp; Lihat Detail Destinasi
-            </button>
+            <div className="anim-fullscreen-footer">
+              <span className="anim-fullscreen-hint">
+                Menutup layar penuh akan tetap menampilkan bagian Detail Destinasi {destination.name}.
+              </span>
+              <button
+                type="button"
+                className="btn btn-gold btn-sm"
+                onClick={handleCloseFullscreen}
+              >
+                Tutup &amp; Lihat Detail Destinasi
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        ))}
     </section>
   );
 };

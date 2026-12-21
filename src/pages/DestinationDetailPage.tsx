@@ -82,21 +82,24 @@ export const DestinationDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const [searchParams] = useSearchParams();
   const sourceParam = searchParams.get('source') as ExplorationSource | null;
-  const source: ExplorationSource =
-    sourceParam && ['map', 'qr', 'search', 'recommendation'].includes(sourceParam)
-      ? sourceParam
-      : 'map';
-
   const destination = getDestinationBySlug(slug);
   const {
     state,
     exploredSlugs,
     isIntroReady,
+    isQrScanEntry,
     recordExploration,
     isItemSaved,
     toggleSavedItem,
     updatePreferences,
   } = useApp();
+
+  const source: ExplorationSource =
+    sourceParam && ['map', 'qr', 'search', 'recommendation'].includes(sourceParam)
+      ? sourceParam
+      : isQrScanEntry
+        ? 'qr'
+        : 'map';
 
   const [enlargedPhoto, setEnlargedPhoto] = useState<GalleryImage | null>(null);
   const [qrModalOpen, setQrModalOpen] = useState(false);

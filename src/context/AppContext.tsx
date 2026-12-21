@@ -41,6 +41,8 @@ interface AppContextValue {
   toasts: BadgeToast[];
   isIntroReady: boolean;
   scanSequence: number;
+  isQrScanEntry: boolean;
+  consumeQrScanEntry: () => void;
   requestScanIntro: () => void;
   dismissToast: (id: string) => void;
   recordExploration: (destination: Destination, source: ExplorationSource) => void;
@@ -71,6 +73,8 @@ interface AppProviderProps {
   children: React.ReactNode;
   isIntroReady?: boolean;
   scanSequence?: number;
+  isQrScanEntry?: boolean;
+  onConsumeQrScanEntry?: () => void;
   onRequestScanIntro?: () => void;
 }
 
@@ -78,6 +82,8 @@ export const AppProvider: React.FC<AppProviderProps> = ({
   children,
   isIntroReady = true,
   scanSequence = 1,
+  isQrScanEntry = false,
+  onConsumeQrScanEntry,
   onRequestScanIntro,
 }) => {
   const [state, setState] = useState<AppProgressState>(() => loadProgressState());
@@ -91,6 +97,10 @@ export const AppProvider: React.FC<AppProviderProps> = ({
   const requestScanIntro = useCallback(() => {
     onRequestScanIntro?.();
   }, [onRequestScanIntro]);
+
+  const consumeQrScanEntry = useCallback(() => {
+    onConsumeQrScanEntry?.();
+  }, [onConsumeQrScanEntry]);
 
   useEffect(() => {
     saveProgressState(state);
@@ -420,6 +430,8 @@ export const AppProvider: React.FC<AppProviderProps> = ({
       toasts,
       isIntroReady,
       scanSequence,
+      isQrScanEntry,
+      consumeQrScanEntry,
       requestScanIntro,
       dismissToast,
       recordExploration,
@@ -442,6 +454,8 @@ export const AppProvider: React.FC<AppProviderProps> = ({
       toasts,
       isIntroReady,
       scanSequence,
+      isQrScanEntry,
+      consumeQrScanEntry,
       requestScanIntro,
       dismissToast,
       recordExploration,

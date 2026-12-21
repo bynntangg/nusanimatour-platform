@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import React, { useCallback, useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
 import { AppShell } from './components/AppShell';
 import { SplashScreen } from './components/SplashScreen';
@@ -44,17 +44,52 @@ export const AppRoutes: React.FC = () => (
   </AppShell>
 );
 
+function detectInitialQrDestinationEntry(): boolean {
+  if (typeof window === 'undefined') return false;
+  const pathname = window.location.pathname;
+  if (!pathname.startsWith('/destinasi/')) return false;
+  const slugPart = pathname.slice('/destinasi/'.length).replace(/\/+$/, '');
+  if (!slugPart) return false;
+  const src = new URLSearchParams(window.location.search).get('source');
+  return src !== 'map' && src !== 'search' && src !== 'recommendation';
+}
+
+const RouteScanObserver: React.FC<{ onLeaveDestination: () => void }> = ({
+  onLeaveDestination,
+}) => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (!pathname.startsWith('/destinasi/')) {
+      onLeaveDestination();
+    }
+  }, [pathname, onLeaveDestination]);
+  return null;
+};
+
 export const App: React.FC = () => {
   const [introStage, setIntroStage] = useState<'splash' | 'onboarding' | 'ready'>('splash');
   const [scanSequence, setScanSequence] = useState(1);
+  const [qrScanEntry, setQrScanEntry] = useState<boolean>(() => detectInitialQrDestinationEntry());
+
+  const handleLeaveDestination = useCallback(() => {
+    setQrScanEntry(false);
+  }, []);
+
+  const handleRequestScanIntro = useCallback(() => {
+    setQrScanEntry(true);
+    setIntroStage('splash');
+  }, []);
 
   return (
     <BrowserRouter>
       <AppProvider
         isIntroReady={introStage === 'ready'}
         scanSequence={scanSequence}
-        onRequestScanIntro={() => setIntroStage('splash')}
+        isQrScanEntry={qrScanEntry}
+        onConsumeQrScanEntry={handleLeaveDestination}
+        onRequestScanIntro={handleRequestScanIntro}
       >
+        <RouteScanObserver onLeaveDestination={handleLeaveDestination} />
         <AppRoutes />
         {introStage === 'splash' && (
           <SplashScreen onComplete={() => setIntroStage('onboarding')} />
