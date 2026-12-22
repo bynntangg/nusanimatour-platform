@@ -29,11 +29,6 @@ const QRCodeGeneratorComponent: React.FC<QRCodeGeneratorProps> = ({
     [destination, lang],
   );
 
-  const originUrl =
-    typeof window !== 'undefined' && window.location.origin
-      ? `${window.location.origin}/destinasi/${destination.slug}?source=qr`
-      : destination.qr_url;
-
   const svgString = useMemo(
     () => generateQrSvgString(destination.qr_url, 4),
     [destination.qr_url],
@@ -106,8 +101,6 @@ const QRCodeGeneratorComponent: React.FC<QRCodeGeneratorProps> = ({
               <div className="qr-dest-province">{locDest.province}</div>
             </div>
 
-            <div className="qr-url-pill">{destination.qr_url}</div>
-
             <div className="qr-actions-row">
               <Link
                 to={`/destinasi/${destination.slug}?source=qr`}
@@ -131,19 +124,6 @@ const QRCodeGeneratorComponent: React.FC<QRCodeGeneratorProps> = ({
                 </button>
               )}
             </div>
-            {!compact && (
-              <span className="qr-local-test-hint">
-                {tr(lang, {
-                  id: 'Tautan uji lokal:',
-                  en: 'Local test link:',
-                  ja: 'ローカルテストリンク:',
-                  zh: '本地测试链接:',
-                  ko: '로컬 테스트 링크:',
-                  fr: 'Lien test local :',
-                })}{' '}
-                {originUrl}
-              </span>
-            )}
           </div>
         </div>
       </div>

@@ -4590,14 +4590,6 @@ html[data-reduced-motion='true'] .explorer-char-svg {
   margin-top: 0.1rem;
 }
 
-.qr-local-test-hint {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  color: var(--text-muted);
-  overflow-wrap: anywhere;
-  line-height: 1.35;
-}
-
 .qr-actions-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4616,19 +4608,6 @@ html[data-reduced-motion='true'] .explorer-char-svg {
   font-size: 0.74rem;
   white-space: nowrap;
   justify-content: center;
-}
-
-.qr-url-pill {
-  font-size: 0.68rem;
-  font-family: var(--font-mono);
-  background: var(--bg-subtle);
-  border: 2px solid var(--ink);
-  color: var(--ink);
-  padding: 0.32rem 0.5rem;
-  border-radius: 8px;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  line-height: 1.32;
 }
 
 .qr-scan-form-row {
