@@ -3,7 +3,11 @@ import { Link } from 'react-router-dom';
 import { Download, QrCode, ExternalLink } from 'lucide-react';
 import type { Destination } from '../types/models';
 import { useApp } from '../context/AppContext';
-import { generateQrSvgString } from '../utils/qrMatrix';
+import {
+  generateQrJpgBlob,
+  generateQrJpgDataUrl,
+  generateQrSvgString,
+} from '../utils/qrMatrix';
 import { localizeDestination } from '../services/contentI18n';
 import { t, tr } from '../services/i18n';
 
@@ -40,14 +44,30 @@ const QRCodeGeneratorComponent: React.FC<QRCodeGeneratorProps> = ({
     [svgString],
   );
 
-  const handleDownloadSvg = () => {
-    const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `qr-${destination.slug}.svg`;
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleDownloadJpg = async () => {
+    const filename = `qr-${destination.slug}.jpg`;
+    const blob = await generateQrJpgBlob(destination.qr_url, 4, 24);
+    if (blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return;
+    }
+
+    const dataUrl = generateQrJpgDataUrl(destination.qr_url, 4, 24);
+    if (dataUrl) {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
   };
 
   return (
@@ -104,10 +124,10 @@ const QRCodeGeneratorComponent: React.FC<QRCodeGeneratorProps> = ({
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm qr-action-btn"
-                  onClick={handleDownloadSvg}
+                  onClick={() => void handleDownloadJpg()}
                 >
                   <Download size={13} aria-hidden="true" />
-                  {t(lang, 'qrDownloadSvgBtn')}
+                  {t(lang, 'qrDownloadJpgBtn')}
                 </button>
               )}
             </div>

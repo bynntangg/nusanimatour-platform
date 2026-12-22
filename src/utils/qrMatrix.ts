@@ -366,3 +366,84 @@ export function generateQrSvgString(value: string, quietModules = 4): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#FFFFFF"/><path d="${paths.join('')}" fill="#174C3C"/></svg>`;
 }
+
+export function renderQrToCanvas(
+  value: string,
+  canvas: HTMLCanvasElement,
+  quietModules = 4,
+  modulePx = 24,
+): boolean {
+  const matrix = generateQrMatrix(value);
+  const totalModules = matrix.length + quietModules * 2;
+  const pxSize = totalModules * modulePx;
+  canvas.width = pxSize;
+  canvas.height = pxSize;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return false;
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, pxSize, pxSize);
+  ctx.fillStyle = '#174C3C';
+
+  for (let r = 0; r < matrix.length; r += 1) {
+    for (let c = 0; c < matrix.length; c += 1) {
+      if (matrix[r][c]) {
+        ctx.fillRect(
+          (c + quietModules) * modulePx,
+          (r + quietModules) * modulePx,
+          modulePx,
+          modulePx,
+        );
+      }
+    }
+  }
+  return true;
+}
+
+export function generateQrJpgDataUrl(
+  value: string,
+  quietModules = 4,
+  modulePx = 24,
+): string | null {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  if (!renderQrToCanvas(value, canvas, quietModules, modulePx)) return null;
+  try {
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.96);
+    return dataUrl.startsWith('data:image/jpeg') ? dataUrl : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function generateQrJpgBlob(
+  value: string,
+  quietModules = 4,
+  modulePx = 24,
+): Promise<Blob | null> {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  if (!renderQrToCanvas(value, canvas, quietModules, modulePx)) return null;
+
+  if (typeof canvas.toBlob === 'function') {
+    const blob = await new Promise<Blob | null>((resolve) => {
+      try {
+        canvas.toBlob((res) => resolve(res), 'image/jpeg', 0.96);
+      } catch {
+        resolve(null);
+      }
+    });
+    if (blob) return blob;
+  }
+
+  const dataUrl = generateQrJpgDataUrl(value, quietModules, modulePx);
+  if (!dataUrl) return null;
+  const base64 = dataUrl.split(',')[1];
+  if (!base64) return null;
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: 'image/jpeg' });
+}

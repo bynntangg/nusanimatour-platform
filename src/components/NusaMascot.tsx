@@ -260,7 +260,7 @@ function getPageGuide(pathname: string): PageGuide {
       steps: [
         {
           title: 'Satu QR Code = Satu Destinasi',
-          body: 'QR Code menyimpan URL permanen /destinasi/{slug}. Anda bisa mengunduh format SVG untuk papan informasi wisata.',
+          body: 'QR Code menyimpan URL permanen /destinasi/{slug}. Anda bisa mengunduh format JPG untuk papan informasi wisata.',
           pose: 'camera',
           poseLabel: 'Memegang Pemindai QR',
         },

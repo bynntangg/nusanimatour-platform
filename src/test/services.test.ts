@@ -29,7 +29,12 @@ import {
   getDestinationEducationBrief,
   getDestinationQuiz,
 } from '../services/quizService';
-import { generateQrMatrix, generateQrSvgString } from '../utils/qrMatrix';
+import {
+  generateQrJpgBlob,
+  generateQrMatrix,
+  generateQrSvgString,
+  renderQrToCanvas,
+} from '../utils/qrMatrix';
 import { buildMediaBaseUrl, resolveMediaUrl } from '../utils/mediaUrl';
 import {
   isQuizSoundEnabled,
@@ -107,6 +112,42 @@ describe('PRD v2.0 Dataset, QR Matrix, and Quest Engine', () => {
       svgs.add(svg);
     });
     expect(svgs.size).toBe(30);
+
+    // Raster canvas export renders solid white JPEG background + dark finder/data modules
+    const rects: Array<{ fillStyle: string; x: number; y: number; w: number; h: number }> = [];
+    const mockCtx = {
+      _fillStyle: '',
+      set fillStyle(val: string) {
+        this._fillStyle = val;
+      },
+      get fillStyle() {
+        return this._fillStyle;
+      },
+      fillRect(x: number, y: number, w: number, h: number) {
+        rects.push({ fillStyle: this._fillStyle, x, y, w, h });
+      },
+    };
+    const mockCanvas = {
+      width: 0,
+      height: 0,
+      getContext: () => mockCtx,
+    } as unknown as HTMLCanvasElement;
+
+    const tobaUrl = 'https://nusanimatour.vercel.app/destinasi/danau-toba';
+    const matrix = generateQrMatrix(tobaUrl);
+    const expectedPx = (matrix.length + 8) * 24;
+    expect(renderQrToCanvas(tobaUrl, mockCanvas, 4, 24)).toBe(true);
+    expect(mockCanvas.width).toBe(expectedPx);
+    expect(mockCanvas.height).toBe(expectedPx);
+    expect(rects[0]).toEqual({
+      fillStyle: '#FFFFFF',
+      x: 0,
+      y: 0,
+      w: expectedPx,
+      h: expectedPx,
+    });
+    expect(rects[1].fillStyle).toBe('#174C3C');
+    expect(typeof generateQrJpgBlob).toBe('function');
   });
 
   it('filters destinations and resolves 3 nearby recommendations', () => {

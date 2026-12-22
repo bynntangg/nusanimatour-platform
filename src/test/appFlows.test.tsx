@@ -279,6 +279,8 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     expect(
       screen.getByText('https://nusanimatour.vercel.app/destinasi/raja-ampat'),
     ).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Unduh JPG/i })).toHaveLength(30);
+    expect(screen.queryByRole('button', { name: /Unduh SVG/i })).not.toBeInTheDocument();
 
     // Test scanning full production Vercel QR URL via input & quick scan
     const qrUrlInput = screen.getByLabelText(/Uji Buka URL atau Slug Hasil Pindai QR/i);
