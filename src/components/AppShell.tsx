@@ -299,13 +299,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 <QrCode size={15} aria-hidden="true" />
                 <span>{t(lang, 'navQr')}</span>
               </NavLink>
-              <NavLink
-                to="/profile"
-                className={({ isActive }) => `top-nav-link ${isActive ? 'active' : ''}`}
-              >
-                <User size={15} aria-hidden="true" />
-                <span>{t(lang, 'navProfile')}</span>
-              </NavLink>
             </nav>
 
             {/* Mobile Centered Page Title */}

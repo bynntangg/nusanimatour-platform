@@ -36,16 +36,6 @@ import { EmptyState } from '../components/StateFeedback';
 import { EventDetailModal } from '../components/EventDetailModal';
 import { PageHeroBanner } from '../components/PageVisuals';
 
-const STATUS_TABS: ('ALL' | EventStatus)[] = [
-  'ALL',
-  'Akan Datang',
-  'Sedang Berlangsung',
-  'Selesai',
-  'Dibatalkan',
-];
-
-type PeriodFilter = 'ALL' | 'NEXT_3M' | 'NEXT_4_6M' | 'CURATED_2027';
-
 export function renderEventStatusBadge(status: EventStatus, lang: LanguageCode = 'id') {
   const label = translateEventStatus(lang, status);
   if (status === 'Sedang Berlangsung') {
@@ -90,8 +80,6 @@ export const EventsPage: React.FC = () => {
   const [destinationFilter, setDestinationFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [dateFilter, setDateFilter] = useState('');
-  const [statusTab, setStatusTab] = useState<'ALL' | EventStatus>('ALL');
-  const [periodTab, setPeriodTab] = useState<PeriodFilter>('ALL');
   const [selectedEvent, setSelectedEvent] = useState<CulturalEvent | null>(null);
   const [filterModalOpen, setFilterModalOpen] = useState(false);
 
@@ -115,16 +103,6 @@ export const EventsPage: React.FC = () => {
     [lang],
   );
 
-  const periodTabs: { id: PeriodFilter; label: string }[] = useMemo(
-    () => [
-      { id: 'ALL', label: t(lang, 'eventsPeriodAll') },
-      { id: 'NEXT_3M', label: t(lang, 'eventsPeriod3M') },
-      { id: 'NEXT_4_6M', label: t(lang, 'eventsPeriod4_6M') },
-      { id: 'CURATED_2027', label: t(lang, 'eventsPeriodCurated') },
-    ],
-    [lang],
-  );
-
   const enrichedEvents = useMemo(
     () =>
       EVENTS.map((ev) => ({
@@ -138,15 +116,7 @@ export const EventsPage: React.FC = () => {
   const filteredEvents = useMemo(() => {
     const q = query.trim().toLowerCase();
     return enrichedEvents
-      .filter(({ raw, localized, computedStatus }) => {
-        if (statusTab !== 'ALL' && computedStatus !== statusTab) return false;
-        if (periodTab === 'NEXT_3M') {
-          if (raw.event_date < '2026-12-01' || raw.event_date > '2027-02-28') return false;
-        } else if (periodTab === 'NEXT_4_6M') {
-          if (raw.event_date < '2027-03-01' || raw.event_date > '2027-06-30') return false;
-        } else if (periodTab === 'CURATED_2027') {
-          if (raw.isDemo) return false;
-        }
+      .filter(({ raw, localized }) => {
         if (regionFilter !== 'all' && raw.regionId !== regionFilter) return false;
         if (provinceFilter !== 'all' && raw.province !== provinceFilter) return false;
         if (destinationFilter !== 'all' && raw.destinationSlug !== destinationFilter) {
@@ -180,8 +150,6 @@ export const EventsPage: React.FC = () => {
     destinationFilter,
     categoryFilter,
     dateFilter,
-    statusTab,
-    periodTab,
   ]);
 
   const activeAdvancedCount =
@@ -198,8 +166,6 @@ export const EventsPage: React.FC = () => {
     setDestinationFilter('all');
     setCategoryFilter('all');
     setDateFilter('');
-    setStatusTab('ALL');
-    setPeriodTab('ALL');
   };
 
   return (
@@ -211,45 +177,6 @@ export const EventsPage: React.FC = () => {
         title={t(lang, 'eventsHeroTitle')}
         description={t(lang, 'demoEventBanner')}
       />
-
-      <div className="stack-sm">
-        <div
-          className="chip-row mobile-chip-scroll"
-          role="tablist"
-          aria-label={t(lang, 'eventsHeroTitle')}
-        >
-          {STATUS_TABS.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              aria-selected={statusTab === tab}
-              className={`filter-chip ${statusTab === tab ? 'active' : ''}`}
-              onClick={() => setStatusTab(tab)}
-            >
-              {tab === 'ALL' ? t(lang, 'eventsAllStatus') : translateEventStatus(lang, tab)}
-            </button>
-          ))}
-        </div>
-
-        <div
-          className="chip-row mobile-chip-scroll"
-          role="group"
-          aria-label={t(lang, 'eventsPeriodAll')}
-        >
-          {periodTabs.map((pt) => (
-            <button
-              key={pt.id}
-              type="button"
-              className={`filter-chip ${periodTab === pt.id ? 'active' : ''}`}
-              aria-pressed={periodTab === pt.id}
-              onClick={() => setPeriodTab(pt.id)}
-            >
-              {pt.label}
-            </button>
-          ))}
-        </div>
-      </div>
 
       {/* Compact Single-Row Search & Filter Modal Trigger */}
       <section className="card" aria-label={t(lang, 'eventsFilterTitle')}>
@@ -300,7 +227,7 @@ export const EventsPage: React.FC = () => {
                 total: EVENTS.length,
               })}
             </span>
-            {(query || activeAdvancedCount > 0 || statusTab !== 'ALL' || periodTab !== 'ALL') && (
+            {(query || activeAdvancedCount > 0) && (
               <button type="button" className="btn btn-ghost btn-sm" onClick={resetFilters}>
                 {t(lang, 'destResetFilter')}
               </button>

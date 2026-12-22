@@ -262,36 +262,6 @@ export const QrHubPage: React.FC = () => {
                   {t(lang, 'qrSimulateScanBtn')} •{' '}
                   {localizeDestination(DESTINATIONS.find((d) => d.slug === 'danau-toba') ?? DESTINATIONS[0], lang).name}
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => handleOpenScannedSlug('candi-borobudur')}
-                >
-                  {t(lang, 'qrSimulateScanBtn')} •{' '}
-                  {localizeDestination(DESTINATIONS.find((d) => d.slug === 'candi-borobudur') ?? DESTINATIONS[0], lang).name}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => handleOpenScannedSlug('bromo')}
-                >
-                  {t(lang, 'qrSimulateScanBtn')} •{' '}
-                  {localizeDestination(DESTINATIONS.find((d) => d.slug === 'bromo') ?? DESTINATIONS[0], lang).name}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={() => handleOpenScannedSlug('slug-tidak-dikenal')}
-                >
-                  {tr(lang, {
-                    id: 'Uji QR Tidak Dikenal',
-                    en: 'Test Unknown QR Slug',
-                    ja: '不明なQRをテスト',
-                    zh: '测试未知二维码',
-                    ko: '알 수 없는 QR 테스트',
-                    fr: 'Tester QR Inconnu',
-                  })}
-                </button>
               </div>
             </div>
           </div>

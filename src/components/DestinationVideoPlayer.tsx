@@ -2,9 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Film,
-  Maximize2,
-  Pause,
-  Play,
   RefreshCw,
   Sparkles,
   Volume2,
@@ -52,9 +49,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   const playbackPosRef = useRef<number>(0);
 
   const [mediaError, setMediaError] = useState<boolean>(() => simulateOfflineMedia);
-  const [isPlaying, setIsPlaying] = useState<boolean>(
-    () => hasAnimationUrl && !simulateOfflineMedia,
-  );
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [fullscreenOpen, setFullscreenOpen] = useState<boolean>(false);
   const [landscapeAuto, setLandscapeAuto] = useState<boolean>(true);
@@ -117,7 +111,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   useEffect(() => {
     setMediaError(simulateOfflineMedia);
     setIsMuted(false);
-    setIsPlaying(hasAnimationUrl && !simulateOfflineMedia);
     setActivePillarIdx(0);
     playbackPosRef.current = 0;
     suppressNextInlineAutoplayRef.current = false;
@@ -180,7 +173,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
     }
     if (suppressNextInlineAutoplayRef.current) {
       suppressNextInlineAutoplayRef.current = false;
-      setIsPlaying(false);
       return;
     }
     tryUnmutedPlay(vid, isMuted);
@@ -207,18 +199,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
 
   useEffect(() => () => stopNarration(), []);
 
-  const handleOpenFullscreen = () => {
-    if (videoRef.current) {
-      playbackPosRef.current = videoRef.current.currentTime || 0;
-      if (!videoRef.current.paused) {
-        videoRef.current.pause();
-      }
-    }
-    suppressNextInlineAutoplayRef.current = false;
-    setLandscapeAuto(true);
-    setFullscreenOpen(true);
-  };
-
   const handleCloseFullscreen = () => {
     if (fullscreenVideoRef.current) {
       playbackPosRef.current = fullscreenVideoRef.current.currentTime || 0;
@@ -237,7 +217,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
       }
     }
     suppressNextInlineAutoplayRef.current = true;
-    setIsPlaying(false);
     setFullscreenOpen(false);
     stopNarration();
     setNarratingFullscreen(false);
@@ -245,26 +224,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
     window.requestAnimationFrame?.(() => {
       containerRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
     });
-  };
-
-  const handleTogglePlay = () => {
-    const vid = fullscreenOpen ? fullscreenVideoRef.current : videoRef.current;
-    if (!vid || !hasAnimationUrl || mediaError) return;
-    if (vid.paused) {
-      vid.play().catch(() => {});
-      setIsPlaying(true);
-    } else {
-      vid.pause();
-      setIsPlaying(false);
-    }
-  };
-
-  const handleToggleSound = () => {
-    const nextMuted = !isMuted;
-    setIsMuted(nextMuted);
-    if (videoRef.current) videoRef.current.muted = nextMuted;
-    if (fullscreenVideoRef.current) fullscreenVideoRef.current.muted = nextMuted;
-    updatePreferences({ audioNarration: !nextMuted });
   };
 
   const handleRetry = () => {
@@ -279,7 +238,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
           el.play().catch(() => {});
         }
       });
-      setIsPlaying(true);
     }
   };
 
@@ -410,8 +368,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
                   playsInline
                   preload="metadata"
                   controls
-                  onPlay={() => setIsPlaying(true)}
-                  onPause={() => setIsPlaying(false)}
                   onError={() => setMediaError(true)}
                   style={{
                     width: '100%',
@@ -467,75 +423,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
                   {t(language, 'vidEmptySlotHint')}
                 </p>
               </div>
-            </div>
-          )}
-        </div>
-
-        {/* Animation Controls */}
-        <div className="video-controls-bar">
-          <div className="chip-row">
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              disabled={!hasAnimationUrl || mediaError}
-              onClick={handleTogglePlay}
-            >
-              {isPlaying ? (
-                <>
-                  <Pause size={15} aria-hidden="true" />
-                  {t(language, 'vidPauseBtn')}
-                </>
-              ) : (
-                <>
-                  <Play size={15} aria-hidden="true" />
-                  {t(language, 'vidPlayBtn')}
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-gold btn-sm"
-              disabled={!hasAnimationUrl || mediaError}
-              aria-pressed={!isMuted}
-              onClick={handleToggleSound}
-            >
-              {isMuted ? (
-                <>
-                  <VolumeX size={15} aria-hidden="true" />
-                  {t(language, 'vidSoundOnBtn')}
-                </>
-              ) : (
-                <>
-                  <Volume2 size={15} aria-hidden="true" />
-                  {t(language, 'vidSoundOffBtn')}
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={handleOpenFullscreen}
-              aria-label={t(language, 'vidFullscreenBtn')}
-            >
-              <Maximize2 size={15} aria-hidden="true" />
-              {t(language, 'vidFullscreenBtn')}
-            </button>
-          </div>
-
-          {!mediaError && (
-            <div className="chip-row" style={{ alignItems: 'center' }}>
-              <button
-                type="button"
-                className="filter-chip"
-                onClick={() => {
-                  setIsPlaying(false);
-                  setMediaError(true);
-                }}
-              >
-                {t(language, 'vidSimFailBtn')}
-              </button>
             </div>
           )}
         </div>
@@ -609,8 +496,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
                   playsInline
                   preload="auto"
                   controls
-                  onPlay={() => setIsPlaying(true)}
-                  onPause={() => setIsPlaying(false)}
                   onError={() => setMediaError(true)}
                   className="anim-fullscreen-video-edge"
                 />

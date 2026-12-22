@@ -36,9 +36,10 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     ).toBeInTheDocument();
 
     const desktopNav = screen.getByRole('navigation', { name: 'Navigasi Utama' });
-    ['Home', 'Explore', 'Destinasi', 'Quest', 'Events', 'QR Code', 'Profile'].forEach((label) => {
+    ['Home', 'Explore', 'Destinasi', 'Quest', 'Events', 'QR Code'].forEach((label) => {
       expect(within(desktopNav).getByRole('link', { name: label })).toBeInTheDocument();
     });
+    expect(within(desktopNav).queryByRole('link', { name: 'Profile' })).not.toBeInTheDocument();
 
     const mobileNav = screen.getByRole('navigation', { name: 'Navigasi Bawah Mobile' });
     ['Home', 'Destinasi', 'Quest', 'Profile'].forEach((label) => {
@@ -138,17 +139,12 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     ).toBeInTheDocument();
     expect(within(animSection).queryByText(/Ringkasan Naskah/i)).not.toBeInTheDocument();
     expect(within(animSection).queryByText(/Naskah \/ Transkrip/i)).not.toBeInTheDocument();
+    expect(within(animSection).queryByRole('button', { name: /Putar Animasi/i })).not.toBeInTheDocument();
+    expect(within(animSection).queryByRole('button', { name: /Matikan Suara|Aktifkan Suara/i })).not.toBeInTheDocument();
+    expect(within(animSection).queryByRole('button', { name: /Layar Penuh/i })).not.toBeInTheDocument();
+    expect(within(animSection).queryByRole('button', { name: /Simulasi Animasi Gagal/i })).not.toBeInTheDocument();
 
-    await user.click(
-      within(animSection).getByRole('button', { name: /Simulasi Animasi Gagal/i }),
-    );
-    expect(
-      within(animSection).getByText(/Animasi gagal dimuat — Tampilan alternatif ditampilkan/i),
-    ).toBeInTheDocument();
-    await user.click(within(animSection).getByRole('button', { name: /Muat Ulang Animasi/i }));
-    expect(within(animSection).getByText('Slot Animasi Kosong')).toBeInTheDocument();
-
-    // When a real video animation URL is present, no obstructing overlay renders on top of <video>
+    // When a real video animation URL is present, no obstructing overlay renders on top of <video>, and native onError fallback works
     const rajaDest = getDestinationBySlug('raja-ampat')!;
     const playerUnmount = render(
       <MemoryRouter>
@@ -158,11 +154,20 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
       </MemoryRouter>,
     );
     const activePlayer = playerUnmount.container.querySelector('#animasi-destinasi')!;
-    expect(activePlayer.querySelector('video')).toHaveAttribute('src', '/sample-anim.mp4');
+    const activeVideo = activePlayer.querySelector('video')!;
+    expect(activeVideo).toHaveAttribute('src', '/sample-anim.mp4');
     expect(within(activePlayer as HTMLElement).queryByText('RAJA AMPAT')).not.toBeInTheDocument();
     expect(
       within(activePlayer as HTMLElement).queryByText(/Ketuk: Aktifkan Suara|Suara Aktif/i),
     ).not.toBeInTheDocument();
+    fireEvent.error(activeVideo);
+    expect(
+      within(activePlayer as HTMLElement).getByText(/Animasi gagal dimuat — Tampilan alternatif ditampilkan/i),
+    ).toBeInTheDocument();
+    await user.click(
+      within(activePlayer as HTMLElement).getByRole('button', { name: /Muat Ulang Animasi/i }),
+    );
+    expect(activePlayer.querySelector('video')).toHaveAttribute('src', '/sample-anim.mp4');
     playerUnmount.unmount();
 
     // Photo Carousel with 10 empty formatted slots initially
@@ -283,6 +288,9 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     expect(screen.getAllByRole('button', { name: /Unduh JPG/i })).toHaveLength(30);
     expect(screen.queryByRole('button', { name: /Unduh SVG/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/Tautan uji lokal/i)).not.toBeInTheDocument();
+    const simButtons = screen.getAllByRole('button', { name: /Simulasi Pindai QR/i });
+    expect(simButtons).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: /Uji QR Tidak Dikenal/i })).not.toBeInTheDocument();
 
     // Test scanning full production Vercel QR URL via input & quick scan
     const qrUrlInput = screen.getByLabelText(/Uji Buka URL atau Slug Hasil Pindai QR/i);
@@ -368,9 +376,13 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
       screen.getByText(/Data demonstrasi — bukan informasi event terverifikasi/i),
     ).toBeInTheDocument();
 
-    // Filter curated 2027 upcoming events cleanly and open modal from title & Detail Event button
-    await user.click(screen.getByRole('button', { name: 'Kalender Terkurasi 2027' }));
-    expect(screen.getByText(/Menampilkan 13 dari 25 event terdaftar/i)).toBeInTheDocument();
+    // Removed status & period filter pill bars should not render
+    expect(screen.queryByRole('tab', { name: 'Semua Status' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Dibatalkan' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Semua Periode' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Kalender Terkurasi 2027' })).not.toBeInTheDocument();
+
+    // Open event modal from title & Detail Event button
     await user.click(screen.getByRole('button', { name: /^Festival Pesona Bau Nyale 2027/i }));
     const titleModal = screen.getByRole('dialog');
     expect(within(titleModal).getByText(/Tiket & Akses/i)).toBeInTheDocument();
@@ -387,9 +399,10 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Tutup detail event' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Semua Periode' }));
 
-    await user.click(screen.getByRole('tab', { name: 'Dibatalkan' }));
+    // Verify search filter works cleanly without status/period pills
+    const eventSearch = screen.getByRole('searchbox');
+    await user.type(eventSearch, 'Bau Nyale');
     expect(screen.getByText(/Menampilkan 1 dari 25 event terdaftar/i)).toBeInTheDocument();
 
     // Check Destinasi header removes (30) while catalog preserves empty photo slots for unpopulated destinations & renders configured thumbnails cleanly
@@ -452,7 +465,8 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     await user.click(within(nav).getByRole('link', { name: 'Events' }));
     expectRouteScrollReset('events');
 
-    await user.click(within(nav).getByRole('link', { name: 'Profile' }));
+    const mobileBottomNav = screen.getByRole('navigation', { name: 'Navigasi Bawah Mobile' });
+    await user.click(within(mobileBottomNav).getByRole('link', { name: 'Profile' }));
     expectRouteScrollReset('profile');
 
     await user.click(within(nav).getByRole('link', { name: 'Home' }));
