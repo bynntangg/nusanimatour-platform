@@ -684,6 +684,14 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
       screen.getByRole('region', { name: /Animasi Pembuka Destinasi Danau Toba/i }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Akses via QR Code/i)).toBeInTheDocument();
+
+    // 5. Clicking header back button from Destination Detail redirects directly to /destinasi even on fresh QR landing
+    await user.click(
+      screen.getByRole('button', { name: /Kembali ke halaman sebelumnya/i }),
+    );
+    expect(
+      await screen.findByRole('heading', { name: /Daftar Destinasi Nusantara/i }),
+    ).toBeInTheDocument();
     window.history.pushState({}, '', '/');
   }, 15000);
 

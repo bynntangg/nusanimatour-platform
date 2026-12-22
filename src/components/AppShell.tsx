@@ -189,6 +189,20 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     });
   };
 
+  /** Navigates reliably from sub-pages even when opened directly (e.g. first-time QR scan). */
+  const handleHeaderBack = () => {
+    if (location.pathname.startsWith('/destinasi/')) {
+      navigate('/destinasi');
+      return;
+    }
+    const historyIdx = (window.history.state as { idx?: number } | null)?.idx;
+    if (typeof historyIdx === 'number' && historyIdx > 0) {
+      navigate(-1);
+      return;
+    }
+    navigate(location.pathname.startsWith('/events/') ? '/events' : '/');
+  };
+
   return (
     <div className="app-shell">
       <a href="#main-content" className="skip-link">
@@ -205,7 +219,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   type="button"
                   className="header-circle-btn mobile-only-header-back"
                   aria-label={t(lang, 'menuMobileBack')}
-                  onClick={() => navigate(-1)}
+                  onClick={handleHeaderBack}
                 >
                   <ChevronLeft size={20} aria-hidden="true" />
                 </button>
