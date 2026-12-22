@@ -8832,64 +8832,6 @@ html[data-reduced-motion='true'] .splash-logo-title {
   position: relative;
 }
 
-video::-webkit-media-text-track-container,
-video::cue {
-  display: none !important;
-  opacity: 0 !important;
-}
-
-.video-subtitle-overlay {
-  position: absolute;
-  left: 0.75rem;
-  right: 0.75rem;
-  bottom: 3.1rem;
-  z-index: 6;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.anim-fullscreen-video-stage .video-subtitle-overlay {
-  bottom: 3.9rem;
-  left: 1.25rem;
-  right: 1.25rem;
-}
-
-.video-subtitle-box {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 0.48rem;
-  max-width: min(720px, 100%);
-  padding: 0.48rem 0.82rem;
-  border-radius: 12px;
-  background: rgba(22, 18, 15, 0.92);
-  border: 2px solid var(--yellow);
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
-  color: #fff8ec;
-}
-
-.video-subtitle-lang-tag {
-  flex-shrink: 0;
-  margin-top: 0.12rem;
-  padding: 0.1rem 0.36rem;
-  border-radius: 6px;
-  background: var(--yellow);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  line-height: 1.1;
-}
-
-.video-subtitle-text {
-  font-size: clamp(0.84rem, 1.5vw, 1.02rem);
-  font-weight: 700;
-  line-height: 1.42;
-  text-align: left;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
-}
-
 .video-controls-bar {
   display: flex;
   flex-direction: column;
@@ -8898,59 +8840,6 @@ video::cue {
   border-radius: 14px;
   border: 2px solid var(--ink);
   background: var(--bg-cream);
-}
-
-.video-sub-select-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.24rem 0.52rem;
-  border-radius: 10px;
-  border: 2px solid var(--ink);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 0.76rem;
-  font-weight: 800;
-}
-
-.video-sub-select {
-  border: none;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-  outline: none;
-}
-
-.video-audio-sub-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #3d342a;
-}
-
-.anim-hud-btn.is-cc-active {
-  background: var(--yellow);
-  color: var(--ink);
-  border-color: #fff8ec;
-}
-
-.anim-hud-sub-select {
-  pointer-events: auto;
-  min-height: 32px;
-  padding: 0.22rem 0.52rem;
-  border-radius: 10px;
-  border: 2px solid #fff8ec;
-  background: var(--ink);
-  color: #fff8ec;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 800;
-  cursor: pointer;
 }
 
 /* ==========================================================================

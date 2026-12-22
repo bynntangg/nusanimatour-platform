@@ -232,8 +232,6 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
     setFallbackLang(nextLang);
     app?.updatePreferences({
       language: nextLang,
-      subtitleLanguage: nextLang,
-      captionsEnabled: nextLang !== 'id',
     });
   };
 

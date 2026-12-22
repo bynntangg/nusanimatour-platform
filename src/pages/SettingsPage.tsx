@@ -235,15 +235,6 @@ export const SettingsPage: React.FC = () => {
             <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer' }}>
               <input
                 type="checkbox"
-                checked={prefs.captionsEnabled}
-                onChange={(e) => applyChange({ captionsEnabled: e.target.checked })}
-              />
-              <span>{t(lang, 'setCaptionsLabel')}</span>
-            </label>
-
-            <label style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer' }}>
-              <input
-                type="checkbox"
                 checked={prefs.simulateOfflineMedia}
                 onChange={(e) =>
                   applyChange({ simulateOfflineMedia: e.target.checked })
@@ -288,8 +279,6 @@ export const SettingsPage: React.FC = () => {
                   const nextLang = e.target.value as LanguageCode;
                   applyChange({
                     language: nextLang,
-                    subtitleLanguage: nextLang,
-                    captionsEnabled: nextLang !== 'id',
                   });
                 }}
               >

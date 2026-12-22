@@ -12,7 +12,6 @@ import {
   Languages,
   Menu,
   QrCode,
-  Subtitles,
   Trophy,
   User,
   X,
@@ -187,8 +186,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const handleFooterQuickLanguage = (nextLang: LanguageCode) => {
     updatePreferences({
       language: nextLang,
-      subtitleLanguage: nextLang,
-      captionsEnabled: nextLang !== 'id',
     });
   };
 
@@ -474,7 +471,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     ))}
                   </div>
                   <p className="footer-lang-hint">
-                    <Subtitles size={13} aria-hidden="true" style={{ flexShrink: 0 }} />
+                    <Globe size={13} aria-hidden="true" style={{ flexShrink: 0 }} />
                     <span>{t(lang, 'footerLangHint')}</span>
                   </p>
                 </div>

@@ -316,18 +316,6 @@ export const AppProvider: React.FC<AppProviderProps> = ({
   const updatePreferences = useCallback((patch: Partial<UserPreferences>) => {
     setState((prev) => {
       const nextLanguage = patch.language ?? prev.user.preferences.language;
-      const languageChanged =
-        patch.language !== undefined && patch.language !== prev.user.preferences.language;
-      const nextSubtitleLanguage =
-        patch.subtitleLanguage ??
-        (languageChanged ? patch.language : prev.user.preferences.subtitleLanguage ?? nextLanguage);
-      const nextCaptionsEnabled =
-        patch.captionsEnabled !== undefined
-          ? patch.captionsEnabled
-          : languageChanged
-            ? nextLanguage !== 'id'
-            : prev.user.preferences.captionsEnabled;
-
       return {
         ...prev,
         user: {
@@ -336,8 +324,6 @@ export const AppProvider: React.FC<AppProviderProps> = ({
             ...prev.user.preferences,
             ...patch,
             language: nextLanguage,
-            subtitleLanguage: nextSubtitleLanguage,
-            captionsEnabled: nextCaptionsEnabled,
           },
         },
       };

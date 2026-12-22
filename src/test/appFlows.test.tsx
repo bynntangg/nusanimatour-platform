@@ -45,7 +45,7 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
       expect(within(mobileNav).getByRole('link', { name: label })).toBeInTheDocument();
     });
     const langSwitchBtn = within(mobileNav).getByRole('button', {
-      name: /Ubah Bahasa & Subtitle/i,
+      name: /Ubah Bahasa/i,
     });
     expect(langSwitchBtn).toBeInTheDocument();
 
@@ -59,12 +59,12 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     // Center mobile Language Switcher button opens 6-language modal cleanly
     await user.click(langSwitchBtn);
     const langDialog = screen.getByRole('dialog', {
-      name: /Pilih Bahasa & Subtitle/i,
+      name: /Pilih Bahasa/i,
     });
     expect(within(langDialog).getByText('English')).toBeInTheDocument();
     expect(within(langDialog).getByText('日本語')).toBeInTheDocument();
     await user.click(within(langDialog).getByRole('button', { name: /Tutup Pilihan Bahasa/i }));
-    expect(screen.queryByRole('dialog', { name: /Pilih Bahasa & Subtitle/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: /Pilih Bahasa/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Buka menu navigasi mobile/i }));
     const drawer = screen.getByRole('dialog', { name: /Menu Navigasi Lengkap/i });
@@ -555,7 +555,7 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
 
     // Onboarding renders compact language <select> box cleanly
     const onbLangSelect = within(dialog).getByRole('combobox', {
-      name: /Ubah Bahasa & Subtitle/i,
+      name: /Ubah Bahasa/i,
     });
     await user.selectOptions(onbLangSelect, 'en');
     expect(within(dialog).getByRole('button', { name: /Skip/i })).toBeInTheDocument();
@@ -660,11 +660,12 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     expect(vid).toBeInTheDocument();
     expect(vid).toHaveAttribute('src', '/aset/video/danau-toba.mp4');
     expect(vid.muted).toBe(false);
-    const muteBtn = within(fullscreenVideoDialog).getByRole('button', { name: /Matikan Suara/i });
-    await user.click(muteBtn);
-    expect(vid.muted).toBe(true);
-    await user.click(within(fullscreenVideoDialog).getByRole('button', { name: /Aktifkan Suara/i }));
-    expect(vid.muted).toBe(false);
+
+    // Fullscreen HUD shows ONLY destination name/origin pill and Close & View Destination Detail button
+    expect(within(fullscreenVideoDialog).getByText(/Danau Toba • Sumatera Utara/i)).toBeInTheDocument();
+    const fsButtons = within(fullscreenVideoDialog).getAllByRole('button');
+    expect(fsButtons).toHaveLength(1);
+    expect(fsButtons[0]).toHaveTextContent(/Tutup & Lihat Detail Destinasi/i);
 
     // 4. Closing Fullscreen keeps user in Destination Detail section with QR source badge
     await user.click(
@@ -802,16 +803,16 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('switches across languages, translates pages, and auto-enables translated video subtitles for international visitors', async () => {
+  it('switches across languages and translates pages without video subtitles', async () => {
     const user = userEvent.setup();
     renderApp('/');
 
     // Open Language Switcher from center mobile button and switch to English
     const mobileNav = screen.getByRole('navigation', { name: 'Navigasi Bawah Mobile' });
     await user.click(
-      within(mobileNav).getByRole('button', { name: /Ubah Bahasa & Subtitle/i }),
+      within(mobileNav).getByRole('button', { name: /Ubah Bahasa/i }),
     );
-    const langDialog = screen.getByRole('dialog', { name: /Pilih Bahasa & Subtitle/i });
+    const langDialog = screen.getByRole('dialog', { name: /Pilih Bahasa/i });
     await user.click(within(langDialog).getByRole('radio', { name: /English/i }));
     expect(screen.queryByRole('dialog', { name: /Pilih Bahasa|Choose Language/i })).not.toBeInTheDocument();
 
@@ -820,21 +821,12 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     expect(within(desktopNav).getByRole('link', { name: 'Destinations' })).toBeInTheDocument();
     expect(within(desktopNav).getByRole('link', { name: 'Quest' })).toBeInTheDocument();
 
-    // Navigate to Danau Toba detail page: translated title + CC subtitles automatically enabled
+    // Navigate to Danau Toba detail page: translated title & fullscreen HUD has only origin pill + Close Detail button (no subtitles)
     cleanup();
     renderApp('/destinasi/danau-toba');
 
     expect(screen.getByRole('heading', { name: 'Lake Toba' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /CC On/i })).toBeInTheDocument();
-
-    // Live subtitle caption overlay shows cue #1 in English
-    const subtitleOverlay = document.querySelector('.video-subtitle-overlay');
-    expect(subtitleOverlay).not.toBeNull();
-    expect(subtitleOverlay?.textContent).toMatch(/Lake Toba|Sumatra/i);
-
-    // Switching subtitle selector independently to Japanese updates subtitle overlay immediately
-    const subSelect = screen.getByRole('combobox', { name: /Subtitle Language/i });
-    await user.selectOptions(subSelect, 'ja');
-    expect(document.querySelector('.video-subtitle-overlay')?.textContent).toMatch(/トバ湖|スマトラ/);
+    expect(document.querySelector('.video-subtitle-overlay')).toBeNull();
+    expect(screen.queryByRole('button', { name: /CC On|CC Off/i })).not.toBeInTheDocument();
   });
 });

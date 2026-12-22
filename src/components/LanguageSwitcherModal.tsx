@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
-import { Check, Languages, Subtitles, X } from 'lucide-react';
+import { Check, Languages, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { LANGUAGE_OPTIONS, t, tr } from '../services/i18n';
+import { LANGUAGE_OPTIONS, t } from '../services/i18n';
 import type { LanguageCode } from '../types/models';
 
 interface LanguageSwitcherModalProps {
@@ -15,8 +15,6 @@ export const LanguageSwitcherModal: React.FC<LanguageSwitcherModalProps> = ({
 }) => {
   const { state, updatePreferences } = useApp();
   const lang = state.user.preferences.language;
-  const subLang = state.user.preferences.subtitleLanguage ?? lang;
-  const captionsOn = state.user.preferences.captionsEnabled;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -34,8 +32,6 @@ export const LanguageSwitcherModal: React.FC<LanguageSwitcherModalProps> = ({
   const handleSelectLanguage = (nextLang: LanguageCode) => {
     updatePreferences({
       language: nextLang,
-      subtitleLanguage: nextLang,
-      captionsEnabled: nextLang !== 'id',
     });
     onClose();
   };
@@ -113,72 +109,12 @@ export const LanguageSwitcherModal: React.FC<LanguageSwitcherModalProps> = ({
                 </div>
 
                 <div className="lang-native-name">{option.nativeName}</div>
-                <div className="lang-sub-label">
-                  {option.englishName} • {option.subtitleBadge}
-                </div>
+                {option.nativeName !== option.englishName && (
+                  <div className="lang-sub-label">{option.englishName}</div>
+                )}
               </button>
             );
           })}
-        </div>
-
-        <div className="lang-subtitle-banner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-            <Subtitles size={18} aria-hidden="true" />
-            <div>
-              <strong>
-                {tr(lang, {
-                  id: 'Status Subtitle (CC) Video',
-                  en: 'Video Subtitle (CC) Status',
-                  ja: '動画字幕 (CC) ステータス',
-                  zh: '视频字幕 (CC) 状态',
-                  ko: '동영상 자막 (CC) 상태',
-                  fr: 'Statut des Sous-titres (CC)',
-                })}
-              </strong>
-              <div style={{ fontSize: '0.8rem', opacity: 0.92 }}>
-                {captionsOn
-                  ? `${tr(lang, {
-                      id: 'Aktif:',
-                      en: 'Enabled:',
-                      ja: '有効:',
-                      zh: '已启用:',
-                      ko: '켜짐:',
-                      fr: 'Activé :',
-                    })} ${
-                      LANGUAGE_OPTIONS.find((item) => item.code === subLang)?.nativeName ?? 'English'
-                    }`
-                  : t(lang, 'langModalAutoSubNote')}
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() =>
-              updatePreferences({
-                captionsEnabled: !captionsOn,
-              })
-            }
-          >
-            {captionsOn
-              ? tr(lang, {
-                  id: 'CC: Aktif',
-                  en: 'CC: ON',
-                  ja: 'CC: オン',
-                  zh: '字幕: 开',
-                  ko: 'CC: 켜짐',
-                  fr: 'CC : ON',
-                })
-              : tr(lang, {
-                  id: 'CC: Nonaktif',
-                  en: 'CC: OFF',
-                  ja: 'CC: オフ',
-                  zh: '字幕: 关',
-                  ko: 'CC: 꺼짐',
-                  fr: 'CC : OFF',
-                })}
-          </button>
         </div>
       </div>
     </div>

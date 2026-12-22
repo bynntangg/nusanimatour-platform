@@ -6,24 +6,17 @@ import {
   Pause,
   Play,
   RefreshCw,
-  RotateCw,
   Sparkles,
-  Subtitles,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
-import type { Destination, LanguageCode } from '../types/models';
+import type { Destination } from '../types/models';
 import { useApp } from '../context/AppContext';
 import { getDestinationEducationBrief } from '../services/quizService';
 import { speakNarration, stopNarration } from '../services/narrationService';
 import { localizeDestination } from '../services/contentI18n';
-import {
-  formatWebVtt,
-  getActiveSubtitleCue,
-  getSubtitleCues,
-} from '../services/subtitleService';
-import { getLanguageOption, LANGUAGE_OPTIONS, t, tr } from '../services/i18n';
+import { t, tr } from '../services/i18n';
 
 interface DestinationVideoPlayerProps {
   destination: Destination;
@@ -39,9 +32,7 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   onFullscreenClose,
 }) => {
   const { state, isIntroReady, scanSequence, updatePreferences } = useApp();
-  const { simulateOfflineMedia, language, captionsEnabled, subtitleLanguage } =
-    state.user.preferences;
-  const activeSubLang: LanguageCode = subtitleLanguage ?? language;
+  const { simulateOfflineMedia, language } = state.user.preferences;
 
   const localizedDest = useMemo(
     () => localizeDestination(destination, language),
@@ -58,6 +49,7 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   const fullscreenVideoRef = useRef<HTMLVideoElement>(null);
   const lastAutoOpenedKeyRef = useRef<string>('');
   const suppressNextInlineAutoplayRef = useRef<boolean>(false);
+  const playbackPosRef = useRef<number>(0);
 
   const [mediaError, setMediaError] = useState<boolean>(() => simulateOfflineMedia);
   const [isPlaying, setIsPlaying] = useState<boolean>(
@@ -68,57 +60,10 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   const [landscapeAuto, setLandscapeAuto] = useState<boolean>(true);
   const [activePillarIdx, setActivePillarIdx] = useState<number>(0);
   const [narratingFullscreen, setNarratingFullscreen] = useState<boolean>(false);
-  const [videoTimeSec, setVideoTimeSec] = useState<number>(0);
-  const [videoDurationSec, setVideoDurationSec] = useState<number>(
-    destination.slug === 'danau-toba' ? 237.9 : 60,
-  );
 
   const eduBrief = useMemo(
     () => getDestinationEducationBrief(destination, language),
     [destination, language],
-  );
-
-  const subtitleCues = useMemo(
-    () => getSubtitleCues(destination, activeSubLang, videoDurationSec),
-    [destination, activeSubLang, videoDurationSec],
-  );
-
-  const activeSubtitleCue = useMemo(
-    () => (captionsEnabled ? getActiveSubtitleCue(subtitleCues, videoTimeSec) : null),
-    [captionsEnabled, subtitleCues, videoTimeSec],
-  );
-
-  const vttBlobUrl = useMemo(() => {
-    if (
-      typeof Blob === 'undefined' ||
-      typeof URL === 'undefined' ||
-      typeof URL.createObjectURL !== 'function'
-    ) {
-      return undefined;
-    }
-    try {
-      const vttContent = formatWebVtt(subtitleCues);
-      return URL.createObjectURL(new Blob([vttContent], { type: 'text/vtt' }));
-    } catch {
-      return undefined;
-    }
-  }, [subtitleCues]);
-
-  useEffect(() => {
-    return () => {
-      if (vttBlobUrl && typeof URL.revokeObjectURL === 'function') {
-        try {
-          URL.revokeObjectURL(vttBlobUrl);
-        } catch {
-          // Ignore revoke failure
-        }
-      }
-    };
-  }, [vttBlobUrl]);
-
-  const activeSubOption = useMemo(
-    () => getLanguageOption(activeSubLang),
-    [activeSubLang],
   );
 
   const pillarSlides = useMemo(
@@ -174,8 +119,7 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
     setIsMuted(false);
     setIsPlaying(hasAnimationUrl && !simulateOfflineMedia);
     setActivePillarIdx(0);
-    setVideoTimeSec(0);
-    setVideoDurationSec(destination.slug === 'danau-toba' ? 237.9 : 60);
+    playbackPosRef.current = 0;
     suppressNextInlineAutoplayRef.current = false;
   }, [destination.slug, hasAnimationUrl, simulateOfflineMedia]);
 
@@ -201,13 +145,13 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
     }
   }, [fullscreenOpen, hasAnimationUrl, mediaError, landscapeAuto]);
 
-  // Play fullscreen video with sound ON once when opening (never restarts on rotate toggle)
+  // Play fullscreen video with sound ON once when opening
   useEffect(() => {
     if (!fullscreenOpen || !hasAnimationUrl || mediaError) return;
     const vid = fullscreenVideoRef.current;
-    if (vid && videoTimeSec > 0.2 && Math.abs(vid.currentTime - videoTimeSec) > 0.8) {
+    if (vid && playbackPosRef.current > 0.2 && Math.abs(vid.currentTime - playbackPosRef.current) > 0.8) {
       try {
-        vid.currentTime = videoTimeSec;
+        vid.currentTime = playbackPosRef.current;
       } catch {
         // Ignore seek failure before metadata
       }
@@ -227,9 +171,9 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   useEffect(() => {
     if (!showInlineVideo) return;
     const vid = videoRef.current;
-    if (vid && videoTimeSec > 0.2 && Math.abs(vid.currentTime - videoTimeSec) > 0.8) {
+    if (vid && playbackPosRef.current > 0.2 && Math.abs(vid.currentTime - playbackPosRef.current) > 0.8) {
       try {
-        vid.currentTime = videoTimeSec;
+        vid.currentTime = playbackPosRef.current;
       } catch {
         // Ignore seek failure
       }
@@ -250,17 +194,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
     };
   }, [showInlineVideo, scanKey]);
 
-  // Fallback timer to advance storyboard subtitles if video isn't playing a file
-  useEffect(() => {
-    if (!hasAnimationUrl && captionsEnabled && isPlaying) {
-      const timer = window.setInterval(() => {
-        setVideoTimeSec((prev) => (prev + 1 >= videoDurationSec ? 0 : prev + 1));
-      }, 1000);
-      return () => window.clearInterval(timer);
-    }
-    return undefined;
-  }, [hasAnimationUrl, captionsEnabled, isPlaying, videoDurationSec]);
-
   useEffect(() => {
     if (!fullscreenOpen) return undefined;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -274,42 +207,9 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
 
   useEffect(() => () => stopNarration(), []);
 
-  const syncVideoProgress = (el: HTMLVideoElement) => {
-    setVideoTimeSec(el.currentTime || 0);
-    if (Number.isFinite(el.duration) && el.duration > 4) {
-      setVideoDurationSec(el.duration);
-    }
-    try {
-      const tracks = el.textTracks;
-      for (let i = 0; i < tracks.length; i += 1) {
-        if (tracks[i].mode === 'showing') {
-          tracks[i].mode = 'hidden';
-        }
-      }
-    } catch {
-      // Ignore read-only textTracks errors in simulated browsers
-    }
-  };
-
-  useEffect(() => {
-    [videoRef.current, fullscreenVideoRef.current].forEach((el) => {
-      if (!el) return;
-      try {
-        const tracks = el.textTracks;
-        for (let i = 0; i < tracks.length; i += 1) {
-          if (tracks[i].mode === 'showing') {
-            tracks[i].mode = 'hidden';
-          }
-        }
-      } catch {
-        // Ignore read-only textTracks errors in simulated browsers
-      }
-    });
-  }, [activeSubLang, captionsEnabled, showInlineVideo, fullscreenOpen]);
-
   const handleOpenFullscreen = () => {
     if (videoRef.current) {
-      setVideoTimeSec(videoRef.current.currentTime || 0);
+      playbackPosRef.current = videoRef.current.currentTime || 0;
       if (!videoRef.current.paused) {
         videoRef.current.pause();
       }
@@ -321,7 +221,7 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
 
   const handleCloseFullscreen = () => {
     if (fullscreenVideoRef.current) {
-      setVideoTimeSec(fullscreenVideoRef.current.currentTime || 0);
+      playbackPosRef.current = fullscreenVideoRef.current.currentTime || 0;
       if (!fullscreenVideoRef.current.paused) {
         fullscreenVideoRef.current.pause();
       }
@@ -367,17 +267,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
     updatePreferences({ audioNarration: !nextMuted });
   };
 
-  const handleToggleCaptions = () => {
-    updatePreferences({ captionsEnabled: !captionsEnabled });
-  };
-
-  const handleChangeSubtitleLanguage = (nextSubLang: LanguageCode) => {
-    updatePreferences({
-      subtitleLanguage: nextSubLang,
-      captionsEnabled: true,
-    });
-  };
-
   const handleRetry = () => {
     if (simulateOfflineMedia) {
       updatePreferences({ simulateOfflineMedia: false });
@@ -410,23 +299,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
   };
 
   const activeSlide = pillarSlides[activePillarIdx] ?? pillarSlides[0];
-
-  const renderSubtitleOverlay = () => {
-    if (!captionsEnabled || !activeSubtitleCue || mediaError) return null;
-    return (
-      <div
-        className="video-subtitle-overlay"
-        role="region"
-        aria-live="polite"
-        aria-label={t(language, 'vidSubtitleLangLabel')}
-      >
-        <div className="video-subtitle-box">
-          <span className="video-subtitle-lang-tag">{activeSubOption.shortCode}</span>
-          <span className="video-subtitle-text">{activeSubtitleCue.text}</span>
-        </div>
-      </div>
-    );
-  };
 
   return (
     <section
@@ -540,10 +412,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
                   controls
                   onPlay={() => setIsPlaying(true)}
                   onPause={() => setIsPlaying(false)}
-                  onTimeUpdate={(e) => syncVideoProgress(e.currentTarget)}
-                  onLoadedMetadata={(e) => syncVideoProgress(e.currentTarget)}
-                  onDurationChange={(e) => syncVideoProgress(e.currentTarget)}
-                  onSeeked={(e) => syncVideoProgress(e.currentTarget)}
                   onError={() => setMediaError(true)}
                   style={{
                     width: '100%',
@@ -551,17 +419,7 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
                     background: '#202020',
                     display: 'block',
                   }}
-                >
-                  {vttBlobUrl && (
-                    <track
-                      kind="subtitles"
-                      src={vttBlobUrl}
-                      srcLang={activeSubLang}
-                      label={activeSubOption.nativeName}
-                    />
-                  )}
-                </video>
-                {renderSubtitleOverlay()}
+                />
               </div>
             ) : hasPosterUrl ? (
               <img
@@ -609,12 +467,11 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
                   {t(language, 'vidEmptySlotHint')}
                 </p>
               </div>
-              {renderSubtitleOverlay()}
             </div>
           )}
         </div>
 
-        {/* Animation Controls + CC Subtitle Bar */}
+        {/* Animation Controls */}
         <div className="video-controls-bar">
           <div className="chip-row">
             <button
@@ -658,31 +515,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
 
             <button
               type="button"
-              className={`btn btn-sm ${captionsEnabled ? 'btn-primary' : 'btn-secondary'}`}
-              aria-pressed={captionsEnabled}
-              onClick={handleToggleCaptions}
-            >
-              <Subtitles size={15} aria-hidden="true" />
-              {captionsEnabled ? t(language, 'vidSubtitleOn') : t(language, 'vidSubtitleOff')}
-            </button>
-
-            <label className="video-sub-select-wrap" aria-label={t(language, 'vidSubtitleLangLabel')}>
-              <select
-                className="video-sub-select"
-                aria-label={t(language, 'vidSubtitleLangLabel')}
-                value={activeSubLang}
-                onChange={(e) => handleChangeSubtitleLanguage(e.target.value as LanguageCode)}
-              >
-                {LANGUAGE_OPTIONS.map((opt) => (
-                  <option key={opt.code} value={opt.code}>
-                    CC: {opt.shortCode} — {opt.nativeName}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <button
-              type="button"
               className="btn btn-secondary btn-sm"
               onClick={handleOpenFullscreen}
               aria-label={t(language, 'vidFullscreenBtn')}
@@ -692,14 +524,8 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
             </button>
           </div>
 
-          <div className="chip-row" style={{ alignItems: 'center' }}>
-            {hasAnimationUrl && !mediaError && (
-              <span className="video-audio-sub-note">
-                {t(language, 'vidOriginalAudioNote')}{' '}
-                <strong>{captionsEnabled ? activeSubOption.nativeName : t(language, 'vidSubtitleOff')}</strong>
-              </span>
-            )}
-            {!mediaError && (
+          {!mediaError && (
+            <div className="chip-row" style={{ alignItems: 'center' }}>
               <button
                 type="button"
                 className="filter-chip"
@@ -710,8 +536,8 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
               >
                 {t(language, 'vidSimFailBtn')}
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         {/* 3 Pilar Animasi Edukasi */}
@@ -764,55 +590,6 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
                 <div className="anim-fullscreen-hud-actions">
                   <button
                     type="button"
-                    className={`btn btn-sm anim-hud-btn ${captionsEnabled ? 'is-cc-active' : ''}`}
-                    aria-pressed={captionsEnabled}
-                    onClick={handleToggleCaptions}
-                  >
-                    <Subtitles size={14} aria-hidden="true" />
-                    CC {captionsEnabled ? activeSubOption.shortCode : 'OFF'}
-                  </button>
-
-                  <select
-                    className="anim-hud-sub-select"
-                    aria-label={t(language, 'vidSubtitleLangLabel')}
-                    value={activeSubLang}
-                    onChange={(e) => handleChangeSubtitleLanguage(e.target.value as LanguageCode)}
-                  >
-                    {LANGUAGE_OPTIONS.map((opt) => (
-                      <option key={opt.code} value={opt.code}>
-                        {opt.shortCode} • {opt.nativeName}
-                      </option>
-                    ))}
-                  </select>
-
-                  <button
-                    type="button"
-                    className="btn btn-sm anim-hud-btn anim-hud-rotate-btn"
-                    aria-pressed={landscapeAuto}
-                    onClick={() => setLandscapeAuto((v) => !v)}
-                  >
-                    <RotateCw size={14} aria-hidden="true" />
-                    {landscapeAuto ? t(language, 'vidFsRotateVertical') : t(language, 'vidFsRotateLandscape')}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-sm anim-hud-btn"
-                    onClick={handleToggleSound}
-                  >
-                    {isMuted ? (
-                      <>
-                        <VolumeX size={15} aria-hidden="true" />
-                        {t(language, 'vidSoundOnBtn')}
-                      </>
-                    ) : (
-                      <>
-                        <Volume2 size={15} aria-hidden="true" />
-                        {t(language, 'vidSoundOffBtn')}
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
                     className="btn btn-gold btn-sm anim-hud-close-btn"
                     onClick={handleCloseFullscreen}
                   >
@@ -834,23 +611,9 @@ export const DestinationVideoPlayer: React.FC<DestinationVideoPlayerProps> = ({
                   controls
                   onPlay={() => setIsPlaying(true)}
                   onPause={() => setIsPlaying(false)}
-                  onTimeUpdate={(e) => syncVideoProgress(e.currentTarget)}
-                  onLoadedMetadata={(e) => syncVideoProgress(e.currentTarget)}
-                  onDurationChange={(e) => syncVideoProgress(e.currentTarget)}
-                  onSeeked={(e) => syncVideoProgress(e.currentTarget)}
                   onError={() => setMediaError(true)}
                   className="anim-fullscreen-video-edge"
-                >
-                  {vttBlobUrl && (
-                    <track
-                      kind="subtitles"
-                      src={vttBlobUrl}
-                      srcLang={activeSubLang}
-                      label={activeSubOption.nativeName}
-                    />
-                  )}
-                </video>
-                {renderSubtitleOverlay()}
+                />
               </div>
             </div>
           </div>
