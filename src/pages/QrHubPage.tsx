@@ -3,11 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   Camera,
-  Database,
   QrCode,
   Search,
   Sparkles,
-  WifiOff,
 } from 'lucide-react';
 import type { RegionId } from '../types/models';
 import { useApp } from '../context/AppContext';
@@ -159,38 +157,6 @@ export const QrHubPage: React.FC = () => {
         title={t(lang, 'qrHeroTitle')}
         description={t(lang, 'qrHeroDesc')}
       />
-
-      {/* Why Location QR */}
-      <section className="card" aria-labelledby="qr-concept-revision-heading">
-        <div className="card-body stack-sm">
-          <div className="row-between">
-            <h2 id="qr-concept-revision-heading" style={{ margin: 0, fontSize: '1.08rem' }}>
-              {t(lang, 'qrWhyTitle')}
-            </h2>
-            <span className="badge badge-brand">{t(lang, 'qrWhyTag')}</span>
-          </div>
-          <div className="grid grid-2">
-            <div className="edu-digest-box">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700 }}>
-                <WifiOff size={16} color="var(--brand-primary)" aria-hidden="true" />
-                {t(lang, 'qrWhy1Title')}
-              </div>
-              <p style={{ margin: '0.3rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                {t(lang, 'qrWhy1Desc')}
-              </p>
-            </div>
-            <div className="edu-digest-box">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700 }}>
-                <Database size={16} color="var(--brand-primary)" aria-hidden="true" />
-                {t(lang, 'qrWhy2Title')}
-              </div>
-              <p style={{ margin: '0.3rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                {t(lang, 'qrWhy2Desc')}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* QR Scanner & URL Simulator */}
       <section className="card" aria-label={t(lang, 'qrScannerTitle')}>

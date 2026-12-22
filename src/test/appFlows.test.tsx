@@ -459,7 +459,7 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     expectRouteScrollReset('home');
   }, 30000);
 
-  it('supports Kok Bisa education highlights, destination quiz XP + ranking, and QR vs object-scan revision info', async () => {
+  it('supports Kok Bisa education highlights and destination quiz XP + ranking without removed QR info card', async () => {
     const user = userEvent.setup();
     renderApp('/destinasi/danau-toba?source=qr');
 
@@ -517,12 +517,12 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     cleanup();
     renderApp('/qr');
     expect(
-      screen.getByRole('heading', {
+      screen.queryByRole('heading', {
         name: /Mengapa Scan QR di Lokasi \(Bukan Scan Objek\/Bangunan\)\?/i,
       }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/1\. Keterbatasan Sinyal Internet Wisata/i)).toBeInTheDocument();
-    expect(screen.getByText(/2\. Kompleksitas Database & Objek Mirip/i)).toBeInTheDocument();
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/1\. Keterbatasan Sinyal Internet Wisata/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/2\. Kompleksitas Database & Objek Mirip/i)).not.toBeInTheDocument();
   }, 25000);
 
   it('shows brief Splash loading screen then interactive 3-slide Onboarding flow cleanly', async () => {
