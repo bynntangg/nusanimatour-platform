@@ -37,6 +37,9 @@ import { DestinationQuizCard } from '../components/DestinationQuizCard';
 import { QRCodeGenerator } from '../components/QRCodeGenerator';
 import { ErrorState } from '../components/StateFeedback';
 import { getDestinationEducationBrief } from '../services/quizService';
+import { localizeDestination, localizeEvent } from '../services/contentI18n';
+import { t, tr, translateCategory } from '../services/i18n';
+import { PixelFaunaIcon, getRegionFauna } from '../components/PixelFauna';
 
 function formatDms(deg: number, positiveDir: string, negativeDir: string): string {
   const dir = deg >= 0 ? positiveDir : negativeDir;
@@ -93,6 +96,16 @@ export const DestinationDetailPage: React.FC = () => {
     toggleSavedItem,
     updatePreferences,
   } = useApp();
+  const lang = state.user.preferences.language;
+
+  const locDest = useMemo(
+    () => (destination ? localizeDestination(destination, lang) : null),
+    [destination, lang],
+  );
+  const eduBrief = useMemo(
+    () => (destination ? getDestinationEducationBrief(destination, lang) : null),
+    [destination, lang],
+  );
 
   const source: ExplorationSource =
     sourceParam && ['map', 'qr', 'search', 'recommendation'].includes(sourceParam)
@@ -129,12 +142,18 @@ export const DestinationDetailPage: React.FC = () => {
   }, [qrModalOpen, enlargedPhoto]);
 
   const nearbyDestinations = useMemo(
-    () => (destination ? getNearbyDestinations(destination, 3) : []),
-    [destination],
+    () =>
+      destination
+        ? getNearbyDestinations(destination, 3).map((d) => localizeDestination(d, lang))
+        : [],
+    [destination, lang],
   );
   const relatedEvents = useMemo(
-    () => (destination ? getEventsForDestination(destination.slug) : []),
-    [destination],
+    () =>
+      destination
+        ? getEventsForDestination(destination.slug).map((ev) => localizeEvent(ev, lang))
+        : [],
+    [destination, lang],
   );
 
   const destinationUploads = useMemo(
@@ -154,20 +173,20 @@ export const DestinationDetailPage: React.FC = () => {
     [destinationUploads],
   );
 
-  if (!destination) {
+  if (!destination || !locDest || !eduBrief) {
     return (
       <div className="stack-md" style={{ maxWidth: '640px', margin: '1rem auto' }}>
         <ErrorState
-          title="Destinasi tidak ditemukan"
-          description={`Slug destinasi "${slug ?? ''}" tidak dikenal atau belum tersedia pada data destinasi.`}
+          title={t(lang, 'detailNotFoundTitle')}
+          description={t(lang, 'detailNotFoundDesc', { slug: slug ?? '' })}
         />
         <div className="chip-row">
           <Link to="/explore" className="btn btn-primary">
             <Globe size={16} aria-hidden="true" />
-            Kembali ke Explore
+            {t(lang, 'detailBackExplore')}
           </Link>
           <Link to="/destinasi" className="btn btn-secondary">
-            Daftar Destinasi
+            {t(lang, 'detailListBtn')}
           </Link>
         </div>
       </div>
@@ -220,12 +239,12 @@ export const DestinationDetailPage: React.FC = () => {
   return (
     <div className="stack-lg">
       {/* Unified Yellow Curated Hero Banner for Destination Detail */}
-      <section className="page-hero-banner detail-hero-banner" aria-label={`Ringkasan ${destination.name}`}>
+      <section className="page-hero-banner detail-hero-banner" aria-label={locDest.name}>
         <div className="stack-sm">
           <div className="row-between" style={{ gap: '0.4rem' }}>
             <Link to="/explore" className="btn btn-hero-glass btn-sm hero-compact-btn">
               <ArrowLeft size={14} aria-hidden="true" />
-              Peta
+              {t(lang, 'detailBackMap')}
             </Link>
             <div className="chip-row hero-compact-actions">
               <button
@@ -234,7 +253,7 @@ export const DestinationDetailPage: React.FC = () => {
                 onClick={() => setQrModalOpen(true)}
               >
                 <QrCode size={14} aria-hidden="true" />
-                QR Destinasi
+                {t(lang, 'detailQrBtn')}
               </button>
               <button
                 type="button"
@@ -245,51 +264,65 @@ export const DestinationDetailPage: React.FC = () => {
                 {saved ? (
                   <>
                     <BookmarkCheck size={14} aria-hidden="true" />
-                    Tersimpan
+                    {t(lang, 'savedItem')}
                   </>
                 ) : (
                   <>
                     <Bookmark size={14} aria-hidden="true" />
-                    Simpan
+                    {t(lang, 'saveItem')}
                   </>
                 )}
               </button>
             </div>
           </div>
 
-          <div className="chip-row" style={{ marginTop: '0.2rem', gap: '0.32rem' }}>
-            <span className="badge badge-brand badge-singleline">{destination.region}</span>
-            <span className="badge badge-neutral badge-singleline">{destination.province}</span>
-            {source === 'qr' && (
-              <span className="badge badge-gold badge-singleline">
-                <Sparkles size={12} aria-hidden="true" />
-                Akses via QR Code
+          <div
+            className="row-between"
+            style={{ marginTop: '0.2rem', gap: '0.45rem', alignItems: 'center' }}
+          >
+            <div className="chip-row" style={{ gap: '0.45rem', alignItems: 'center' }}>
+              <span className="badge badge-brand badge-singleline">{locDest.region}</span>
+              <span className="retro-mono-kicker" style={{ color: 'var(--ink)' }}>
+                {locDest.province}
               </span>
-            )}
-            {exploredHere && (
-              <span className="badge badge-success badge-singleline">Tercatat Dieksplorasi</span>
-            )}
+              {source === 'qr' && (
+                <span className="badge badge-gold badge-singleline">
+                  <Sparkles size={12} aria-hidden="true" />
+                  {t(lang, 'detailQrAccessBadge')}
+                </span>
+              )}
+              {exploredHere && (
+                <span className="retro-mono-kicker" style={{ color: 'var(--status-success)' }}>
+                  {t(lang, 'detailExploredMark')}
+                </span>
+              )}
+            </div>
+            <PixelFaunaIcon species={getRegionFauna(destination.regionId)} size={34} />
           </div>
 
           <h1 className="page-hero-title" style={{ margin: '0.15rem 0 0.1rem' }}>
-            {destination.name}
+            {locDest.name}
           </h1>
           <p className="page-hero-desc" style={{ margin: 0 }}>
-            {destination.summary}
+            {locDest.summary}
           </p>
 
           <div className="detail-hero-kpis">
             <div className="hero-stat-box">
-              <div className="hero-stat-lbl">Kuis Edukasi</div>
-              <div className="hero-stat-val">{quizDone ? '10 Soal • Lulus' : '10 Soal • +60 XP'}</div>
+              <div className="hero-stat-lbl">{t(lang, 'detailKpiQuiz')}</div>
+              <div className="hero-stat-val">
+                {quizDone ? t(lang, 'detailKpiQuizDone') : t(lang, 'detailKpiQuizOpen')}
+              </div>
             </div>
             <div className="hero-stat-box">
-              <div className="hero-stat-lbl">Galeri Media</div>
-              <div className="hero-stat-val">Animasi • 10 Slide</div>
+              <div className="hero-stat-lbl">{t(lang, 'detailKpiMedia')}</div>
+              <div className="hero-stat-val">{t(lang, 'detailKpiMediaVal')}</div>
             </div>
             <div className="hero-stat-box">
-              <div className="hero-stat-lbl">Koordinat GPS</div>
-              <div className="hero-stat-val">{destination.latitude.toFixed(2)}, {destination.longitude.toFixed(2)}</div>
+              <div className="hero-stat-lbl">{t(lang, 'detailKpiGps')}</div>
+              <div className="hero-stat-val">
+                {destination.latitude.toFixed(2)}, {destination.longitude.toFixed(2)}
+              </div>
             </div>
           </div>
         </div>
@@ -300,7 +333,7 @@ export const DestinationDetailPage: React.FC = () => {
         <div className="notice-banner notice-error" role="alert">
           <WifiOff size={20} style={{ flexShrink: 0 }} aria-hidden="true" />
           <div style={{ flex: 1 }}>
-            <strong>Mode Luring Aktif</strong> — menampilkan teks &amp; poster fallback.
+            <strong>{t(lang, 'detailOfflineNotice')}</strong>
           </div>
           <button
             type="button"
@@ -310,7 +343,7 @@ export const DestinationDetailPage: React.FC = () => {
               updatePreferences({ simulateOfflineMedia: false });
             }}
           >
-            Coba Hubungkan Kembali
+            {t(lang, 'detailReconnectBtn')}
           </button>
         </div>
       )}
@@ -322,37 +355,43 @@ export const DestinationDetailPage: React.FC = () => {
         customAnimationUrl={customAnimationUrl}
       />
 
-      {/* BAGIAN 2: INFORMASI DESTINASI (Compact Tabbed Card) */}
+      {/* BAGIAN 2: INFORMASI DESTINASI */}
       <section className="card" aria-labelledby="info-dest-heading">
         <div className="card-body stack-md">
           <div className="row-between" style={{ gap: '0.45rem' }}>
-            <h2 id="info-dest-heading" style={{ margin: 0, fontSize: 'clamp(1.08rem, 2.6vw, 1.28rem)' }}>
-              Wawasan &amp; Informasi Destinasi
+            <h2
+              id="info-dest-heading"
+              style={{ margin: 0, fontSize: 'clamp(1.08rem, 2.6vw, 1.28rem)' }}
+            >
+              {t(lang, 'detailInsightHeading')}
             </h2>
-            <div className="chip-row" style={{ gap: '0.28rem' }}>
-              {destination.category.map((c) => (
-                <span key={c} className="badge badge-neutral badge-singleline">
-                  {c}
-                </span>
-              ))}
-            </div>
+            <span className="retro-mono-kicker">
+              {locDest.category.map((c) => translateCategory(lang, c)).join(' · ')}
+            </span>
           </div>
 
-          <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-primary)', lineHeight: 1.55 }}>
-            {destination.description}
+          <p
+            style={{
+              margin: 0,
+              fontSize: '0.9rem',
+              color: 'var(--text-primary)',
+              lineHeight: 1.55,
+            }}
+          >
+            {locDest.description}
           </p>
 
-          <div className="chip-row" style={{ gap: '0.32rem' }}>
-            {destination.highlights.map((hl) => (
-              <span key={hl} className="badge badge-gold">
-                <Sparkles size={11} aria-hidden="true" />
+          <div className="detail-highlights-list">
+            {locDest.highlights.map((hl) => (
+              <span key={hl} className="detail-highlight-item">
+                <Sparkles size={12} color="var(--coral)" aria-hidden="true" />
                 {hl}
               </span>
             ))}
           </div>
 
           {/* Info Tab Selector */}
-          <div className="tab-bar" role="tablist" aria-label="Detail informasi destinasi">
+          <div className="tab-bar" role="tablist" aria-label={t(lang, 'detailInsightHeading')}>
             <button
               type="button"
               role="tab"
@@ -360,7 +399,7 @@ export const DestinationDetailPage: React.FC = () => {
               className={`filter-chip hero-compact-btn ${infoTab === 'cerita' ? 'active' : ''}`}
               onClick={() => setInfoTab('cerita')}
             >
-              Sejarah &amp; Budaya
+              {t(lang, 'detailTabStory')}
             </button>
             <button
               type="button"
@@ -369,37 +408,41 @@ export const DestinationDetailPage: React.FC = () => {
               className={`filter-chip hero-compact-btn ${infoTab === 'panduan' ? 'active' : ''}`}
               onClick={() => setInfoTab('panduan')}
             >
-              Aktivitas &amp; Fasilitas
+              {t(lang, 'detailTabGuide')}
             </button>
           </div>
 
           {infoTab === 'cerita' ? (
             <div className="stack-sm">
               <div>
-                <h2 style={{ margin: 0, fontSize: '1rem' }}>Sejarah &amp; Cerita</h2>
+                <h2 style={{ margin: 0, fontSize: '1rem' }}>{t(lang, 'detailHistorySub')}</h2>
                 <p style={{ margin: '0.2rem 0 0', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                  {destination.history}
+                  {locDest.history}
                 </p>
               </div>
               <div>
-                <h3 style={{ margin: '0.35rem 0 0', fontSize: '0.96rem' }}>Budaya &amp; Tradisi</h3>
+                <h3 style={{ margin: '0.35rem 0 0', fontSize: '0.96rem' }}>
+                  {t(lang, 'detailCultureSub')}
+                </h3>
                 <p style={{ margin: '0.2rem 0 0', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                  {destination.culture}
+                  {locDest.culture}
                 </p>
               </div>
               <div>
-                <h3 style={{ margin: '0.35rem 0 0', fontSize: '0.96rem' }}>Demografi Masyarakat</h3>
+                <h3 style={{ margin: '0.35rem 0 0', fontSize: '0.96rem' }}>
+                  {t(lang, 'detailDemoSub')}
+                </h3>
                 <p style={{ margin: '0.2rem 0 0', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                  {getDestinationEducationBrief(destination).demographyPoint}
+                  {eduBrief.demographyPoint}
                 </p>
               </div>
             </div>
           ) : (
             <div className="grid grid-2">
               <div className="stack-sm">
-                <h2 style={{ margin: 0, fontSize: '1rem' }}>Aktivitas Wisata</h2>
+                <h2 style={{ margin: 0, fontSize: '1rem' }}>{t(lang, 'detailActivitiesSub')}</h2>
                 <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.9rem' }}>
-                  {destination.activities.map((act) => (
+                  {locDest.activities.map((act) => (
                     <li key={act} style={{ marginBottom: '0.2rem' }}>
                       {act}
                     </li>
@@ -417,11 +460,11 @@ export const DestinationDetailPage: React.FC = () => {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                     <Clock size={15} aria-hidden="true" />
-                    <strong>Waktu Terbaik:</strong>
+                    <strong>{t(lang, 'detailBestTimeLabel')}</strong>
                   </div>
-                  <span>{destination.bestTime}</span>
+                  <span>{locDest.bestTime}</span>
                   <div>
-                    <strong>Akses &amp; Tips:</strong> {destination.accessTips}
+                    <strong>{t(lang, 'detailAccessTipsLabel')}</strong> {locDest.accessTips}
                   </div>
                 </div>
               </div>
@@ -436,15 +479,15 @@ export const DestinationDetailPage: React.FC = () => {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                   <Accessibility size={16} aria-hidden="true" />
-                  <strong>Fasilitas &amp; Aksesibilitas</strong>
+                  <strong>{t(lang, 'detailFacilitiesTitle')}</strong>
                 </div>
                 <ul style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.88rem' }}>
-                  {destination.facilities.map((f) => (
+                  {locDest.facilities.map((f) => (
                     <li key={f}>{f}</li>
                   ))}
                 </ul>
                 <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                  {destination.accessibility.wheelchairInfo} {destination.accessibility.notes}
+                  {locDest.accessibility.wheelchairInfo} {locDest.accessibility.notes}
                 </p>
               </div>
             </div>
@@ -453,7 +496,7 @@ export const DestinationDetailPage: React.FC = () => {
           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
             <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
               <BookOpen size={14} aria-hidden="true" />
-              Sumber:
+              {t(lang, 'detailSourcesLabel')}
             </strong>{' '}
             {destination.sources.map((s) => `${s.label} (${s.year})`).join('; ')}.
           </div>
@@ -481,12 +524,17 @@ export const DestinationDetailPage: React.FC = () => {
       <section className="card" aria-labelledby="location-heading">
         <div className="card-body stack-md">
           <div className="row-between" style={{ gap: '0.45rem' }}>
-            <h2 id="location-heading" style={{ margin: 0, fontSize: 'clamp(1.08rem, 2.6vw, 1.24rem)' }}>
-              Lokasi Geografis &amp; Navigasi
+            <h2
+              id="location-heading"
+              style={{ margin: 0, fontSize: 'clamp(1.08rem, 2.6vw, 1.24rem)' }}
+            >
+              {t(lang, 'detailGeoHeading')}
             </h2>
-            <span className={`badge ${isValidIndonesiaCoord ? 'badge-success' : 'badge-warning'} badge-singleline`}>
+            <span
+              className={`badge ${isValidIndonesiaCoord ? 'badge-success' : 'badge-warning'} badge-singleline`}
+            >
               <ShieldCheck size={13} aria-hidden="true" />
-              {isValidIndonesiaCoord ? 'Koordinat Valid • WGS-84' : 'Perlu Verifikasi'}
+              {isValidIndonesiaCoord ? t(lang, 'detailCoordValid') : t(lang, 'detailCoordVerify')}
             </span>
           </div>
 
@@ -495,16 +543,10 @@ export const DestinationDetailPage: React.FC = () => {
               <svg
                 viewBox={`0 0 ${regionProjection.W} ${regionProjection.H}`}
                 role="img"
-                aria-label={`Peta titik lokasi ${destination.name} pada koordinat ${destination.latitude}, ${destination.longitude}`}
+                aria-label={`${locDest.name} (${destination.latitude}, ${destination.longitude})`}
                 className="detail-region-map-svg"
               >
-                <defs>
-                  <linearGradient id="detailOceanBg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#EFF6FF" />
-                    <stop offset="100%" stopColor="#DBEAFE" />
-                  </linearGradient>
-                </defs>
-                <rect width={regionProjection.W} height={regionProjection.H} rx="12" fill="url(#detailOceanBg)" />
+                <rect width={regionProjection.W} height={regionProjection.H} rx="12" fill="#DCE8FF" />
                 <path
                   d="M0 55 H480 M0 110 H480 M0 165 H480 M120 0 V220 M240 0 V220 M360 0 V220"
                   stroke="rgba(32, 32, 32, 0.08)"
@@ -541,9 +583,9 @@ export const DestinationDetailPage: React.FC = () => {
                     fontWeight="700"
                     fill="#FFFFFF"
                   >
-                    {destination.name.length > 21
-                      ? `${destination.name.slice(0, 19)}…`
-                      : destination.name}
+                    {locDest.name.length > 21
+                      ? `${locDest.name.slice(0, 19)}…`
+                      : locDest.name}
                   </text>
                 </g>
               </svg>
@@ -551,7 +593,7 @@ export const DestinationDetailPage: React.FC = () => {
               {showLiveMap && (
                 <div className="detail-osm-frame-wrap">
                   <iframe
-                    title={`Peta OpenStreetMap ${destination.name}`}
+                    title={`OpenStreetMap ${locDest.name}`}
                     src={osmEmbedUrl}
                     className="detail-osm-iframe"
                     loading="lazy"
@@ -566,20 +608,20 @@ export const DestinationDetailPage: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                   <MapPin size={18} color="#B45309" aria-hidden="true" />
                   <strong style={{ fontSize: '0.96rem' }}>
-                    {destination.province}, {destination.region}
+                    {locDest.province}, {locDest.region}
                   </strong>
                 </div>
 
                 <div className="detail-coord-grid">
                   <div>
-                    <span className="detail-coord-label">Desimal (Lat, Lon)</span>
+                    <span className="detail-coord-label">{t(lang, 'detailDecimalLabel')}</span>
                     <code className="detail-coord-value">{coordText}</code>
                   </div>
                   <div>
-                    <span className="detail-coord-label">Format DMS</span>
+                    <span className="detail-coord-label">{t(lang, 'detailDmsLabel')}</span>
                     <span className="detail-coord-dms">
-                      {formatDms(destination.latitude, 'LU', 'LS')},{' '}
-                      {formatDms(destination.longitude, 'BT', 'BB')}
+                      {formatDms(destination.latitude, 'N', 'S')},{' '}
+                      {formatDms(destination.longitude, 'E', 'W')}
                     </span>
                   </div>
                 </div>
@@ -593,7 +635,7 @@ export const DestinationDetailPage: React.FC = () => {
                   className="btn btn-primary btn-sm hero-compact-btn"
                 >
                   <ExternalLink size={14} aria-hidden="true" />
-                  Buka Navigasi
+                  {t(lang, 'detailOpenNavBtn')}
                 </a>
                 <a
                   href={directionsUrl}
@@ -602,7 +644,7 @@ export const DestinationDetailPage: React.FC = () => {
                   className="btn btn-gold btn-sm hero-compact-btn"
                 >
                   <Navigation size={14} aria-hidden="true" />
-                  Petunjuk Rute
+                  {t(lang, 'detailDirectionsBtn')}
                 </a>
                 <button
                   type="button"
@@ -612,12 +654,12 @@ export const DestinationDetailPage: React.FC = () => {
                   {copiedCoord ? (
                     <>
                       <Check size={14} aria-hidden="true" />
-                      Tersalin!
+                      {t(lang, 'detailCopiedBtn')}
                     </>
                   ) : (
                     <>
                       <Copy size={14} aria-hidden="true" />
-                      Salin Koordinat
+                      {t(lang, 'detailCopyCoordBtn')}
                     </>
                   )}
                 </button>
@@ -628,7 +670,7 @@ export const DestinationDetailPage: React.FC = () => {
                   onClick={() => setShowLiveMap((v) => !v)}
                 >
                   <MapIcon size={14} aria-hidden="true" />
-                  {showLiveMap ? 'Tutup Peta OSM' : 'Cek Peta OSM'}
+                  {showLiveMap ? t(lang, 'detailHideOsmBtn') : t(lang, 'detailShowOsmBtn')}
                 </button>
               </div>
             </div>
@@ -641,7 +683,7 @@ export const DestinationDetailPage: React.FC = () => {
         <section className="card" aria-labelledby="dest-events-heading">
           <div className="card-body stack-sm">
             <h2 id="dest-events-heading" style={{ margin: 0, fontSize: '1.1rem' }}>
-              Agenda Event Sekitar {destination.name}
+              {t(lang, 'detailRelatedEvents', { name: locDest.name })}
             </h2>
             {relatedEvents.map((ev) => (
               <div key={ev.id} className="row-between">
@@ -652,7 +694,7 @@ export const DestinationDetailPage: React.FC = () => {
                   </div>
                 </div>
                 <Link to={`/events/${ev.id}`} className="btn btn-secondary btn-sm">
-                  Detail Event
+                  {t(lang, 'homeEventDetailBtn')}
                 </Link>
               </div>
             ))}
@@ -665,16 +707,16 @@ export const DestinationDetailPage: React.FC = () => {
         <div className="card-body stack-md">
           <div className="row-between">
             <h2 id="nearby-heading" style={{ margin: 0, fontSize: '1.2rem' }}>
-              Eksplorasi Lanjutan — Destinasi Terdekat
+              {t(lang, 'detailNearbyHeading')}
             </h2>
             <div className="chip-row">
               <Link to="/explore" className="btn btn-primary btn-sm">
                 <Globe size={15} aria-hidden="true" />
-                Peta 3D
+                {t(lang, 'detailMap3DBtn')}
               </Link>
               <Link to="/destinasi" className="btn btn-secondary btn-sm">
                 <Compass size={15} aria-hidden="true" />
-                Semua Destinasi
+                {t(lang, 'detailAllDestBtn')}
               </Link>
             </div>
           </div>
@@ -694,32 +736,36 @@ export const DestinationDetailPage: React.FC = () => {
                 >
                   <div className={`dest-card-media ${nearThumb ? 'has-image' : ''}`}>
                     {nearThumb ? (
-                      <img
-                        src={nearThumb}
-                        alt={`Foto destinasi ${near.name}`}
-                      />
+                      <img src={nearThumb} alt={near.name} />
                     ) : (
                       <div className="media-empty-slot">
                         <ImageIcon size={20} color="var(--brand-primary)" aria-hidden="true" />
-                        <span>Slot foto belum diisi</span>
+                        <span>{t(lang, 'detailPhotoSlotEmpty')}</span>
                       </div>
                     )}
                   </div>
                   <div className="card-body stack-sm" style={{ padding: '0.58rem 0.64rem' }}>
-                    <span className="badge badge-brand badge-singleline" style={{ alignSelf: 'flex-start' }}>
-                      {near.region}
-                    </span>
+                    <span className="retro-mono-kicker">{near.region}</span>
                     <h3 className="dest-card-title">{near.name}</h3>
-                    <span className="dest-card-province">
-                      {near.province}
-                    </span>
+                    <span className="dest-card-province">{near.province}</span>
                   </div>
                 </Link>
               );
             })}
           </div>
 
-          {simulatedDelay && <span className="sr-only">Memuat...</span>}
+          {simulatedDelay && (
+            <span className="sr-only">
+              {tr(lang, {
+                id: 'Memuat...',
+                en: 'Loading...',
+                ja: '読み込み中...',
+                zh: '加载中...',
+                ko: '불러오는 중...',
+                fr: 'Chargement...',
+              })}
+            </span>
+          )}
         </div>
       </section>
 
@@ -740,12 +786,12 @@ export const DestinationDetailPage: React.FC = () => {
           >
             <div className="row-between">
               <h2 id="dest-qr-modal-title" style={{ margin: 0, fontSize: '1.12rem' }}>
-                QR Code {destination.name}
+                QR Code {locDest.name}
               </h2>
               <button
                 type="button"
                 className="icon-btn"
-                aria-label="Tutup QR Code destinasi"
+                aria-label={t(lang, 'langCloseBtn')}
                 onClick={() => setQrModalOpen(false)}
               >
                 <X size={18} aria-hidden="true" />
@@ -765,7 +811,7 @@ export const DestinationDetailPage: React.FC = () => {
           className="modal-backdrop"
           role="dialog"
           aria-modal="true"
-          aria-label={`Perbesar foto: ${enlargedPhoto.caption}`}
+          aria-label={enlargedPhoto.caption}
           onClick={() => setEnlargedPhoto(null)}
         >
           <div className="modal-card stack-md" onClick={(e) => e.stopPropagation()}>
@@ -774,7 +820,7 @@ export const DestinationDetailPage: React.FC = () => {
               <button
                 type="button"
                 className="icon-btn"
-                aria-label="Tutup perbesar foto"
+                aria-label={t(lang, 'langCloseBtn')}
                 onClick={() => setEnlargedPhoto(null)}
               >
                 <X size={18} aria-hidden="true" />

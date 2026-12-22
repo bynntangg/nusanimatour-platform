@@ -38,6 +38,17 @@ import {
   playQuizWrongSound,
   setQuizSoundEnabled,
 } from '../utils/quizSound';
+import { LANGUAGE_OPTIONS, translateCategory } from '../services/i18n';
+import {
+  localizeDestination,
+  localizeEvent,
+  localizeQuest,
+} from '../services/contentI18n';
+import {
+  formatWebVtt,
+  getActiveSubtitleCue,
+  getSubtitleCues,
+} from '../services/subtitleService';
 
 describe('PRD v2.0 Dataset, QR Matrix, and Quest Engine', () => {
   beforeEach(() => {
@@ -343,5 +354,58 @@ describe('PRD v2.0 Dataset, QR Matrix, and Quest Engine', () => {
         expect(d.video_url).not.toContain(' ');
       }
     });
+  });
+
+  it('localizes all destinations, quests, events, and quizzes across 6 languages', () => {
+    expect(LANGUAGE_OPTIONS).toHaveLength(6);
+    const toba = getDestinationBySlug('danau-toba')!;
+    const sumateraQuest = QUESTS.find((q) => q.id === 'quest-pesona-sumatera')!;
+    const firstEvent = EVENTS[0];
+
+    LANGUAGE_OPTIONS.forEach(({ code }) => {
+      const locDest = localizeDestination(toba, code);
+      expect(locDest.name.length).toBeGreaterThan(2);
+      expect(locDest.description.length).toBeGreaterThan(20);
+      expect(locDest.history.length).toBeGreaterThan(20);
+
+      const locQuest = localizeQuest(sumateraQuest, code);
+      expect(locQuest.title.length).toBeGreaterThan(3);
+
+      const locEvent = localizeEvent(firstEvent, code);
+      expect(locEvent.title.length).toBeGreaterThan(3);
+      expect(locEvent.description.length).toBeGreaterThan(10);
+
+      const quiz = getDestinationQuiz(toba, DESTINATIONS, code);
+      expect(quiz).toHaveLength(10);
+      quiz.forEach((q) => {
+        expect(q.question.length).toBeGreaterThan(8);
+        expect(q.options).toHaveLength(4);
+        expect(q.correctIndex).toBeGreaterThanOrEqual(0);
+        expect(q.correctIndex).toBeLessThan(4);
+      });
+    });
+
+    expect(localizeDestination(toba, 'en').name).toBe('Lake Toba');
+    expect(translateCategory('en', 'Alam')).toBe('Nature');
+  });
+
+  it('generates timed multilingual WebVTT cues and resolves active playback subtitle cue', () => {
+    const toba = getDestinationBySlug('danau-toba')!;
+    const enCues = getSubtitleCues(toba, 'en', 237.9);
+    const jaCues = getSubtitleCues(toba, 'ja', 237.9);
+
+    expect(enCues).toHaveLength(12);
+    expect(jaCues).toHaveLength(12);
+    expect(enCues[0].startSec).toBe(0);
+    expect(enCues[enCues.length - 1].endSec).toBeCloseTo(237.9, 1);
+
+    const midCue = getActiveSubtitleCue(enCues, 65);
+    expect(midCue).not.toBeNull();
+    expect(midCue!.text.length).toBeGreaterThan(15);
+
+    const webVtt = formatWebVtt(enCues);
+    expect(webVtt.startsWith('WEBVTT')).toBe(true);
+    expect(webVtt).toContain('00:00:00.000 -->');
+    expect(webVtt).toContain(enCues[0].text);
   });
 });

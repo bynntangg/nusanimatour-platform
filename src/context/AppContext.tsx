@@ -314,16 +314,34 @@ export const AppProvider: React.FC<AppProviderProps> = ({
   }, []);
 
   const updatePreferences = useCallback((patch: Partial<UserPreferences>) => {
-    setState((prev) => ({
-      ...prev,
-      user: {
-        ...prev.user,
-        preferences: {
-          ...prev.user.preferences,
-          ...patch,
+    setState((prev) => {
+      const nextLanguage = patch.language ?? prev.user.preferences.language;
+      const languageChanged =
+        patch.language !== undefined && patch.language !== prev.user.preferences.language;
+      const nextSubtitleLanguage =
+        patch.subtitleLanguage ??
+        (languageChanged ? patch.language : prev.user.preferences.subtitleLanguage ?? nextLanguage);
+      const nextCaptionsEnabled =
+        patch.captionsEnabled !== undefined
+          ? patch.captionsEnabled
+          : languageChanged
+            ? nextLanguage !== 'id'
+            : prev.user.preferences.captionsEnabled;
+
+      return {
+        ...prev,
+        user: {
+          ...prev.user,
+          preferences: {
+            ...prev.user.preferences,
+            ...patch,
+            language: nextLanguage,
+            subtitleLanguage: nextSubtitleLanguage,
+            captionsEnabled: nextCaptionsEnabled,
+          },
         },
-      },
-    }));
+      };
+    });
   }, []);
 
   const updateProfile = useCallback((name: string, avatar?: string) => {
@@ -474,6 +492,10 @@ export const AppProvider: React.FC<AppProviderProps> = ({
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 };
+
+export function useOptionalApp(): AppContextValue | null {
+  return useContext(AppContext);
+}
 
 export function useApp(): AppContextValue {
   const ctx = useContext(AppContext);

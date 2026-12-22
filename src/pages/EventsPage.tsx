@@ -11,7 +11,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import type { CulturalEvent, EventStatus, RegionId } from '../types/models';
+import type { CulturalEvent, EventStatus, LanguageCode, RegionId } from '../types/models';
 import { useApp } from '../context/AppContext';
 import {
   DESTINATIONS,
@@ -21,9 +21,18 @@ import {
   getAllEventProvinces,
 } from '../services/dataService';
 import { computeEventStatus } from '../services/progressionService';
-import { t } from '../services/i18n';
+import {
+  t,
+  tr,
+  translateEventCategory,
+  translateEventStatus,
+} from '../services/i18n';
+import {
+  localizeDestination,
+  localizeEvent,
+  localizeRegion,
+} from '../services/contentI18n';
 import { EmptyState } from '../components/StateFeedback';
-import { EventMediaSlot } from '../components/EventMediaSlot';
 import { EventDetailModal } from '../components/EventDetailModal';
 import { PageHeroBanner } from '../components/PageVisuals';
 
@@ -37,19 +46,13 @@ const STATUS_TABS: ('ALL' | EventStatus)[] = [
 
 type PeriodFilter = 'ALL' | 'NEXT_3M' | 'NEXT_4_6M' | 'CURATED_2027';
 
-const PERIOD_TABS: { id: PeriodFilter; label: string }[] = [
-  { id: 'ALL', label: 'Semua Periode' },
-  { id: 'NEXT_3M', label: "3 Bulan (Des '26–Feb '27)" },
-  { id: 'NEXT_4_6M', label: "4–6 Bulan (Mar–Jun '27)" },
-  { id: 'CURATED_2027', label: 'Kalender Terkurasi 2027' },
-];
-
-export function renderEventStatusBadge(status: EventStatus) {
+export function renderEventStatusBadge(status: EventStatus, lang: LanguageCode = 'id') {
+  const label = translateEventStatus(lang, status);
   if (status === 'Sedang Berlangsung') {
     return (
       <span className="badge badge-success">
         <Sparkles size={13} aria-hidden="true" />
-        Sedang Berlangsung
+        {label}
       </span>
     );
   }
@@ -57,7 +60,7 @@ export function renderEventStatusBadge(status: EventStatus) {
     return (
       <span className="badge badge-info">
         <Clock size={13} aria-hidden="true" />
-        Akan Datang
+        {label}
       </span>
     );
   }
@@ -65,14 +68,14 @@ export function renderEventStatusBadge(status: EventStatus) {
     return (
       <span className="badge badge-danger">
         <Ban size={13} aria-hidden="true" />
-        Dibatalkan
+        {label}
       </span>
     );
   }
   return (
     <span className="badge badge-neutral">
       <CheckCircle2 size={13} aria-hidden="true" />
-      Selesai
+      {label}
     </span>
   );
 }
@@ -103,45 +106,72 @@ export const EventsPage: React.FC = () => {
 
   const categories = useMemo(() => getAllEventCategories(), []);
   const provinces = useMemo(() => getAllEventProvinces(), []);
+  const localizedRegions = useMemo(
+    () => REGIONS.map((r) => localizeRegion(r, lang)),
+    [lang],
+  );
+  const localizedDestinations = useMemo(
+    () => DESTINATIONS.map((d) => localizeDestination(d, lang)),
+    [lang],
+  );
+
+  const periodTabs: { id: PeriodFilter; label: string }[] = useMemo(
+    () => [
+      { id: 'ALL', label: t(lang, 'eventsPeriodAll') },
+      { id: 'NEXT_3M', label: t(lang, 'eventsPeriod3M') },
+      { id: 'NEXT_4_6M', label: t(lang, 'eventsPeriod4_6M') },
+      { id: 'CURATED_2027', label: t(lang, 'eventsPeriodCurated') },
+    ],
+    [lang],
+  );
 
   const enrichedEvents = useMemo(
     () =>
       EVENTS.map((ev) => ({
-        ...ev,
+        raw: ev,
+        localized: localizeEvent(ev, lang),
         computedStatus: computeEventStatus(ev),
       })),
-    [],
+    [lang],
   );
 
   const filteredEvents = useMemo(() => {
     const q = query.trim().toLowerCase();
     return enrichedEvents
-      .filter((ev) => {
-        if (statusTab !== 'ALL' && ev.computedStatus !== statusTab) return false;
+      .filter(({ raw, localized, computedStatus }) => {
+        if (statusTab !== 'ALL' && computedStatus !== statusTab) return false;
         if (periodTab === 'NEXT_3M') {
-          if (ev.event_date < '2026-12-01' || ev.event_date > '2027-02-28') return false;
+          if (raw.event_date < '2026-12-01' || raw.event_date > '2027-02-28') return false;
         } else if (periodTab === 'NEXT_4_6M') {
-          if (ev.event_date < '2027-03-01' || ev.event_date > '2027-06-30') return false;
+          if (raw.event_date < '2027-03-01' || raw.event_date > '2027-06-30') return false;
         } else if (periodTab === 'CURATED_2027') {
-          if (ev.isDemo) return false;
+          if (raw.isDemo) return false;
         }
-        if (regionFilter !== 'all' && ev.regionId !== regionFilter) return false;
-        if (provinceFilter !== 'all' && ev.province !== provinceFilter) return false;
-        if (destinationFilter !== 'all' && ev.destinationSlug !== destinationFilter) {
+        if (regionFilter !== 'all' && raw.regionId !== regionFilter) return false;
+        if (provinceFilter !== 'all' && raw.province !== provinceFilter) return false;
+        if (destinationFilter !== 'all' && raw.destinationSlug !== destinationFilter) {
           return false;
         }
-        if (categoryFilter !== 'all' && ev.category !== categoryFilter) return false;
-        if (dateFilter && !ev.event_date.startsWith(dateFilter)) return false;
+        if (categoryFilter !== 'all' && raw.category !== categoryFilter) return false;
+        if (dateFilter && !raw.event_date.startsWith(dateFilter)) return false;
         if (!q) return true;
-        return (
-          ev.title.toLowerCase().includes(q) ||
-          ev.location.toLowerCase().includes(q) ||
-          ev.destination.toLowerCase().includes(q) ||
-          ev.organizer.toLowerCase().includes(q) ||
-          ev.province.toLowerCase().includes(q)
-        );
+        return [
+          localized.title,
+          localized.location,
+          localized.destination,
+          localized.organizer,
+          localized.province,
+          raw.title,
+          raw.location,
+          raw.destination,
+          raw.organizer,
+          raw.province,
+        ]
+          .join(' ')
+          .toLowerCase()
+          .includes(q);
       })
-      .sort((a, b) => a.event_date.localeCompare(b.event_date));
+      .sort((a, b) => a.raw.event_date.localeCompare(b.raw.event_date));
   }, [
     enrichedEvents,
     query,
@@ -177,16 +207,16 @@ export const EventsPage: React.FC = () => {
       <PageHeroBanner
         variant="events"
         showArt={false}
-        badgeText={`${EVENTS.length} Agenda Pilihan`}
-        title="Event Discovery Nusantara"
-        description={`${t(lang, 'demoEventBanner')} — festival budaya, kuliner, seni, olahraga, dan pameran pariwisata.`}
+        badgeText={t(lang, 'eventsBadgeCount', { n: EVENTS.length })}
+        title={t(lang, 'eventsHeroTitle')}
+        description={t(lang, 'demoEventBanner')}
       />
 
       <div className="stack-sm">
         <div
           className="chip-row mobile-chip-scroll"
           role="tablist"
-          aria-label="Filter status event"
+          aria-label={t(lang, 'eventsHeroTitle')}
         >
           {STATUS_TABS.map((tab) => (
             <button
@@ -197,7 +227,7 @@ export const EventsPage: React.FC = () => {
               className={`filter-chip ${statusTab === tab ? 'active' : ''}`}
               onClick={() => setStatusTab(tab)}
             >
-              {tab === 'ALL' ? 'Semua Status' : tab}
+              {tab === 'ALL' ? t(lang, 'eventsAllStatus') : translateEventStatus(lang, tab)}
             </button>
           ))}
         </div>
@@ -205,9 +235,9 @@ export const EventsPage: React.FC = () => {
         <div
           className="chip-row mobile-chip-scroll"
           role="group"
-          aria-label="Filter periode waktu mendatang"
+          aria-label={t(lang, 'eventsPeriodAll')}
         >
-          {PERIOD_TABS.map((pt) => (
+          {periodTabs.map((pt) => (
             <button
               key={pt.id}
               type="button"
@@ -222,7 +252,7 @@ export const EventsPage: React.FC = () => {
       </div>
 
       {/* Compact Single-Row Search & Filter Modal Trigger */}
-      <section className="card" aria-label="Pencarian dan Filter Event">
+      <section className="card" aria-label={t(lang, 'eventsFilterTitle')}>
         <div className="card-body stack-sm" style={{ padding: '0.85rem 1rem' }}>
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
             <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
@@ -238,14 +268,14 @@ export const EventsPage: React.FC = () => {
                 }}
               />
               <label htmlFor="event-search" className="sr-only">
-                Cari Event / Lokasi / Penyelenggara
+                {t(lang, 'eventsSearchPlaceholder')}
               </label>
               <input
                 id="event-search"
                 type="search"
                 className="input"
                 style={{ paddingLeft: '2.2rem' }}
-                placeholder="Cari event atau lokasi..."
+                placeholder={t(lang, 'eventsSearchPlaceholder')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -258,17 +288,21 @@ export const EventsPage: React.FC = () => {
               onClick={() => setFilterModalOpen(true)}
             >
               <SlidersHorizontal size={15} aria-hidden="true" />
-              Filter{activeAdvancedCount > 0 ? ` (${activeAdvancedCount})` : ''}
+              {t(lang, 'destFilterBtn')}
+              {activeAdvancedCount > 0 ? ` (${activeAdvancedCount})` : ''}
             </button>
           </div>
 
           <div className="row-between" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
             <span>
-              Menampilkan {filteredEvents.length} dari {EVENTS.length} event terdaftar
+              {t(lang, 'eventsShowingOf', {
+                shown: filteredEvents.length,
+                total: EVENTS.length,
+              })}
             </span>
             {(query || activeAdvancedCount > 0 || statusTab !== 'ALL' || periodTab !== 'ALL') && (
               <button type="button" className="btn btn-ghost btn-sm" onClick={resetFilters}>
-                Reset Filter
+                {t(lang, 'destResetFilter')}
               </button>
             )}
           </div>
@@ -277,63 +311,83 @@ export const EventsPage: React.FC = () => {
 
       {filteredEvents.length === 0 ? (
         <EmptyState
-          title="Event tidak ditemukan"
-          description="Tidak ada event yang sesuai dengan filter yang dipilih."
-          actionLabel="Tampilkan Semua Event"
+          title={t(lang, 'eventsEmptyTitle')}
+          description={t(lang, 'eventsEmptyDesc')}
+          actionLabel={t(lang, 'eventsShowAllBtn')}
           onAction={resetFilters}
         />
       ) : (
         <div className="grid events-cards-grid">
-          {filteredEvents.map((ev) => (
-            <article key={ev.id} className="card event-visual-card">
-              <button
-                type="button"
-                className="event-slot-trigger"
-                aria-label={`Buka detail foto dan informasi ${ev.title}`}
-                onClick={() => setSelectedEvent(ev)}
-              >
-                <EventMediaSlot event={ev} compact />
-              </button>
+          {filteredEvents.map(({ localized, computedStatus }) => (
+            <article key={localized.id} className="card event-visual-card">
               <div className="card-body stack-sm" style={{ flex: 1 }}>
-                <h2 style={{ margin: 0, fontSize: '1.08rem' }}>
+                <div className="row-between" style={{ gap: '0.4rem', alignItems: 'center' }}>
+                  <span className="retro-mono-kicker" style={{ color: 'var(--coral)' }}>
+                    {translateEventCategory(lang, localized.category)}
+                  </span>
+                  {renderEventStatusBadge(computedStatus, lang)}
+                </div>
+
+                <h2 style={{ margin: 0, fontSize: '1.12rem' }}>
                   <button
                     type="button"
                     className="event-title-trigger"
-                    onClick={() => setSelectedEvent(ev)}
+                    onClick={() => setSelectedEvent(localized)}
                   >
-                    {ev.title}
+                    {localized.title}
                   </button>
                 </h2>
+
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: '0.84rem',
+                    color: 'var(--text-secondary)',
+                    lineHeight: 1.5,
+                  }}
+                >
+                  {localized.description}
+                </p>
 
                 <div className="event-compact-meta">
                   <span className="event-meta-row">
                     <Calendar size={14} color="var(--brand-primary)" aria-hidden="true" />
                     <span>
-                      <strong>Jadwal:</strong> {ev.event_date}
-                      {ev.end_date ? ` s.d. ${ev.end_date}` : ''} ({ev.startTime}–{ev.endTime})
+                      <strong>{t(lang, 'homeScheduleLabel')}:</strong> {localized.event_date}
+                      {localized.end_date ? ` — ${localized.end_date}` : ''} ({localized.startTime}–
+                      {localized.endTime})
                     </span>
                   </span>
                   <span className="event-meta-row">
                     <MapPin size={14} color="var(--brand-primary)" aria-hidden="true" />
                     <span>
-                      <strong>Lokasi:</strong> {ev.location}, {ev.province}
+                      <strong>{t(lang, 'homeLocationLabel')}:</strong> {localized.location},{' '}
+                      {localized.province}
                     </span>
                   </span>
                   <span className="event-meta-row">
                     <Compass size={14} color="var(--brand-primary)" aria-hidden="true" />
                     <span>
-                      <strong>Kawasan Wisata:</strong> {ev.destination}
+                      <strong>{t(lang, 'homeTourismAreaLabel')}:</strong> {localized.destination}
                     </span>
                   </span>
                 </div>
 
-                <div style={{ marginTop: 'auto', paddingTop: '0.25rem' }}>
+                <div style={{ marginTop: 'auto', paddingTop: '0.3rem' }}>
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={() => setSelectedEvent(ev)}
+                    aria-label={tr(lang, {
+                      id: `Buka detail informasi ${localized.title}`,
+                      en: `Open event details ${localized.title}`,
+                      ja: `${localized.title}の詳細を開く`,
+                      zh: `打开活动详情 ${localized.title}`,
+                      ko: `${localized.title} 상세 열기`,
+                      fr: `Voir les détails ${localized.title}`,
+                    })}
+                    onClick={() => setSelectedEvent(localized)}
                   >
-                    Detail Event
+                    {t(lang, 'homeEventDetailBtn')}
                   </button>
                 </div>
               </div>
@@ -359,12 +413,12 @@ export const EventsPage: React.FC = () => {
           >
             <div className="row-between">
               <h2 id="event-filter-modal-title" style={{ margin: 0, fontSize: '1.12rem' }}>
-                Filter Detail Event
+                {t(lang, 'eventsFilterTitle')}
               </h2>
               <button
                 type="button"
                 className="icon-btn"
-                aria-label="Tutup filter event"
+                aria-label={t(lang, 'langCloseBtn')}
                 onClick={() => setFilterModalOpen(false)}
               >
                 <X size={18} aria-hidden="true" />
@@ -377,7 +431,7 @@ export const EventsPage: React.FC = () => {
                   htmlFor="event-region"
                   style={{ display: 'block', fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.3rem' }}
                 >
-                  Wilayah / Pulau
+                  {t(lang, 'destChooseRegion')}
                 </label>
                 <select
                   id="event-region"
@@ -385,8 +439,8 @@ export const EventsPage: React.FC = () => {
                   value={regionFilter}
                   onChange={(e) => setRegionFilter(e.target.value as RegionId | 'all')}
                 >
-                  <option value="all">Semua Wilayah</option>
-                  {REGIONS.map((r) => (
+                  <option value="all">{t(lang, 'exploreAllCount', { n: EVENTS.length })}</option>
+                  {localizedRegions.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.name}
                     </option>
@@ -399,7 +453,14 @@ export const EventsPage: React.FC = () => {
                   htmlFor="event-province"
                   style={{ display: 'block', fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.3rem' }}
                 >
-                  Provinsi
+                  {tr(lang, {
+                    id: 'Provinsi',
+                    en: 'Province',
+                    ja: '州・地域',
+                    zh: '省份',
+                    ko: '주 (Province)',
+                    fr: 'Province',
+                  })}
                 </label>
                 <select
                   id="event-province"
@@ -407,7 +468,16 @@ export const EventsPage: React.FC = () => {
                   value={provinceFilter}
                   onChange={(e) => setProvinceFilter(e.target.value)}
                 >
-                  <option value="all">Semua Provinsi</option>
+                  <option value="all">
+                    {tr(lang, {
+                      id: 'Semua Provinsi',
+                      en: 'All Provinces',
+                      ja: 'すべての州',
+                      zh: '全部省份',
+                      ko: '전체 주',
+                      fr: 'Toutes les provinces',
+                    })}
+                  </option>
                   {provinces.map((p) => (
                     <option key={p} value={p}>
                       {p}
@@ -421,7 +491,7 @@ export const EventsPage: React.FC = () => {
                   htmlFor="event-destination"
                   style={{ display: 'block', fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.3rem' }}
                 >
-                  Destinasi Terkait
+                  {t(lang, 'homeTourismAreaLabel')}
                 </label>
                 <select
                   id="event-destination"
@@ -429,8 +499,8 @@ export const EventsPage: React.FC = () => {
                   value={destinationFilter}
                   onChange={(e) => setDestinationFilter(e.target.value)}
                 >
-                  <option value="all">Semua Destinasi</option>
-                  {DESTINATIONS.map((d) => (
+                  <option value="all">{t(lang, 'destShowAllBtn')}</option>
+                  {localizedDestinations.map((d) => (
                     <option key={d.slug} value={d.slug}>
                       {d.name}
                     </option>
@@ -443,7 +513,7 @@ export const EventsPage: React.FC = () => {
                   htmlFor="event-category"
                   style={{ display: 'block', fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.3rem' }}
                 >
-                  Kategori Kegiatan
+                  {t(lang, 'destChooseCat')}
                 </label>
                 <select
                   id="event-category"
@@ -451,10 +521,10 @@ export const EventsPage: React.FC = () => {
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
                 >
-                  <option value="all">Semua Kategori</option>
+                  <option value="all">{t(lang, 'destAllCat')}</option>
                   {categories.map((c) => (
                     <option key={c} value={c}>
-                      {c}
+                      {translateEventCategory(lang, c)}
                     </option>
                   ))}
                 </select>
@@ -465,7 +535,14 @@ export const EventsPage: React.FC = () => {
                   htmlFor="event-month"
                   style={{ display: 'block', fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.3rem' }}
                 >
-                  Filter Bulan
+                  {tr(lang, {
+                    id: 'Filter Bulan',
+                    en: 'Month Filter',
+                    ja: '月別フィルター',
+                    zh: '按月份筛选',
+                    ko: '월별 필터',
+                    fr: 'Filtrer par mois',
+                  })}
                 </label>
                 <input
                   id="event-month"
@@ -479,14 +556,14 @@ export const EventsPage: React.FC = () => {
 
             <div className="row-between">
               <button type="button" className="btn btn-secondary btn-sm" onClick={resetFilters}>
-                Reset Filter
+                {t(lang, 'destResetFilter')}
               </button>
               <button
                 type="button"
                 className="btn btn-gold btn-sm"
                 onClick={() => setFilterModalOpen(false)}
               >
-                Terapkan ({filteredEvents.length})
+                {t(lang, 'destApplyFilter', { n: filteredEvents.length })}
               </button>
             </div>
           </div>

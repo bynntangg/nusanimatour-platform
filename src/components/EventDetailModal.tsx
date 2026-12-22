@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Ban,
@@ -18,28 +18,33 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import type { CulturalEvent, EventStatus, LocalReminder } from '../types/models';
+import type { CulturalEvent, EventStatus, LanguageCode, LocalReminder } from '../types/models';
 import { useApp } from '../context/AppContext';
 import { computeEventStatus } from '../services/progressionService';
-import { EventMediaSlot } from './EventMediaSlot';
+import { localizeEvent } from '../services/contentI18n';
+import {
+  t,
+  tr,
+  translateEventCategory,
+  translateEventStatus,
+  translateLeadTime,
+} from '../services/i18n';
 
 interface EventDetailModalProps {
   event: CulturalEvent | null;
   onClose: () => void;
 }
 
-const LEAD_TIME_LABELS: Record<LocalReminder['leadTime'], string> = {
-  '1_hour': '1 jam sebelumnya',
-  '1_day': '1 hari sebelumnya',
-  '3_days': '3 hari sebelumnya',
-};
-
 export const EventStatusBadge: React.FC<{ status: EventStatus }> = ({ status }) => {
+  const { state } = useApp();
+  const lang = state.user.preferences.language;
+  const label = translateEventStatus(lang, status);
+
   if (status === 'Sedang Berlangsung') {
     return (
       <span className="badge badge-success">
         <Sparkles size={13} aria-hidden="true" />
-        Sedang Berlangsung
+        {label}
       </span>
     );
   }
@@ -47,7 +52,7 @@ export const EventStatusBadge: React.FC<{ status: EventStatus }> = ({ status }) 
     return (
       <span className="badge badge-info">
         <Clock size={13} aria-hidden="true" />
-        Akan Datang
+        {label}
       </span>
     );
   }
@@ -55,20 +60,21 @@ export const EventStatusBadge: React.FC<{ status: EventStatus }> = ({ status }) 
     return (
       <span className="badge badge-neutral">
         <CheckCircle2 size={13} aria-hidden="true" />
-        Selesai
+        {label}
       </span>
     );
   }
   return (
     <span className="badge badge-danger">
       <Ban size={13} aria-hidden="true" />
-      Dibatalkan
+      {label}
     </span>
   );
 };
 
 export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClose }) => {
   const { state, isItemSaved, toggleSavedItem, addLocalReminder, removeLocalReminder } = useApp();
+  const lang: LanguageCode = state.user.preferences.language;
   const [leadTime, setLeadTime] = useState<LocalReminder['leadTime']>('1_day');
 
   useEffect(() => {
@@ -88,7 +94,12 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
     setLeadTime(matchedReminder?.leadTime || '1_day');
   }, [event, state.reminders]);
 
-  if (!event) return null;
+  const locEvent = useMemo(
+    () => (event ? localizeEvent(event, lang) : null),
+    [event, lang],
+  );
+
+  if (!event || !locEvent) return null;
 
   const status = computeEventStatus(event);
   const saved = isItemSaved('event', event.id);
@@ -111,34 +122,37 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
         aria-labelledby="event-modal-title"
       >
         <div className="row-between">
-          <span className="eyebrow">Detail Informasi Event</span>
+          <span className="eyebrow">{t(lang, 'homeEventDetailBtn')}</span>
           <button
             type="button"
             className="btn btn-secondary btn-sm"
             onClick={onClose}
-            aria-label="Tutup detail event"
+            aria-label={tr(lang, {
+              id: 'Tutup detail event',
+              en: 'Close event details',
+              ja: 'イベント詳細を閉じる',
+              zh: '关闭活动详情',
+              ko: '행사 상세 닫기',
+              fr: 'Fermer les détails de l’événement',
+            })}
           >
             <X size={16} aria-hidden="true" />
-            Tutup
+            {t(lang, 'vidFsClose')}
           </button>
         </div>
-
-        <EventMediaSlot event={event} />
 
         {event.isDemo ? (
           <div className="banner banner-info" role="note">
             <Info size={16} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
             <div>
-              <strong>Data demonstrasi — bukan informasi event terverifikasi.</strong> Tanggal dan
-              rincian disusun sebagai contoh simulasi.
+              <strong>{t(lang, 'demoEventBanner')}.</strong>
             </div>
           </div>
         ) : (
           <div className="banner banner-gold" role="note">
             <Sparkles size={16} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
             <div>
-              <strong>Kalender Event 2027 (Terkurasi).</strong> Jadwal mengikuti kalender resmi
-              daerah; konfirmasikan pembaruan jadwal menjelang keberangkatan.
+              <strong>{t(lang, 'eventsPeriodCurated')}.</strong>
             </div>
           </div>
         )}
@@ -147,9 +161,8 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
           <div className="banner banner-danger" role="alert">
             <Ban size={16} style={{ flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
             <div>
-              <strong>Event Dibatalkan.</strong>{' '}
-              {event.cancellationReason ||
-                'Penyelenggaraan resmi dibatalkan. Periksa kanal penyelenggara.'}
+              <strong>{translateEventStatus(lang, 'Dibatalkan')}.</strong>{' '}
+              {locEvent.cancellationReason || ''}
             </div>
           </div>
         )}
@@ -157,10 +170,21 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
         <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
           <div className="chip-row">
             <span className={`badge ${event.isDemo ? 'badge-neutral' : 'badge-gold'}`}>
-              {event.isDemo ? 'Agenda Simulasi' : 'Kalender 2027 • Terkurasi'}
+              {event.isDemo
+                ? tr(lang, {
+                    id: 'Agenda Simulasi',
+                    en: 'Simulation Agenda',
+                    ja: 'デモ予定',
+                    zh: '模拟日程',
+                    ko: '시뮬레이션 일정',
+                    fr: 'Agenda Simulation',
+                  })
+                : t(lang, 'eventsPeriodCurated')}
             </span>
-            <span className="badge badge-brand">{event.region}</span>
-            <span className="badge badge-neutral">{event.category}</span>
+            <span className="badge badge-brand">{locEvent.region}</span>
+            <span className="badge badge-neutral">
+              {translateEventCategory(lang, event.category)}
+            </span>
             <EventStatusBadge status={status} />
           </div>
           <button
@@ -174,16 +198,32 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
             ) : (
               <Bookmark size={15} aria-hidden="true" />
             )}
-            {saved ? 'Tersimpan' : 'Simpan Event'}
+            {saved
+              ? tr(lang, {
+                  id: 'Event Tersimpan',
+                  en: 'Event Saved',
+                  ja: 'イベント保存済み',
+                  zh: '已收藏活动',
+                  ko: '행사 저장됨',
+                  fr: 'Événement enregistré',
+                })
+              : tr(lang, {
+                  id: 'Simpan Event',
+                  en: 'Save Event',
+                  ja: 'イベントを保存',
+                  zh: '收藏活动',
+                  ko: '행사 저장',
+                  fr: 'Enregistrer l’événement',
+                })}
           </button>
         </div>
 
         <h2 id="event-modal-title" style={{ margin: 0 }}>
-          {event.title}
+          {locEvent.title}
         </h2>
 
         <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.96rem' }}>
-          {event.description}
+          {locEvent.description}
         </p>
 
         <div className="grid grid-2" style={{ gap: '0.75rem' }}>
@@ -197,11 +237,11 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700 }}>
               <Calendar size={15} color="var(--brand-primary)" aria-hidden="true" />
-              Waktu Pelaksanaan
+              {t(lang, 'homeScheduleLabel')}
             </div>
             <div style={{ fontSize: '0.88rem' }}>
               {event.event_date}
-              {event.end_date ? ` s.d. ${event.end_date}` : ''} ({event.startTime}–{event.endTime})
+              {event.end_date ? ` — ${event.end_date}` : ''} ({event.startTime}–{event.endTime})
             </div>
           </div>
 
@@ -215,10 +255,10 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700 }}>
               <MapPin size={15} color="var(--brand-primary)" aria-hidden="true" />
-              Lokasi & Kawasan
+              {t(lang, 'homeLocationLabel')} &amp; {t(lang, 'homeTourismAreaLabel')}
             </div>
             <div style={{ fontSize: '0.88rem' }}>
-              {event.location} • {event.province}
+              {locEvent.location} • {locEvent.province}
             </div>
             <Link
               to={`/destinasi/${event.destinationSlug}`}
@@ -233,7 +273,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
               }}
             >
               <Compass size={14} aria-hidden="true" />
-              {event.destination}
+              {locEvent.destination}
             </Link>
           </div>
 
@@ -247,9 +287,9 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700 }}>
               <UserCheck size={15} color="var(--brand-primary)" aria-hidden="true" />
-              Penyelenggara
+              {t(lang, 'eventsOrganizerLabel')}
             </div>
-            <div style={{ fontSize: '0.88rem' }}>{event.organizer}</div>
+            <div style={{ fontSize: '0.88rem' }}>{locEvent.organizer}</div>
           </div>
 
           <div
@@ -262,9 +302,9 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700 }}>
               <Ticket size={15} color="var(--brand-primary)" aria-hidden="true" />
-              Tiket & Akses
+              {t(lang, 'eventsTicketLabel')}
             </div>
-            <div style={{ fontSize: '0.88rem' }}>{event.ticketInformation}</div>
+            <div style={{ fontSize: '0.88rem' }}>{locEvent.ticketInformation}</div>
           </div>
         </div>
 
@@ -277,8 +317,8 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
             color: 'var(--text-secondary)',
           }}
         >
-          <strong>Referensi:</strong> {event.source} (ID <code>{event.id}</code> • diperbarui{' '}
-          {event.lastUpdated})
+          <strong>{t(lang, 'detailSourcesLabel')}</strong> {locEvent.source} (ID{' '}
+          <code>{event.id}</code> • {event.lastUpdated})
         </div>
 
         {status !== 'Selesai' && status !== 'Dibatalkan' && (
@@ -292,12 +332,12 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700 }}>
               <Bell size={15} color="var(--brand-primary)" aria-hidden="true" />
-              Pengingat Lokal Event
+              {t(lang, 'eventsReminderTitle')}
             </div>
             {existingReminder ? (
               <div className="row-between" style={{ flexWrap: 'wrap', gap: '0.5rem' }}>
                 <span className="badge badge-success">
-                  Pengingat aktif ({LEAD_TIME_LABELS[existingReminder.leadTime]})
+                  {translateLeadTime(lang, existingReminder.leadTime)}
                 </span>
                 <button
                   type="button"
@@ -305,7 +345,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
                   onClick={() => removeLocalReminder(event.id)}
                 >
                   <BellOff size={14} aria-hidden="true" />
-                  Batalkan
+                  {t(lang, 'eventsCancelBtn')}
                 </button>
               </div>
             ) : (
@@ -313,21 +353,23 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
                 <select
                   className="select"
                   style={{ maxWidth: 210 }}
-                  aria-label="Waktu pengingat event"
+                  aria-label={t(lang, 'eventsReminderTitle')}
                   value={leadTime}
                   onChange={(e) => setLeadTime(e.target.value as LocalReminder['leadTime'])}
                 >
-                  <option value="1_hour">1 jam sebelumnya</option>
-                  <option value="1_day">1 hari sebelumnya</option>
-                  <option value="3_days">3 hari sebelumnya</option>
+                  <option value="1_hour">{translateLeadTime(lang, '1_hour')}</option>
+                  <option value="1_day">{translateLeadTime(lang, '1_day')}</option>
+                  <option value="3_days">{translateLeadTime(lang, '3_days')}</option>
                 </select>
                 <button
                   type="button"
                   className="btn btn-primary btn-sm"
-                  onClick={() => addLocalReminder(event.id, event.title, event.event_date, leadTime)}
+                  onClick={() =>
+                    addLocalReminder(event.id, locEvent.title, event.event_date, leadTime)
+                  }
                 >
                   <Bell size={14} aria-hidden="true" />
-                  Pasang Pengingat
+                  {t(lang, 'eventsSetReminderBtn')}
                 </button>
               </div>
             )}
@@ -343,13 +385,13 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({ event, onClo
                 rel="noreferrer"
                 className="btn btn-secondary btn-sm"
               >
-                Portal Resmi
+                {t(lang, 'eventsOfficialPortalBtn')}
                 <ExternalLink size={13} aria-hidden="true" />
               </a>
             )}
           </div>
           <Link to={`/events/${event.id}`} onClick={onClose} className="btn btn-primary btn-sm">
-            Buka Halaman Penuh
+            {t(lang, 'eventsOpenFullBtn')}
           </Link>
         </div>
       </div>

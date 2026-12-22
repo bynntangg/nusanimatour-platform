@@ -1,7 +1,7 @@
-import React, { useId } from 'react';
+import React from 'react';
 
 /**
- * Subtle decorative archipelago contour lines & compass rose behind the Hero banner
+ * Subtle decorative archipelago contour lines behind Hero banner (Flat Retro)
  */
 export const HeroArchipelagoBackdrop: React.FC = () => (
   <svg
@@ -10,34 +10,25 @@ export const HeroArchipelagoBackdrop: React.FC = () => (
     preserveAspectRatio="xMidYMid slice"
     aria-hidden="true"
   >
-    <defs>
-      <radialGradient id="hero-sun-glow" cx="76%" cy="22%" r="48%">
-        <stop offset="0%" stopColor="#C7A45B" stopOpacity="0.34" />
-        <stop offset="60%" stopColor="#26735a" stopOpacity="0.12" />
-        <stop offset="100%" stopColor="#0d3628" stopOpacity="0" />
-      </radialGradient>
-    </defs>
-
-    <rect width="1200" height="480" fill="url(#hero-sun-glow)" />
+    <rect width="1200" height="480" fill="#16120F" />
 
     {/* Longitude & Latitude Compass Arcs */}
-    <g stroke="#F7F3E9" strokeOpacity="0.1" fill="none">
+    <g stroke="#FFFBF2" strokeOpacity="0.16" fill="none">
       <circle cx="910" cy="120" r="185" strokeDasharray="6 8" strokeWidth="1.2" />
       <circle cx="910" cy="120" r="275" strokeDasharray="3 10" strokeWidth="1" />
       <path d="M-40 340 Q320 260 680 345 T1260 300" strokeWidth="1.4" />
       <path d="M-40 385 Q360 305 720 390 T1260 345" strokeWidth="1" />
     </g>
 
-    {/* Subtle Distant Archipelago Mountains */}
     <path
       d="M0 430 Q140 355 290 410 T610 385 T940 365 T1200 410 L1200 480 L0 480 Z"
-      fill="#08241b"
-      opacity="0.45"
+      fill="#17A67C"
+      opacity="0.35"
     />
     <path
       d="M0 450 Q210 395 450 435 T920 405 T1200 440 L1200 480 L0 480 Z"
-      fill="#051a13"
-      opacity="0.55"
+      fill="#2B45C8"
+      opacity="0.45"
     />
   </svg>
 );
@@ -48,34 +39,20 @@ export const HeroArchipelagoBackdrop: React.FC = () => (
 export const HeroNusantaraShowcase: React.FC = () => (
   <div className="hero-showcase-strip" aria-hidden="true">
     <svg viewBox="0 0 460 155" className="hero-showcase-svg">
-      <defs>
-        <linearGradient id="hs-sky" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#1b5e4a" />
-          <stop offset="55%" stopColor="#2a7b60" />
-          <stop offset="100%" stopColor="#c7a45b" stopOpacity="0.88" />
-        </linearGradient>
-        <linearGradient id="hs-sea" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#0f5c63" />
-          <stop offset="100%" stopColor="#082f35" />
-        </linearGradient>
-      </defs>
+      <rect width="460" height="155" rx="12" fill="#2B45C8" />
 
-      <rect width="460" height="155" rx="12" fill="url(#hs-sky)" />
-
-      {/* Warm Nusantara Golden Sun */}
-      <circle cx="348" cy="48" r="32" fill="#fde68a" opacity="0.28" />
-      <circle cx="348" cy="48" r="20" fill="#fde68a" opacity="0.82" />
+      {/* Warm Nusantara Retro Sun */}
+      <circle cx="348" cy="48" r="24" fill="#FFC93C" stroke="#16120F" strokeWidth="2.5" />
 
       {/* Distant Volcano Silhouettes (Bromo / Rinjani) */}
       <path
         d="M120 112 L188 48 L224 72 L262 34 L318 112 Z"
-        fill="#133d31"
-        opacity="0.88"
+        fill="#16120F"
       />
-      <ellipse cx="262" cy="36" rx="14" ry="4" fill="#fbbf24" opacity="0.7" />
+      <ellipse cx="262" cy="36" rx="14" ry="4" fill="#F6633F" />
 
       {/* Heritage Candi Stupa Silhouette */}
-      <g fill="#0e2c23" transform="translate(345, 58)">
+      <g fill="#2A2420" stroke="#16120F" strokeWidth="1.5" transform="translate(345, 58)">
         <rect x="6" y="42" width="76" height="12" rx="2" />
         <rect x="16" y="31" width="56" height="12" rx="2" />
         <rect x="26" y="21" width="36" height="11" rx="2" />
@@ -85,7 +62,7 @@ export const HeroNusantaraShowcase: React.FC = () => (
       </g>
 
       {/* Foreground Ocean Lagoon */}
-      <rect y="106" width="460" height="49" fill="url(#hs-sea)" />
+      <rect y="106" width="460" height="49" fill="#17A67C" stroke="#16120F" strokeWidth="2" />
 
       {/* Raja Ampat Emerald Karst Islets */}
       <path
@@ -144,29 +121,23 @@ export const PillarIllustration: React.FC<{
   if (variant === 'globe') {
     return (
       <svg viewBox="0 0 360 130" className="pillar-art-svg" aria-hidden="true">
-        <defs>
-          <linearGradient id="p-globe-bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#F7F7F5" />
-            <stop offset="100%" stopColor="#EFEFE9" />
-          </linearGradient>
-        </defs>
-        <rect width="360" height="130" fill="url(#p-globe-bg)" />
-        <circle cx="180" cy="76" r="56" fill="#202020" />
-        <circle cx="180" cy="76" r="56" fill="none" stroke="#FFC928" strokeWidth="2.5" strokeDasharray="6 5" />
-        <path d="M138 64 L158 78 L153 84 L134 72 Z" fill="#FFC928" opacity="0.85" />
-        <path d="M162 84 L190 88 L188 94 L160 90 Z" fill="#FFD95A" />
-        <path d="M168 58 L192 54 L194 74 L172 74 Z" fill="#FFC928" opacity="0.85" />
-        <path d="M202 64 L216 62 L212 82 L200 78 Z" fill="#FFD95A" />
-        <path d="M218 68 L234 74 L232 90 L216 84 Z" fill="#FFC928" opacity="0.85" />
+        <rect width="360" height="130" fill="#FDF6E7" />
+        <circle cx="180" cy="76" r="56" fill="#2B45C8" stroke="#16120F" strokeWidth="3" />
+        <circle cx="180" cy="76" r="56" fill="none" stroke="#FFC93C" strokeWidth="2.5" strokeDasharray="6 5" />
+        <path d="M138 64 L158 78 L153 84 L134 72 Z" fill="#FFC93C" />
+        <path d="M162 84 L190 88 L188 94 L160 90 Z" fill="#17A67C" />
+        <path d="M168 58 L192 54 L194 74 L172 74 Z" fill="#FFC93C" />
+        <path d="M202 64 L216 62 L212 82 L200 78 Z" fill="#17A67C" />
+        <path d="M218 68 L234 74 L232 90 L216 84 Z" fill="#F6633F" />
         <g transform="translate(95, 34)">
-          <rect width="74" height="22" rx="11" fill="#202020" />
-          <circle cx="12" cy="11" r="4" fill="#FFC928" />
-          <rect x="22" y="8" width="40" height="6" rx="3" fill="#F7F7F5" />
+          <rect width="74" height="22" rx="11" fill="#16120F" />
+          <circle cx="12" cy="11" r="4" fill="#FFC93C" />
+          <rect x="22" y="8" width="40" height="6" rx="3" fill="#FFFBF2" />
         </g>
         <g transform="translate(215, 22)">
-          <rect width="78" height="22" rx="11" fill="#FFFFFF" stroke="#202020" strokeWidth="1.5" />
-          <circle cx="12" cy="11" r="4" fill="#FFC928" />
-          <rect x="22" y="8" width="44" height="6" rx="3" fill="#202020" />
+          <rect width="78" height="22" rx="11" fill="#FFFBF2" stroke="#16120F" strokeWidth="2" />
+          <circle cx="12" cy="11" r="4" fill="#F6633F" />
+          <rect x="22" y="8" width="44" height="6" rx="3" fill="#16120F" />
         </g>
       </svg>
     );
@@ -175,30 +146,22 @@ export const PillarIllustration: React.FC<{
   if (variant === 'qr') {
     return (
       <svg viewBox="0 0 360 130" className="pillar-art-svg" aria-hidden="true">
-        <defs>
-          <linearGradient id="p-qr-bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#FFF7DC" />
-            <stop offset="100%" stopColor="#FFE99F" />
-          </linearGradient>
-        </defs>
-        <rect width="360" height="130" fill="url(#p-qr-bg)" />
-        <circle cx="75" cy="115" r="36" fill="#202020" opacity="0.08" />
-        <circle cx="288" cy="115" r="40" fill="#202020" opacity="0.07" />
-        <rect x="136" y="18" width="88" height="94" rx="12" fill="#FFFFFF" stroke="#202020" strokeWidth="2.5" />
-        <g fill="#202020" transform="translate(151, 31)">
-          <rect x="0" y="0" width="20" height="20" rx="3" fill="none" stroke="#202020" strokeWidth="4" />
+        <rect width="360" height="130" fill="#FFC93C" />
+        <rect x="136" y="18" width="88" height="94" rx="12" fill="#FFFBF2" stroke="#16120F" strokeWidth="3" />
+        <g fill="#16120F" transform="translate(151, 31)">
+          <rect x="0" y="0" width="20" height="20" rx="3" fill="none" stroke="#16120F" strokeWidth="4" />
           <rect x="6" y="6" width="8" height="8" />
-          <rect x="38" y="0" width="20" height="20" rx="3" fill="none" stroke="#202020" strokeWidth="4" />
+          <rect x="38" y="0" width="20" height="20" rx="3" fill="none" stroke="#16120F" strokeWidth="4" />
           <rect x="44" y="6" width="8" height="8" />
-          <rect x="0" y="38" width="20" height="20" rx="3" fill="none" stroke="#202020" strokeWidth="4" />
+          <rect x="0" y="38" width="20" height="20" rx="3" fill="none" stroke="#16120F" strokeWidth="4" />
           <rect x="6" y="44" width="8" height="8" />
           <rect x="27" y="14" width="6" height="6" />
-          <rect x="26" y="28" width="10" height="10" fill="#FFC928" />
+          <rect x="26" y="28" width="10" height="10" fill="#F6633F" />
           <rect x="42" y="32" width="12" height="6" />
           <rect x="28" y="46" width="14" height="10" />
           <rect x="48" y="44" width="10" height="14" />
         </g>
-        <line x1="126" y1="65" x2="234" y2="65" stroke="#FFC928" strokeWidth="3" strokeLinecap="round" />
+        <line x1="126" y1="65" x2="234" y2="65" stroke="#F6633F" strokeWidth="3.5" strokeLinecap="round" />
       </svg>
     );
   }
@@ -206,51 +169,39 @@ export const PillarIllustration: React.FC<{
   if (variant === 'video') {
     return (
       <svg viewBox="0 0 360 130" className="pillar-art-svg" aria-hidden="true">
-        <defs>
-          <linearGradient id="p-vid-bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#202020" />
-            <stop offset="100%" stopColor="#2E2E2E" />
-          </linearGradient>
-        </defs>
-        <rect width="360" height="130" fill="url(#p-vid-bg)" />
-        <rect x="70" y="14" width="220" height="102" rx="14" fill="#181818" stroke="#FFC928" strokeWidth="2" />
-        <path d="M70 84 Q120 56 175 78 T290 72 L290 116 L70 116 Z" fill="#2A2A2A" />
-        <circle cx="242" cy="40" r="14" fill="#FFD95A" opacity="0.85" />
-        <circle cx="180" cy="65" r="22" fill="#FFC928" />
-        <polygon points="174,54 193,65 174,76" fill="#202020" />
-        <path d="M36 52 Q48 65 36 78 M324 52 Q312 65 324 78" stroke="#FFD95A" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        <rect width="360" height="130" fill="#16120F" />
+        <rect x="70" y="14" width="220" height="102" rx="14" fill="#2B45C8" stroke="#FFC93C" strokeWidth="2.5" />
+        <path d="M70 84 Q120 56 175 78 T290 72 L290 116 L70 116 Z" fill="#17A67C" />
+        <circle cx="242" cy="40" r="14" fill="#FFC93C" stroke="#16120F" strokeWidth="2" />
+        <circle cx="180" cy="65" r="22" fill="#F6633F" stroke="#16120F" strokeWidth="2.5" />
+        <polygon points="174,54 193,65 174,76" fill="#16120F" />
+        <path d="M36 52 Q48 65 36 78 M324 52 Q312 65 324 78" stroke="#FFC93C" strokeWidth="2.5" fill="none" strokeLinecap="round" />
       </svg>
     );
   }
 
   return (
     <svg viewBox="0 0 360 130" className="pillar-art-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="p-quest-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FFF9E6" />
-          <stop offset="100%" stopColor="#F5F3EC" />
-        </linearGradient>
-      </defs>
-      <rect width="360" height="130" fill="url(#p-quest-bg)" />
+      <rect width="360" height="130" fill="#FFFBF2" />
       <path
         d="M52 88 Q125 32 180 68 T310 46"
         fill="none"
-        stroke="#202020"
+        stroke="#16120F"
         strokeWidth="2.8"
         strokeDasharray="6 6"
       />
-      <circle cx="52" cy="88" r="8" fill="#202020" />
-      <circle cx="310" cy="46" r="8" fill="#FFC928" stroke="#202020" strokeWidth="2" />
+      <circle cx="52" cy="88" r="8" fill="#17A67C" stroke="#16120F" strokeWidth="2.2" />
+      <circle cx="310" cy="46" r="8" fill="#F6633F" stroke="#16120F" strokeWidth="2.2" />
       <g transform="translate(148, 28)">
         <path
           d="M32 0 L62 12 V38 C62 56 32 72 32 72 C32 72 2 56 2 38 V12 Z"
-          fill="#202020"
-          stroke="#FFC928"
+          fill="#16120F"
+          stroke="#FFC93C"
           strokeWidth="3"
         />
         <polygon
           points="32,16 37,27 49,28 40,36 42,48 32,42 22,48 24,36 15,28 27,27"
-          fill="#FFC928"
+          fill="#FFC93C"
         />
       </g>
     </svg>
@@ -258,41 +209,27 @@ export const PillarIllustration: React.FC<{
 };
 
 /**
- * Illustrated Cultural Header Art for Event Cards (Landing, Events & Event Detail)
+ * Illustrated Cultural Header Art for Event Cards (Flat Retro)
  */
 export const EventVisualBanner: React.FC<{
   category: string;
   index: number;
   regionLabel?: string;
 }> = ({ category, index, regionLabel }) => {
-  const uid = useId();
-  const gradId = `ev-grad-${uid.replace(/:/g, '')}`;
   const lower = category.toLowerCase();
   const isNatureOrSport =
     lower.includes('alam') || lower.includes('olahraga') || lower.includes('bahari');
   const isMarketOrFood = lower.includes('kuliner') || lower.includes('pameran');
 
-  const palettes = [
-    ['#174C3C', '#2b7a62'],
-    ['#0f4f5c', '#1e6e7d'],
-    ['#583112', '#b45309'],
-    ['#1d4f49', '#0d9488'],
-  ];
-  const [skyStart, skyEnd] = palettes[index % palettes.length];
+  const palettes = ['#16120F', '#2B45C8', '#0C5E44', '#2A2420'];
+  const bg = palettes[index % palettes.length];
 
   return (
     <svg viewBox="0 0 360 110" className="event-art-svg" aria-hidden="true">
-      <defs>
-        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={skyStart} />
-          <stop offset="100%" stopColor={skyEnd} />
-        </linearGradient>
-      </defs>
-      <rect width="360" height="110" fill={`url(#${gradId})`} />
+      <rect width="360" height="110" fill={bg} />
 
       {/* Warm Moon / Sun Backdrop */}
-      <circle cx="292" cy="40" r="24" fill="#fde68a" opacity="0.22" />
-      <circle cx="292" cy="40" r="14" fill="#fde68a" opacity="0.72" />
+      <circle cx="292" cy="40" r="16" fill="#FFC93C" stroke="#16120F" strokeWidth="2" />
 
       {isNatureOrSport ? (
         <>

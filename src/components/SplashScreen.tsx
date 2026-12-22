@@ -1,85 +1,154 @@
 import React, { useEffect, useState } from 'react';
+import { PixelFaunaIcon } from './PixelFauna';
+import { useOptionalApp } from '../context/AppContext';
+import { t } from '../services/i18n';
 
 interface SplashScreenProps {
   onComplete: () => void;
   durationMs?: number;
 }
 
-const LOADING_MESSAGES = [
-  'Memuat ikon & tema Nusantara...',
-  'Menyiapkan 30 destinasi 6 wilayah...',
-  'Menghubungkan Peta 3D & Kuis 10 Soal...',
-  'Siap menjelajahi pesona Indonesia!',
-];
-
 export const SplashScreen: React.FC<SplashScreenProps> = ({
   onComplete,
-  durationMs = 1400,
+  durationMs = 1750,
 }) => {
-  const [progress, setProgress] = useState(12);
+  const app = useOptionalApp();
+  const lang = app?.state.user.preferences.language ?? 'id';
   const [closing, setClosing] = useState(false);
 
   useEffect(() => {
-    const start = Date.now();
-    const interval = window.setInterval(() => {
-      const elapsed = Date.now() - start;
-      const pct = Math.min(100, Math.round(12 + (elapsed / durationMs) * 88));
-      setProgress(pct);
-      if (elapsed >= durationMs) {
-        window.clearInterval(interval);
-        setClosing(true);
-        window.setTimeout(() => {
-          onComplete();
-        }, 260);
-      }
-    }, 60);
+    const closeTimer = window.setTimeout(() => {
+      setClosing(true);
+    }, durationMs);
 
-    return () => window.clearInterval(interval);
+    const completeTimer = window.setTimeout(() => {
+      onComplete();
+    }, durationMs + 240);
+
+    return () => {
+      window.clearTimeout(closeTimer);
+      window.clearTimeout(completeTimer);
+    };
   }, [durationMs, onComplete]);
-
-  const msgIdx = Math.min(
-    LOADING_MESSAGES.length - 1,
-    Math.floor((progress / 100) * (LOADING_MESSAGES.length - 0.01)),
-  );
 
   return (
     <div
       className={`splash-loading-overlay ${closing ? 'is-closing' : ''}`}
       role="status"
       aria-live="polite"
-      aria-label="Memuat aplikasi NUSANIMATOUR"
+      aria-label={t(lang, 'splashAria')}
     >
-      <div className="splash-bg-rings" aria-hidden="true" />
+      <div className="splash-logo-stage">
+        <span className="splash-corner splash-corner-tl" aria-hidden="true" />
+        <span className="splash-corner splash-corner-tr" aria-hidden="true" />
+        <span className="splash-corner splash-corner-bl" aria-hidden="true" />
+        <span className="splash-corner splash-corner-br" aria-hidden="true" />
 
-      <div className="splash-loading-center">
-        <div className="splash-emblem-wrap" aria-hidden="true">
-          <div className="splash-emblem-pulse" />
-          <div className="splash-emblem-core">
-            <img src="/logo.png" alt="Logo NUSANIMATOUR" width={92} height={92} className="splash-logo-img" />
-          </div>
-        </div>
-
-        <div className="splash-loading-brand">
-          <h1 className="splash-loading-title">NUSANIMATOUR</h1>
-          <p className="splash-loading-tagline">Pindai Cerita, Jelajahi Pesona</p>
-        </div>
-
-        <div className="splash-loading-meter">
-          <div className="splash-loading-track">
-            <div
-              className="splash-loading-fill"
-              style={{ width: `${progress}%` }}
+        <div className="splash-crest-wrap" aria-hidden="true">
+          <svg
+            className="splash-crest-ring"
+            viewBox="0 0 180 180"
+            width="180"
+            height="180"
+            fill="none"
+          >
+            <circle
+              cx="90"
+              cy="90"
+              r="84"
+              stroke="#16120F"
+              strokeWidth="2.5"
+              strokeDasharray="10 6"
             />
+            <circle
+              cx="90"
+              cy="90"
+              r="75"
+              stroke="#FFC93C"
+              strokeWidth="3"
+              strokeDasharray="36 12"
+            />
+            <rect
+              x="86"
+              y="1"
+              width="8"
+              height="8"
+              rx="1"
+              fill="#F6633F"
+              stroke="#16120F"
+              strokeWidth="1.8"
+            />
+            <rect
+              x="86"
+              y="171"
+              width="8"
+              height="8"
+              rx="1"
+              fill="#FFC93C"
+              stroke="#16120F"
+              strokeWidth="1.8"
+            />
+            <rect
+              x="1"
+              y="86"
+              width="8"
+              height="8"
+              rx="1"
+              fill="#FFC93C"
+              stroke="#16120F"
+              strokeWidth="1.8"
+            />
+            <rect
+              x="171"
+              y="86"
+              width="8"
+              height="8"
+              rx="1"
+              fill="#F6633F"
+              stroke="#16120F"
+              strokeWidth="1.8"
+            />
+          </svg>
+
+          <div className="splash-crest-medallion">
+            <img
+              src="/logo.png"
+              alt="Logo NUSANIMATOUR"
+              width={118}
+              height={118}
+              className="splash-logo-img"
+            />
+            <span className="splash-logo-sheen" />
           </div>
-          <div className="splash-loading-meta">
-            <span>{LOADING_MESSAGES[msgIdx]}</span>
-            <strong>{progress}%</strong>
+
+          <span className="splash-fauna-badge is-left">
+            <PixelFaunaIcon species="cenderawasih" size={24} />
+          </span>
+          <span className="splash-fauna-badge is-right">
+            <PixelFaunaIcon species="komodo" size={24} />
+          </span>
+        </div>
+
+        <div className="splash-wordmark-block">
+          <div className="splash-kicker-row" aria-hidden="true">
+            <span className="splash-kicker-line" />
+            <span className="splash-kicker-text">ESTD • 2025</span>
+            <span className="splash-kicker-line" />
           </div>
+
+          <h1 className="splash-logo-title">NUSANIMATOUR</h1>
+
+          <div className="splash-ribbon-rule" aria-hidden="true">
+            <span className="splash-ribbon-gold" />
+            <span className="splash-ribbon-coral" />
+          </div>
+
+          <p className="splash-logo-tagline">{t(lang, 'splashTagline')}</p>
         </div>
       </div>
 
-      <div className="splash-loading-bottom">
-        <span>30 Destinasi • 6 Wilayah Kepulauan Indonesia</span>
+      <div className="splash-logo-footer" aria-hidden="true">
+        {t(lang, 'splashFooter')}
       </div>
     </div>
   );

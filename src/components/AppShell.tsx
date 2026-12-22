@@ -1,26 +1,30 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Accessibility,
+  ArrowUp,
   Calendar,
   ChevronLeft,
   Compass,
   Globe,
   HelpCircle,
   Home,
+  Languages,
   Menu,
   QrCode,
+  Subtitles,
   Trophy,
   User,
   X,
-  Zap,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { QUESTS } from '../services/dataService';
-import { t } from '../services/i18n';
+import { getLanguageOption, LANGUAGE_OPTIONS, t, tr } from '../services/i18n';
+import { localizeBadge, localizeLevelInfo } from '../services/contentI18n';
+import type { LanguageCode } from '../types/models';
 import { BadgeIcon } from './BadgeIcon';
 import { NusaMascot } from './NusaMascot';
-import { QuickActionSheet } from './SaasDashboardWidgets';
+import { LanguageSwitcherModal } from './LanguageSwitcherModal';
 import { ExplorerCharacterArtwork, resolveExplorerCharacter } from './ExplorerCharacter';
 import { stopNarration } from '../services/narrationService';
 
@@ -34,56 +38,112 @@ function getPageRouteKey(pathname: string): string {
   return 'default';
 }
 
-function getHeaderMeta(pathname: string): { title: string; subtitle: string; isSubPage: boolean } {
+function getHeaderMeta(
+  pathname: string,
+  lang: LanguageCode,
+): { title: string; subtitle: string; isSubPage: boolean } {
   if (pathname === '/') {
-    return { title: 'Beranda', subtitle: 'Pindai Cerita, Jelajahi Pesona', isSubPage: false };
+    return {
+      title: t(lang, 'hdrHomeTitle'),
+      subtitle: t(lang, 'brandTagline'),
+      isSubPage: false,
+    };
   }
   if (pathname.startsWith('/explore')) {
-    return { title: 'Explore Globe', subtitle: '30 Destinasi dalam Peta 3D', isSubPage: false };
+    return {
+      title: t(lang, 'hdrExploreTitle'),
+      subtitle: t(lang, 'hdrExploreSub'),
+      isSubPage: false,
+    };
   }
   if (pathname === '/destinasi') {
-    return { title: 'Destinasi', subtitle: 'Katalog 6 Wilayah Kepulauan', isSubPage: false };
+    return {
+      title: t(lang, 'hdrDestTitle'),
+      subtitle: t(lang, 'hdrDestSub'),
+      isSubPage: false,
+    };
   }
   if (pathname.startsWith('/destinasi/')) {
-    return { title: 'Detail Destinasi', subtitle: 'Animasi Edukasi & Kuis QR', isSubPage: true };
+    return {
+      title: t(lang, 'hdrDetailTitle'),
+      subtitle: t(lang, 'hdrDetailSub'),
+      isSubPage: true,
+    };
   }
   if (pathname.startsWith('/quest') || pathname.startsWith('/misi')) {
-    return { title: 'Quest & Medali', subtitle: 'Tantangan Kuis & Peringkat', isSubPage: false };
+    return {
+      title: t(lang, 'hdrQuestTitle'),
+      subtitle: t(lang, 'hdrQuestSub'),
+      isSubPage: false,
+    };
   }
   if (pathname === '/events' || pathname === '/event') {
-    return { title: 'Events', subtitle: 'Kalender Budaya Nusantara', isSubPage: false };
+    return {
+      title: t(lang, 'hdrEventsTitle'),
+      subtitle: t(lang, 'hdrEventsSub'),
+      isSubPage: false,
+    };
   }
   if (pathname.startsWith('/events/')) {
-    return { title: 'Detail Event', subtitle: 'Jadwal & Informasi Agenda', isSubPage: true };
+    return {
+      title: t(lang, 'hdrEventDetailTitle'),
+      subtitle: t(lang, 'hdrEventDetailSub'),
+      isSubPage: true,
+    };
   }
   if (pathname.startsWith('/qr') || pathname.startsWith('/scan')) {
-    return { title: 'QR Code', subtitle: 'Pemindai & Katalog QR Lokasi', isSubPage: true };
+    return {
+      title: t(lang, 'hdrQrTitle'),
+      subtitle: t(lang, 'hdrQrSub'),
+      isSubPage: true,
+    };
   }
   if (pathname.startsWith('/profile') || pathname.startsWith('/profil')) {
-    return { title: 'Profile', subtitle: 'Paspor & Karakter Penjelajah', isSubPage: false };
+    return {
+      title: t(lang, 'hdrProfileTitle'),
+      subtitle: t(lang, 'hdrProfileSub'),
+      isSubPage: false,
+    };
   }
   if (pathname.startsWith('/pengaturan')) {
-    return { title: 'Pengaturan', subtitle: 'Bahasa & Aksesibilitas', isSubPage: true };
+    return {
+      title: t(lang, 'hdrSettingsTitle'),
+      subtitle: t(lang, 'hdrSettingsSub'),
+      isSubPage: true,
+    };
   }
   if (pathname.startsWith('/bantuan')) {
-    return { title: 'Bantuan & FAQ', subtitle: 'Panduan Level & Platform', isSubPage: true };
+    return {
+      title: t(lang, 'hdrHelpTitle'),
+      subtitle: t(lang, 'hdrHelpSub'),
+      isSubPage: true,
+    };
   }
-  return { title: 'NUSANIMATOUR', subtitle: 'Pindai Cerita, Jelajahi Pesona', isSubPage: true };
+  return {
+    title: 'NUSANIMATOUR',
+    subtitle: t(lang, 'brandTagline'),
+    isSubPage: true,
+  };
 }
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { state, levelInfo, toasts, dismissToast } = useApp();
+  const { state, levelInfo, toasts, dismissToast, updatePreferences } = useApp();
   const lang = state.user.preferences.language;
+  const activeLangOpt = useMemo(() => getLanguageOption(lang), [lang]);
+  const localizedLevel = useMemo(
+    () => localizeLevelInfo(levelInfo, lang),
+    [levelInfo, lang],
+  );
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [quickActionOpen, setQuickActionOpen] = useState(false);
+  const [langModalOpen, setLangModalOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const scrollViewportRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
   const pageRouteKey = getPageRouteKey(location.pathname);
-  const headerMeta = getHeaderMeta(location.pathname);
+  const headerMeta = getHeaderMeta(location.pathname, lang);
   const activeChar = resolveExplorerCharacter(state.user.avatar);
 
   const completedQuestsCount = Object.values(state.userQuests).filter((uq) =>
@@ -95,7 +155,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   useEffect(() => {
     setMenuOpen(false);
     setMobileDrawerOpen(false);
-    setQuickActionOpen(false);
+    setLangModalOpen(false);
     stopNarration();
     if (scrollViewportRef.current) {
       scrollViewportRef.current.scrollTop = 0;
@@ -113,7 +173,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       if (ev.key === 'Escape') {
         setMenuOpen(false);
         setMobileDrawerOpen(false);
-        setQuickActionOpen(false);
+        setLangModalOpen(false);
       }
     };
     document.addEventListener('mousedown', onOutside);
@@ -124,128 +184,30 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     };
   }, []);
 
+  const handleFooterQuickLanguage = (nextLang: LanguageCode) => {
+    updatePreferences({
+      language: nextLang,
+      subtitleLanguage: nextLang,
+      captionsEnabled: nextLang !== 'id',
+    });
+  };
+
   return (
     <div className="app-shell">
       <a href="#main-content" className="skip-link">
         {t(lang, 'skipToContent')}
       </a>
 
-      {/* Desktop Left Sidebar Navigation (min-width: 1024px) */}
-      <aside className="desktop-sidebar" aria-label="Sidebar Navigasi NUSANIMATOUR">
-        <Link to="/" className="sidebar-brand" aria-label="Beranda NUSANIMATOUR">
-          <img src="/logo.png" alt="Logo NUSANIMATOUR" className="brand-logo" />
-          <div className="brand-text">
-            <span className="brand-name">NUSANIMATOUR</span>
-            <span className="brand-tagline">{t(lang, 'brandTagline')}</span>
-          </div>
-        </Link>
-
-        <div className="sidebar-section-label">Menu Utama</div>
-        <nav className="desktop-nav" aria-label="Navigasi Utama">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-          >
-            <Home size={17} aria-hidden="true" />
-            {t(lang, 'navHome')}
-          </NavLink>
-          <NavLink
-            to="/explore"
-            className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-          >
-            <Globe size={17} aria-hidden="true" />
-            {t(lang, 'navExplore')}
-          </NavLink>
-          <NavLink
-            to="/destinasi"
-            className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-          >
-            <Compass size={17} aria-hidden="true" />
-            {t(lang, 'navDestinations')}
-          </NavLink>
-          <NavLink
-            to="/quest"
-            className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-          >
-            <Trophy size={17} aria-hidden="true" />
-            {t(lang, 'navQuest')}
-          </NavLink>
-          <NavLink
-            to="/events"
-            className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-          >
-            <Calendar size={17} aria-hidden="true" />
-            {t(lang, 'navEvents')}
-          </NavLink>
-          <NavLink
-            to="/qr"
-            className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-          >
-            <QrCode size={17} aria-hidden="true" />
-            {t(lang, 'navQr')}
-          </NavLink>
-          <NavLink
-            to="/profile"
-            className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-          >
-            <User size={17} aria-hidden="true" />
-            {t(lang, 'navProfile')}
-          </NavLink>
-        </nav>
-
-        <div className="sidebar-section-label">Lainnya</div>
-        <div className="desktop-nav">
-          <NavLink
-            to="/pengaturan"
-            className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-          >
-            <Accessibility size={17} aria-hidden="true" />
-            {t(lang, 'navSettings')}
-          </NavLink>
-          <NavLink
-            to="/bantuan"
-            className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-          >
-            <HelpCircle size={17} aria-hidden="true" />
-            {t(lang, 'navHelp')}
-          </NavLink>
-        </div>
-
-        <div className="sidebar-xp-card">
-          <div className="row-between">
-            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#FFD95A' }}>
-              Lv.{levelInfo.level} • {levelInfo.title}
-            </span>
-            <span style={{ fontSize: '0.74rem', fontWeight: 800 }}>
-              {state.user.total_xp} XP
-            </span>
-          </div>
-          <div style={{ fontSize: '0.78rem', color: '#D4D4D4' }}>
-            {completedQuestsCount}/{QUESTS.length} Misi Quest Tuntas
-          </div>
-          <button
-            type="button"
-            className="btn btn-gold sidebar-quick-btn"
-            onClick={() => setQuickActionOpen(true)}
-          >
-            <Zap size={16} aria-hidden="true" />
-            Quick Action
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Content Column (Right on Desktop, Full Column on Mobile/Tablet) */}
       <div className="app-workspace">
         <header className="site-header is-yellow-header">
           <div className="container header-inner">
-            {/* Mobile Left Control: Back on sub-pages or Hamburger Menu on main tabs */}
+            {/* Left Group: Mobile Back/Hamburger (<1024px) & Desktop Website Brand (>=1024px) */}
             <div className="header-left-group">
               {headerMeta.isSubPage ? (
                 <button
                   type="button"
                   className="header-circle-btn mobile-only-header-back"
-                  aria-label="Kembali ke halaman sebelumnya"
+                  aria-label={t(lang, 'menuMobileBack')}
                   onClick={() => navigate(-1)}
                 >
                   <ChevronLeft size={20} aria-hidden="true" />
@@ -255,25 +217,85 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   type="button"
                   className="header-circle-btn mobile-menu-btn"
                   aria-expanded={mobileDrawerOpen}
-                  aria-label="Buka menu navigasi mobile"
+                  aria-label={t(lang, 'menuMobileOpen')}
                   onClick={() => setMobileDrawerOpen(true)}
                 >
                   <Menu size={19} aria-hidden="true" />
                 </button>
               )}
 
-              {/* Desktop Top Header Context Title */}
-              <div className="desktop-header-context">
-                <div>
-                  <div style={{ fontWeight: 800, fontSize: '1.05rem', lineHeight: 1.15 }}>
-                    {headerMeta.title}
-                  </div>
-                  <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                    {headerMeta.subtitle}
-                  </div>
+              <Link to="/" className="header-brand-desktop" aria-label="NUSANIMATOUR">
+                <img src="/logo.png" alt="Logo NUSANIMATOUR" className="header-brand-logo" />
+                <div className="header-brand-text">
+                  <span className="header-brand-name">NUSANIMATOUR</span>
+                  <span className="header-brand-tagline">{t(lang, 'brandTagline')}</span>
                 </div>
-              </div>
+              </Link>
             </div>
+
+            {/* Desktop Top Website Navbar (min-width: 1024px) */}
+            <nav
+              className="desktop-top-nav"
+              aria-label={tr(lang, {
+                id: 'Navigasi Utama',
+                en: 'Primary Navigation',
+                ja: 'メインナビゲーション',
+                zh: '主导航栏',
+                ko: '주요 탐색 메뉴',
+                fr: 'Navigation principale',
+              })}
+            >
+              <NavLink
+                to="/"
+                end
+                className={({ isActive }) => `top-nav-link ${isActive ? 'active' : ''}`}
+              >
+                <Home size={15} aria-hidden="true" />
+                <span>{t(lang, 'navHome')}</span>
+              </NavLink>
+              <NavLink
+                to="/explore"
+                className={({ isActive }) => `top-nav-link ${isActive ? 'active' : ''}`}
+              >
+                <Globe size={15} aria-hidden="true" />
+                <span>{t(lang, 'navExplore')}</span>
+              </NavLink>
+              <NavLink
+                to="/destinasi"
+                className={({ isActive }) => `top-nav-link ${isActive ? 'active' : ''}`}
+              >
+                <Compass size={15} aria-hidden="true" />
+                <span>{t(lang, 'navDestinations')}</span>
+              </NavLink>
+              <NavLink
+                to="/quest"
+                className={({ isActive }) => `top-nav-link ${isActive ? 'active' : ''}`}
+              >
+                <Trophy size={15} aria-hidden="true" />
+                <span>{t(lang, 'navQuest')}</span>
+              </NavLink>
+              <NavLink
+                to="/events"
+                className={({ isActive }) => `top-nav-link ${isActive ? 'active' : ''}`}
+              >
+                <Calendar size={15} aria-hidden="true" />
+                <span>{t(lang, 'navEvents')}</span>
+              </NavLink>
+              <NavLink
+                to="/qr"
+                className={({ isActive }) => `top-nav-link ${isActive ? 'active' : ''}`}
+              >
+                <QrCode size={15} aria-hidden="true" />
+                <span>{t(lang, 'navQr')}</span>
+              </NavLink>
+              <NavLink
+                to="/profile"
+                className={({ isActive }) => `top-nav-link ${isActive ? 'active' : ''}`}
+              >
+                <User size={15} aria-hidden="true" />
+                <span>{t(lang, 'navProfile')}</span>
+              </NavLink>
+            </nav>
 
             {/* Mobile Centered Page Title */}
             <div className="mobile-header-title-wrap">
@@ -288,8 +310,21 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <span className="mobile-header-title">{headerMeta.title}</span>
             </div>
 
-            {/* Right Actions: QR shortcut (tablet/desktop), Explorer Avatar with Notification Dot */}
+            {/* Right Actions: Language Switcher (replaces Quick Action), QR shortcut (tablet), Explorer Avatar */}
             <div className="header-actions">
+              <button
+                type="button"
+                className="header-lang-btn"
+                aria-label={`${t(lang, 'changeLangAria')} (${activeLangOpt.nativeName})`}
+                aria-expanded={langModalOpen}
+                title={`${t(lang, 'changeLangAria')} • ${activeLangOpt.nativeName}`}
+                onClick={() => setLangModalOpen(true)}
+              >
+                <Languages size={16} aria-hidden="true" />
+                <span className="header-lang-code">{activeLangOpt.shortCode}</span>
+                <span className="header-lang-name">{activeLangOpt.nativeName}</span>
+              </button>
+
               <Link
                 to="/qr"
                 className="icon-btn header-qr-tablet-up"
@@ -306,14 +341,17 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   className="header-avatar-btn"
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
-                  aria-label="Menu Explorer, Pengaturan, dan Bantuan"
+                  aria-label={tr(lang, { id: 'Menu Navigasi Lengkap', en: 'Full Navigation Menu', ja: 'フルナビゲーション', zh: '完整导航菜单', ko: '전체 탐색 메뉴', fr: 'Menu de Navigation Complet' })}
                   onClick={() => setMenuOpen((v) => !v)}
                 >
                   <span className="header-avatar-circle" aria-hidden="true">
-                    <ExplorerCharacterArtwork characterId={activeChar.id} className="header-avatar-svg" />
+                    <ExplorerCharacterArtwork
+                      characterId={activeChar.id}
+                      className="header-avatar-svg"
+                    />
                   </span>
                   <span className="desktop-only-label" style={{ paddingRight: '0.45rem' }}>
-                    Lv.{levelInfo.level} • {state.user.total_xp} XP
+                    Lv.{localizedLevel.level} • {state.user.total_xp} XP
                   </span>
                   {hasNotifications && (
                     <span className="header-notif-dot" aria-hidden="true" />
@@ -321,28 +359,32 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 </button>
 
                 {menuOpen && (
-                  <div className="profile-dropdown" role="menu" aria-label="Menu Explorer">
+                  <div
+                    className="profile-dropdown"
+                    role="menu"
+                    aria-label={tr(lang, { id: 'Menu Navigasi Lengkap', en: 'Full Navigation Menu', ja: 'フルナビゲーション', zh: '完整导航菜单', ko: '전체 탐색 메뉴', fr: 'Menu de Navigation Complet' })}
+                  >
                     <div className="dropdown-header">
                       <div style={{ fontWeight: 800 }}>{state.user.name}</div>
                       <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                        Lv.{levelInfo.level} • {levelInfo.title} ({state.user.total_xp} XP)
+                        Lv.{localizedLevel.level} • {localizedLevel.title} ({state.user.total_xp} XP)
                       </div>
                     </div>
                     <Link to="/profile" className="dropdown-item" role="menuitem">
                       <User size={16} aria-hidden="true" />
-                      {t(lang, 'navProfile')} Explorer
+                      {t(lang, 'navProfile')} {tr(lang, { id: 'Penjelajah', en: 'Explorer', ja: 'エクスプローラー', zh: '探索者', ko: '탐험가', fr: 'Explorateur' })}
                     </Link>
                     <Link to="/qr" className="dropdown-item" role="menuitem">
                       <QrCode size={16} aria-hidden="true" />
-                      Pusat QR Code &amp; Pindai
+                      {t(lang, 'qrHubCta')}
                     </Link>
                     <Link to="/pengaturan" className="dropdown-item" role="menuitem">
                       <Accessibility size={16} aria-hidden="true" />
-                      {t(lang, 'navSettings')} &amp; Aksesibilitas
+                      {t(lang, 'navSettings')} &amp; {t(lang, 'accessibilityQuick')}
                     </Link>
                     <Link to="/bantuan" className="dropdown-item" role="menuitem">
                       <HelpCircle size={16} aria-hidden="true" />
-                      {t(lang, 'navHelp')} &amp; Panduan
+                      {t(lang, 'navHelp')}
                     </Link>
                   </div>
                 )}
@@ -361,17 +403,110 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             {children}
           </main>
 
+          {/* Upgraded Attractive Multi-Column Desktop Atlas Footer (Hidden on Mobile <1024px) */}
           <footer className="site-footer">
-            <div className="container footer-inner">
-              <p style={{ margin: 0 }}>{t(lang, 'footerNote')}</p>
-              <div className="footer-links">
-                <Link to="/explore">{t(lang, 'navExplore')}</Link>
-                <Link to="/destinasi">{t(lang, 'navDestinations')}</Link>
-                <Link to="/qr">{t(lang, 'navQr')}</Link>
-                <Link to="/quest">{t(lang, 'navQuest')}</Link>
-                <Link to="/events">{t(lang, 'navEvents')}</Link>
-                <Link to="/pengaturan">{t(lang, 'accessibilityQuick')}</Link>
-                <Link to="/bantuan">{t(lang, 'navHelp')}</Link>
+            <div className="container footer-atlas-shell">
+              <div className="footer-atlas-grid">
+                {/* Brand & Stats */}
+                <div className="footer-brand-col">
+                  <div className="footer-brand-head">
+                    <img
+                      src="/logo.png"
+                      alt="Logo NUSANIMATOUR"
+                      className="footer-brand-logo"
+                    />
+                    <div>
+                      <span className="footer-atlas-badge">{t(lang, 'footerBadge')}</span>
+                      <div className="footer-brand-title">NUSANIMATOUR</div>
+                    </div>
+                  </div>
+                  <p className="footer-brand-desc">{t(lang, 'footerNote')}</p>
+                  <div className="footer-stat-strip">
+                    <span className="footer-stat-chip">
+                      {t(lang, 'footerStatDestinations')}
+                    </span>
+                    <span className="footer-stat-chip">{t(lang, 'footerStatRegions')}</span>
+                    <span className="footer-stat-chip">{t(lang, 'footerStatBadges')}</span>
+                  </div>
+                </div>
+
+                {/* Column: Explore */}
+                <div className="footer-nav-col">
+                  <h3 className="footer-col-heading">{t(lang, 'footerColExplore')}</h3>
+                  <div className="footer-links">
+                    <Link to="/">{t(lang, 'navHome')}</Link>
+                    <Link to="/explore">{t(lang, 'navExplore')}</Link>
+                    <Link to="/destinasi">{t(lang, 'navDestinations')}</Link>
+                    <Link to="/qr">{t(lang, 'navQr')}</Link>
+                    <Link to="/events">{t(lang, 'navEvents')}</Link>
+                  </div>
+                </div>
+
+                {/* Column: Mission & Info */}
+                <div className="footer-nav-col">
+                  <h3 className="footer-col-heading">{t(lang, 'footerColMission')}</h3>
+                  <div className="footer-links">
+                    <Link to="/quest">{t(lang, 'navQuest')}</Link>
+                    <Link to="/profile">{t(lang, 'navProfile')}</Link>
+                    <Link to="/pengaturan">{t(lang, 'navSettings')}</Link>
+                    <Link to="/bantuan">{t(lang, 'navHelp')}</Link>
+                  </div>
+                </div>
+
+                {/* Column: Multi-Language & Subtitle Selector */}
+                <div className="footer-lang-col">
+                  <h3 className="footer-col-heading">
+                    <Languages size={14} aria-hidden="true" />
+                    {t(lang, 'footerColLanguage')}
+                  </h3>
+                  <div className="footer-lang-pills" role="group" aria-label={t(lang, 'footerColLanguage')}>
+                    {LANGUAGE_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.code}
+                        type="button"
+                        className={`footer-lang-pill ${lang === opt.code ? 'active' : ''}`}
+                        aria-pressed={lang === opt.code}
+                        onClick={() => handleFooterQuickLanguage(opt.code)}
+                      >
+                        <span className="footer-lang-code">{opt.shortCode}</span>
+                        <span>{opt.nativeName}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="footer-lang-hint">
+                    <Subtitles size={13} aria-hidden="true" style={{ flexShrink: 0 }} />
+                    <span>{t(lang, 'footerLangHint')}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="footer-bottom-bar">
+                <span>
+                  © 2025–2026 NUSANIMATOUR • {t(lang, 'brandTagline')}
+                </span>
+                <button
+                  type="button"
+                  className="footer-top-btn"
+                  onClick={() => {
+                    if (scrollViewportRef.current) {
+                      scrollViewportRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+                    } else {
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                  }}
+                >
+                  <ArrowUp size={14} aria-hidden="true" />
+                  <span>
+                    {tr(lang, {
+                      id: 'Ke Atas',
+                      en: 'Back to Top',
+                      ja: 'トップへ戻る',
+                      zh: '返回顶部',
+                      ko: '맨 위로',
+                      fr: 'Haut de page',
+                    })}
+                  </span>
+                </button>
               </div>
             </div>
           </footer>
@@ -381,41 +516,54 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Achievement Badge Toast Notifications */}
       {toasts.length > 0 && (
         <div className="toast-stack" role="status" aria-live="polite">
-          {toasts.map((toast) => (
-            <div key={toast.id} className="toast-card">
-              <BadgeIcon image={toast.badge.image} size={24} />
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: '0.75rem', color: '#FFC928', fontWeight: 700 }}>
-                  BADGE BARU TERBUKA!
+          {toasts.map((toast) => {
+            const locBadge = localizeBadge(toast.badge, lang);
+            return (
+              <div key={toast.id} className="toast-card">
+                <BadgeIcon image={toast.badge.image} size={24} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: '0.75rem', color: '#FFC928', fontWeight: 700 }}>
+                    {t(lang, 'toastBadgeUnlocked')}
+                  </div>
+                  <div style={{ fontWeight: 800 }}>{locBadge.name}</div>
+                  <div style={{ fontSize: '0.82rem', opacity: 0.9 }}>
+                    {locBadge.description}
+                  </div>
                 </div>
-                <div style={{ fontWeight: 800 }}>{toast.badge.name}</div>
-                <div style={{ fontSize: '0.82rem', opacity: 0.9 }}>
-                  {toast.badge.description}
-                </div>
+                <button
+                  type="button"
+                  aria-label={t(lang, 'toastClose')}
+                  onClick={() => dismissToast(toast.id)}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#ffffff',
+                    cursor: 'pointer',
+                    padding: '0.25rem',
+                  }}
+                >
+                  <X size={16} aria-hidden="true" />
+                </button>
               </div>
-              <button
-                type="button"
-                aria-label="Tutup notifikasi badge"
-                onClick={() => dismissToast(toast.id)}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: '#ffffff',
-                  cursor: 'pointer',
-                  padding: '0.25rem',
-                }}
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
       <NusaMascot />
 
-      {/* Mobile Fixed Bottom Navigation: Existing Features + Floating Yellow Quick Action Center */}
-      <nav className="mobile-bottom-nav" aria-label="Navigasi Bawah Mobile">
+      {/* Mobile Fixed Bottom Navigation: Center Floating Language Switcher Button */}
+      <nav
+        className="mobile-bottom-nav"
+        aria-label={tr(lang, {
+          id: 'Navigasi Bawah Mobile',
+          en: 'Mobile Bottom Navigation',
+          ja: 'モバイル下部ナビ',
+          zh: '移动端底部导航',
+          ko: '모바일 하단 내비게이션',
+          fr: 'Navigation Mobile',
+        })}
+      >
         <NavLink
           to="/"
           end
@@ -436,12 +584,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         <div className="mobile-quick-action-wrap">
           <button
             type="button"
-            className="mobile-quick-action-btn"
-            aria-label="Buka Quick Action"
-            aria-expanded={quickActionOpen}
-            onClick={() => setQuickActionOpen(true)}
+            className="mobile-quick-action-btn mobile-lang-center-btn"
+            aria-label={`${t(lang, 'changeLangAria')} (${activeLangOpt.nativeName})`}
+            aria-expanded={langModalOpen}
+            onClick={() => setLangModalOpen(true)}
           >
-            <Zap size={22} strokeWidth={2.4} aria-hidden="true" />
+            <Languages size={18} strokeWidth={2.4} aria-hidden="true" />
+            <span className="mobile-lang-center-code">{activeLangOpt.shortCode}</span>
           </button>
         </div>
 
@@ -465,10 +614,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </NavLink>
       </nav>
 
-      {/* Center Floating Quick Action Modal Sheet */}
-      <QuickActionSheet
-        open={quickActionOpen}
-        onClose={() => setQuickActionOpen(false)}
+      {/* Multi-Language & Subtitle Switcher Modal (replaces Quick Action Sheet) */}
+      <LanguageSwitcherModal
+        isOpen={langModalOpen}
+        onClose={() => setLangModalOpen(false)}
       />
 
       {/* Mobile App Slide-Over Navigation Drawer */}
@@ -484,7 +633,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             className="mobile-drawer-panel stack-md"
             role="dialog"
             aria-modal="true"
-            aria-label="Menu Navigasi Lengkap"
+            aria-label={tr(lang, { id: 'Menu Navigasi Lengkap', en: 'Full Navigation Menu', ja: 'フルナビゲーション', zh: '完整导航菜单', ko: '전체 탐색 메뉴', fr: 'Menu de Navigation Complet' })}
           >
             <div className="row-between">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
@@ -501,14 +650,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     NUSANIMATOUR
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                    {state.user.name} • Lv.{levelInfo.level} ({state.user.total_xp} XP)
+                    {state.user.name} • Lv.{localizedLevel.level} ({state.user.total_xp} XP)
                   </div>
                 </div>
               </div>
               <button
                 type="button"
                 className="icon-btn"
-                aria-label="Tutup menu navigasi"
+                aria-label={t(lang, 'menuCloseDrawer')}
                 onClick={() => setMobileDrawerOpen(false)}
               >
                 <X size={18} aria-hidden="true" />
@@ -529,7 +678,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 className={({ isActive }) => `mobile-drawer-link ${isActive ? 'active' : ''}`}
               >
                 <Globe size={18} aria-hidden="true" />
-                {t(lang, 'navExplore')} Peta 3D
+                {t(lang, 'hdrExploreTitle')}
               </NavLink>
               <NavLink
                 to="/destinasi"
@@ -543,7 +692,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 className={({ isActive }) => `mobile-drawer-link ${isActive ? 'active' : ''}`}
               >
                 <Trophy size={18} aria-hidden="true" />
-                {t(lang, 'navQuest')} &amp; Medali
+                {t(lang, 'hdrQuestTitle')}
               </NavLink>
               <NavLink
                 to="/events"
@@ -557,28 +706,28 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 className={({ isActive }) => `mobile-drawer-link ${isActive ? 'active' : ''}`}
               >
                 <User size={18} aria-hidden="true" />
-                {t(lang, 'navProfile')} Penjelajah
+                {t(lang, 'navProfile')} {tr(lang, { id: 'Penjelajah', en: 'Explorer', ja: 'エクスプローラー', zh: '探索者', ko: '탐험가', fr: 'Explorateur' })}
               </NavLink>
               <NavLink
                 to="/qr"
                 className={({ isActive }) => `mobile-drawer-link ${isActive ? 'active' : ''}`}
               >
                 <QrCode size={18} aria-hidden="true" />
-                {t(lang, 'navQr')} &amp; Pemindai
+                {t(lang, 'qrHubCta')}
               </NavLink>
               <NavLink
                 to="/pengaturan"
                 className={({ isActive }) => `mobile-drawer-link ${isActive ? 'active' : ''}`}
               >
                 <Accessibility size={18} aria-hidden="true" />
-                {t(lang, 'navSettings')} &amp; Aksesibilitas
+                {t(lang, 'navSettings')} &amp; {t(lang, 'accessibilityQuick')}
               </NavLink>
               <NavLink
                 to="/bantuan"
                 className={({ isActive }) => `mobile-drawer-link ${isActive ? 'active' : ''}`}
               >
                 <HelpCircle size={18} aria-hidden="true" />
-                {t(lang, 'navHelp')} &amp; FAQ
+                {t(lang, 'navHelp')}
               </NavLink>
             </div>
           </nav>

@@ -16,6 +16,8 @@ import type {
   VisitorMemoryUpload,
 } from '../types/models';
 import { useApp } from '../context/AppContext';
+import { localizeDestination } from '../services/contentI18n';
+import { getLocaleTag, t, tr } from '../services/i18n';
 
 const MAX_LOCAL_ANIMATION_BYTES = 1_200_000;
 
@@ -23,7 +25,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
-    reader.onerror = () => reject(new Error('Gagal membaca berkas.'));
+    reader.onerror = () => reject(new Error('Failed to read file.'));
     reader.readAsDataURL(file);
   });
 }
@@ -97,6 +99,11 @@ export const DestinationVisitUploadCard: React.FC<DestinationVisitUploadCardProp
     addVisitorUpload,
     removeVisitorUpload,
   } = useApp();
+  const lang = state.user.preferences.language;
+  const locDest = useMemo(
+    () => localizeDestination(destination, lang),
+    [destination, lang],
+  );
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [caption, setCaption] = useState('');
@@ -127,7 +134,16 @@ export const DestinationVisitUploadCard: React.FC<DestinationVisitUploadCardProp
     const isAnim = file.type.startsWith('video/') || file.type === 'image/gif';
     if (!isImage && !isAnim) {
       setSelectedFile(null);
-      setErrorMsg('Format berkas belum didukung. Pilih gambar (JPG/PNG/WEBP/GIF) atau animasi (MP4/WebM).');
+      setErrorMsg(
+        tr(lang, {
+          id: 'Format berkas belum didukung. Pilih gambar (JPG/PNG/WEBP/GIF) atau animasi (MP4/WebM).',
+          en: 'Unsupported format. Pick an image (JPG/PNG/WEBP/GIF) or animation/video (MP4/WebM).',
+          ja: '非対応の形式です。画像 (JPG/PNG/WEBP/GIF) または動画 (MP4/WebM) を選択してください。',
+          zh: '暂不支持该文件格式，请选择图片 (JPG/PNG/WEBP/GIF) 或视频 (MP4/WebM)。',
+          ko: '지원하지 않는 형식입니다. 이미지(JPG/PNG/WEBP/GIF) 또는 영상(MP4/WebM)을 선택하세요.',
+          fr: 'Format non pris en charge. Choisissez une image (JPG/PNG/WEBP/GIF) ou vidéo (MP4/WebM).',
+        }),
+      );
       return;
     }
     setSelectedFile(file);
@@ -136,7 +152,16 @@ export const DestinationVisitUploadCard: React.FC<DestinationVisitUploadCardProp
   const handleSubmitUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFile) {
-      setErrorMsg('Pilih foto atau berkas animasi terlebih dahulu.');
+      setErrorMsg(
+        tr(lang, {
+          id: 'Pilih foto atau berkas animasi terlebih dahulu.',
+          en: 'Please select a photo or animation file first.',
+          ja: '先に写真または動画ファイルを選択してください。',
+          zh: '请先选择照片或视频文件。',
+          ko: '먼저 사진이나 동영상 파일을 선택해 주세요.',
+          fr: 'Veuillez d’abord sélectionner une photo ou vidéo.',
+        }),
+      );
       return;
     }
 
@@ -173,7 +198,7 @@ export const DestinationVisitUploadCard: React.FC<DestinationVisitUploadCardProp
         mime_type: selectedFile.type || (isAnimation ? 'video/mp4' : 'image/jpeg'),
         data_url: dataUrl,
         persisted_locally: persistedLocally,
-        caption: caption.trim() || `Kunjungan ke ${destination.name}`,
+        caption: caption.trim() || `${locDest.name}`,
         visit_source: visitSource,
       });
 
@@ -183,13 +208,19 @@ export const DestinationVisitUploadCard: React.FC<DestinationVisitUploadCardProp
         fileInputRef.current.value = '';
       }
 
-      const xpText = result.xpAwarded > 0 ? ` (+${result.xpAwarded} XP kunjungan pertama!)` : '';
-      const storageHint = persistedLocally
-        ? ''
-        : ' Berkas ukuran besar diputar aktif selama sesi ini.';
-      setFeedback(`Berhasil mengunggah momen ${destination.name}.${xpText}${storageHint}`);
+      const xpText = result.xpAwarded > 0 ? ` (+${result.xpAwarded} XP)` : '';
+      setFeedback(`${t(lang, 'uplSuccessMsg', { name: locDest.name })}${xpText}`);
     } catch {
-      setErrorMsg('Gagal memproses berkas unggahan. Silakan coba berkas lain.');
+      setErrorMsg(
+        tr(lang, {
+          id: 'Gagal memproses berkas unggahan. Silakan coba berkas lain.',
+          en: 'Failed to process upload. Please try another file.',
+          ja: 'アップロード処理に失敗しました。別のファイルでお試しください。',
+          zh: '处理上传失败，请更换其他文件重试。',
+          ko: '업로드 처리에 실패했습니다. 다른 파일로 시도해 주세요.',
+          fr: 'Échec du traitement du fichier. Veuillez en choisir un autre.',
+        }),
+      );
     } finally {
       setProcessing(false);
     }
@@ -201,21 +232,21 @@ export const DestinationVisitUploadCard: React.FC<DestinationVisitUploadCardProp
         <div className="row-between" style={{ gap: '0.45rem', flexWrap: 'wrap' }}>
           <div>
             <h2 id="visit-upload-heading" style={{ margin: 0, fontSize: '1.2rem' }}>
-              Unggah Gambar &amp; Animasi Kunjungan
+              {t(lang, 'uplHeading')}
             </h2>
             <p style={{ margin: '0.2rem 0 0', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-              Bagikan dokumentasi foto atau animasi setelah Anda berkunjung ke {destination.name}.
+              {t(lang, 'uplSub', { name: locDest.name })}
             </p>
           </div>
 
           <div className="chip-row" style={{ gap: '0.35rem' }}>
             <span className={`badge ${visitedHere ? 'badge-success' : 'badge-neutral'} badge-singleline`}>
               <CheckCircle2 size={12} aria-hidden="true" />
-              {visitedHere ? 'Sudah Berkunjung' : 'Siap Catat Kunjungan'}
+              {visitedHere ? t(lang, 'uplVisitedBadge') : t(lang, 'uplReadyBadge')}
             </span>
             <span className="badge badge-gold badge-singleline">
               <Sparkles size={12} aria-hidden="true" />
-              {destinationUploads.length} Unggahan
+              {t(lang, 'uplCountBadge', { n: destinationUploads.length })}
             </span>
           </div>
         </div>
@@ -227,7 +258,7 @@ export const DestinationVisitUploadCard: React.FC<DestinationVisitUploadCardProp
                 htmlFor={`visit-file-${destination.slug}`}
                 style={{ display: 'block', fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.3rem' }}
               >
-                Pilih Berkas Gambar / Animasi
+                {t(lang, 'uplFileLabel')}
               </label>
               <input
                 ref={fileInputRef}
@@ -244,13 +275,13 @@ export const DestinationVisitUploadCard: React.FC<DestinationVisitUploadCardProp
                 htmlFor={`visit-caption-${destination.slug}`}
                 style={{ display: 'block', fontWeight: 700, fontSize: '0.86rem', marginBottom: '0.3rem' }}
               >
-                Catatan Kunjungan (Opsional)
+                {t(lang, 'uplCaptionLabel')}
               </label>
               <input
                 id={`visit-caption-${destination.slug}`}
                 type="text"
                 className="input"
-                placeholder={`Cerita singkat saat berada di ${destination.name}...`}
+                placeholder={t(lang, 'uplCaptionPlaceholder', { name: locDest.name })}
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
               />
@@ -260,8 +291,8 @@ export const DestinationVisitUploadCard: React.FC<DestinationVisitUploadCardProp
           <div className="row-between" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
             <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               {selectedFile
-                ? `Dipilih: ${selectedFile.name} (${Math.max(1, Math.round(selectedFile.size / 1024))} KB)`
-                : 'Mendukung JPG, PNG, WEBP, GIF, MP4, atau WebM. Foto tersinkron otomatis ke galeri & Profile.'}
+                ? `${selectedFile.name} (${Math.max(1, Math.round(selectedFile.size / 1024))} KB)`
+                : t(lang, 'uplHintDefault')}
             </span>
 
             <button
@@ -270,7 +301,7 @@ export const DestinationVisitUploadCard: React.FC<DestinationVisitUploadCardProp
               disabled={processing}
             >
               <Upload size={15} aria-hidden="true" />
-              {processing ? 'Memproses...' : 'Unggah Momen Kunjungan'}
+              {processing ? t(lang, 'uplProcessingBtn') : t(lang, 'uplSubmitBtn')}
             </button>
           </div>
         </form>
@@ -291,44 +322,30 @@ export const DestinationVisitUploadCard: React.FC<DestinationVisitUploadCardProp
         {destinationUploads.length === 0 ? (
           <div className="visit-upload-empty">
             <Camera size={22} color="var(--brand-primary)" aria-hidden="true" />
-            <span>
-              Belum ada foto atau animasi kunjungan yang Anda unggah di {destination.name}. Jadilah
-              pengunggah pertama untuk meraih +20 XP tambahan!
-            </span>
+            <span>{t(lang, 'uplEmptyText', { name: locDest.name })}</span>
           </div>
         ) : (
-          <div className="visit-upload-grid" aria-label={`Daftar unggahan kunjungan ${destination.name}`}>
+          <div className="visit-upload-grid" aria-label={t(lang, 'uplHeading')}>
             {destinationUploads.map((item) => (
               <article key={item.id} className="visit-upload-item">
                 <div className="visit-upload-media">
                   {item.media_type === 'image' ? (
-                    <img
-                      src={item.data_url}
-                      alt={item.caption || item.file_name}
-                    />
+                    <img src={item.data_url} alt={item.caption || item.file_name} />
                   ) : item.mime_type === 'image/gif' ? (
-                    <img
-                      src={item.data_url}
-                      alt={item.caption || item.file_name}
-                    />
+                    <img src={item.data_url} alt={item.caption || item.file_name} />
                   ) : (
-                    <video
-                      src={item.data_url}
-                      controls
-                      playsInline
-                      muted
-                    />
+                    <video src={item.data_url} controls playsInline muted />
                   )}
                   <span className="badge badge-gold visit-upload-type-badge">
                     {item.media_type === 'animation' ? (
                       <>
                         <Film size={11} aria-hidden="true" />
-                        Animasi
+                        {t(lang, 'uplTypeAnim')}
                       </>
                     ) : (
                       <>
                         <ImageIcon size={11} aria-hidden="true" />
-                        Foto
+                        {t(lang, 'uplTypePhoto')}
                       </>
                     )}
                   </span>
@@ -337,8 +354,24 @@ export const DestinationVisitUploadCard: React.FC<DestinationVisitUploadCardProp
                 <div className="visit-upload-body">
                   <strong className="visit-upload-caption">{item.caption}</strong>
                   <span className="visit-upload-meta">
-                    {new Date(item.uploaded_at).toLocaleDateString('id-ID')} •{' '}
-                    {item.persisted_locally ? 'Tersimpan lokal' : 'Sesi aktif'}
+                    {new Date(item.uploaded_at).toLocaleDateString(getLocaleTag(lang))} •{' '}
+                    {item.persisted_locally
+                      ? tr(lang, {
+                          id: 'Tersimpan lokal',
+                          en: 'Saved locally',
+                          ja: 'ローカル保存',
+                          zh: '本地保存',
+                          ko: '로컬 저장됨',
+                          fr: 'Sauvegardé',
+                        })
+                      : tr(lang, {
+                          id: 'Sesi aktif',
+                          en: 'Current session',
+                          ja: '現在セッション',
+                          zh: '当前会话',
+                          ko: '현재 세션',
+                          fr: 'Session active',
+                        })}
                   </span>
                   <div className="chip-row" style={{ marginTop: '0.35rem', gap: '0.35rem' }}>
                     {(item.media_type === 'image' || item.mime_type === 'image/gif') && (
@@ -354,17 +387,17 @@ export const DestinationVisitUploadCard: React.FC<DestinationVisitUploadCardProp
                         }
                       >
                         <Maximize2 size={13} aria-hidden="true" />
-                        Perbesar
+                        {t(lang, 'galEnlargeBtn')}
                       </button>
                     )}
                     <button
                       type="button"
                       className="btn btn-secondary btn-sm hero-compact-btn"
-                      aria-label={`Hapus unggahan ${item.caption}`}
+                      aria-label={`${t(lang, 'uplDeleteBtn')} ${item.caption}`}
                       onClick={() => removeVisitorUpload(item.id)}
                     >
                       <Trash2 size={13} aria-hidden="true" />
-                      Hapus
+                      {t(lang, 'uplDeleteBtn')}
                     </button>
                   </div>
                 </div>

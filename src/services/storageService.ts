@@ -1,10 +1,26 @@
-import type { AppProgressState, UserPreferences } from '../types/models';
+import type { AppProgressState, LanguageCode, UserPreferences } from '../types/models';
 
 export const STORAGE_KEY = 'nusanimatour_v4_clean';
 export const CURRENT_SCHEMA_VERSION = 4;
 
+const VALID_LANGUAGES: ReadonlySet<LanguageCode> = new Set([
+  'id',
+  'en',
+  'ja',
+  'zh',
+  'ko',
+  'fr',
+]);
+
+function normalizeLang(val: unknown, fallback: LanguageCode = 'id'): LanguageCode {
+  return typeof val === 'string' && VALID_LANGUAGES.has(val as LanguageCode)
+    ? (val as LanguageCode)
+    : fallback;
+}
+
 export const DEFAULT_PREFERENCES: UserPreferences = {
   language: 'id',
+  subtitleLanguage: 'id',
   textSize: 'normal',
   contrast: 'standard',
   reducedMotion: 'system',
@@ -62,6 +78,10 @@ export function loadProgressState(): AppProgressState {
       return fallback;
     }
 
+    const prefRaw = parsed.user.preferences ?? ({} as Partial<UserPreferences>);
+    const normalizedLang = normalizeLang(prefRaw.language, 'id');
+    const normalizedSubLang = normalizeLang(prefRaw.subtitleLanguage, normalizedLang);
+
     return {
       schemaVersion: CURRENT_SCHEMA_VERSION,
       user: {
@@ -69,7 +89,9 @@ export function loadProgressState(): AppProgressState {
         ...parsed.user,
         preferences: {
           ...DEFAULT_PREFERENCES,
-          ...(parsed.user.preferences ?? {}),
+          ...prefRaw,
+          language: normalizedLang,
+          subtitleLanguage: normalizedSubLang,
         },
       },
       explorations: Array.isArray(parsed.explorations) ? parsed.explorations : [],

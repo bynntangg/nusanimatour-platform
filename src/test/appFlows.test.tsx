@@ -44,10 +44,10 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     ['Home', 'Destinasi', 'Quest', 'Profile'].forEach((label) => {
       expect(within(mobileNav).getByRole('link', { name: label })).toBeInTheDocument();
     });
-    const quickActionBtn = within(mobileNav).getByRole('button', {
-      name: /Buka Quick Action/i,
+    const langSwitchBtn = within(mobileNav).getByRole('button', {
+      name: /Ubah Bahasa & Subtitle/i,
     });
-    expect(quickActionBtn).toBeInTheDocument();
+    expect(langSwitchBtn).toBeInTheDocument();
 
     // SaaS Dashboard Stats tabs, 2-column feature cards, and Recent Activity on Home
     expect(screen.getByRole('tab', { name: /Stats/i })).toBeInTheDocument();
@@ -56,14 +56,15 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     expect(screen.getByText('FITUR UTAMA')).toBeInTheDocument();
     expect(screen.getByText('AKTIVITAS & MISI')).toBeInTheDocument();
 
-    // Quick Action sheet opens cleanly with existing features only
-    await user.click(quickActionBtn);
-    const quickDialog = screen.getByRole('dialog', {
-      name: /Aksi Cepat NUSANIMATOUR/i,
+    // Center mobile Language Switcher button opens 6-language modal cleanly
+    await user.click(langSwitchBtn);
+    const langDialog = screen.getByRole('dialog', {
+      name: /Pilih Bahasa & Subtitle/i,
     });
-    expect(within(quickDialog).getByRole('link', { name: /Pindai QR Lokasi/i })).toBeInTheDocument();
-    await user.click(within(quickDialog).getByRole('button', { name: /Tutup aksi cepat/i }));
-    expect(screen.queryByRole('dialog', { name: /Aksi Cepat NUSANIMATOUR/i })).not.toBeInTheDocument();
+    expect(within(langDialog).getByText('English')).toBeInTheDocument();
+    expect(within(langDialog).getByText('日本語')).toBeInTheDocument();
+    await user.click(within(langDialog).getByRole('button', { name: /Tutup Pilihan Bahasa/i }));
+    expect(screen.queryByRole('dialog', { name: /Pilih Bahasa & Subtitle/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Buka menu navigasi mobile/i }));
     const drawer = screen.getByRole('dialog', { name: /Menu Navigasi Lengkap/i });
@@ -85,8 +86,10 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
         expect(el?.closest('a')).not.toHaveClass('card');
       },
     );
-    // Featured events on Home keep empty photo slots for user photos
-    expect(screen.getAllByText('Slot foto event kosong (belum diisi)')).toHaveLength(3);
+    // Home browser bar hides raw URL text & featured events render explanation without empty photo slots
+    expect(screen.queryByText(/https:\/\/nusanimatour\.vercel\.app/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/NUSANIMATOUR • PETA 3D & QR/i)).toBeInTheDocument();
+    expect(screen.queryByText('Slot foto event kosong (belum diisi)')).not.toBeInTheDocument();
   });
 
   it('AT-03 / AT-04 / AT-08 / AT-09 / AT-31* / AT-32* / AT-35*: Explore shows 30 direct labels/markers without opening island categories, supports filters & search', async () => {
@@ -107,11 +110,18 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
 
     await user.click(screen.getByRole('button', { name: 'Jawa' }));
     expect(screen.getByText(/Menampilkan 5 destinasi/i)).toBeInTheDocument();
+    const destSelect = screen.getByLabelText('Pilih destinasi eksplorasi') as HTMLSelectElement;
+    expect(destSelect.options).toHaveLength(5);
 
     await user.click(screen.getByRole('button', { name: /Semua \(30\)/i }));
     const searchInput = screen.getByRole('searchbox', { name: /Cari destinasi/i });
     await user.type(searchInput, 'Borobudur');
     expect(screen.getByText(/Menampilkan 1 destinasi/i)).toBeInTheDocument();
+    expect(destSelect.options).toHaveLength(1);
+    expect(screen.getByRole('link', { name: /Buka Candi Borobudur/i })).toHaveAttribute(
+      'href',
+      '/destinasi/candi-borobudur?source=search',
+    );
   });
 
   it('AT-10 through AT-18 / AT-23: Detail removes script summary, supports Animasi slot + fallback, visit upload, empty 10-slide carousel, location, and nearby', async () => {
@@ -344,7 +354,7 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     expect(
       screen.getByRole('heading', { name: /Event Discovery Nusantara/i }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText('Slot foto event kosong (belum diisi)')).toHaveLength(25);
+    expect(screen.queryByText('Slot foto event kosong (belum diisi)')).not.toBeInTheDocument();
     expect(screen.getAllByText(/Jadwal:/i)).toHaveLength(25);
     expect(screen.getAllByText(/Lokasi:/i)).toHaveLength(25);
     expect(screen.getAllByText(/Kawasan Wisata:/i)).toHaveLength(25);
@@ -354,7 +364,7 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
       screen.getByText(/Data demonstrasi — bukan informasi event terverifikasi/i),
     ).toBeInTheDocument();
 
-    // Filter curated 2027 upcoming events cleanly and open modal from title & photo slot
+    // Filter curated 2027 upcoming events cleanly and open modal from title & Detail Event button
     await user.click(screen.getByRole('button', { name: 'Kalender Terkurasi 2027' }));
     expect(screen.getByText(/Menampilkan 13 dari 25 event terdaftar/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Festival Pesona Bau Nyale 2027/i }));
@@ -367,7 +377,7 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: /Buka detail foto dan informasi Festival Pesona Bau Nyale 2027/i,
+        name: /Buka detail informasi Festival Pesona Bau Nyale 2027/i,
       }),
     );
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -378,11 +388,11 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     await user.click(screen.getByRole('tab', { name: 'Dibatalkan' }));
     expect(screen.getByText(/Menampilkan 1 dari 25 event terdaftar/i)).toBeInTheDocument();
 
-    // Check Destinasi catalog preserves empty photo slots for unpopulated destinations & renders configured thumbnails cleanly
+    // Check Destinasi header removes (30) while catalog preserves empty photo slots for unpopulated destinations & renders configured thumbnails cleanly
     cleanup();
     renderApp('/destinasi');
     expect(
-      screen.getByRole('heading', { name: /Daftar Destinasi Nusantara \(30\)/i }),
+      screen.getByRole('heading', { name: /^Daftar Destinasi Nusantara$/i }),
     ).toBeInTheDocument();
     const expectedEmptyDestCount = DESTINATIONS.filter(
       (d) => !d.thumbnail_url.trim() && !d.image_gallery.some((g) => g.url.trim()),
@@ -542,6 +552,14 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
       name: /Onboarding Pengenalan NUSANIMATOUR/i,
     });
     expect(within(dialog).getByText('Raja Ampat')).toBeInTheDocument();
+
+    // Onboarding renders compact language <select> box cleanly
+    const onbLangSelect = within(dialog).getByRole('combobox', {
+      name: /Ubah Bahasa & Subtitle/i,
+    });
+    await user.selectOptions(onbLangSelect, 'en');
+    expect(within(dialog).getByRole('button', { name: /Skip/i })).toBeInTheDocument();
+    await user.selectOptions(onbLangSelect, 'id');
 
     // Slide 1 interactive island tap
     await user.click(within(dialog).getByRole('tab', { name: 'Jawa' }));
@@ -737,4 +755,86 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
       screen.getByRole('heading', { name: /Arena Kuis Edukasi \(1\/30 Lulus\)/i }),
     ).toBeInTheDocument();
   }, 25000);
+
+  it('supports interactive Exploration Challenge filters & mission modal plus interactive Achievement Badge Showcase', async () => {
+    const user = userEvent.setup();
+    renderApp('/destinasi/danau-toba?source=qr');
+    cleanup();
+    renderApp('/quest');
+
+    // Interactive Quest Challenge filter tabs
+    const questFilterList = screen.getByRole('tablist', {
+      name: /Filter status tantangan eksplorasi/i,
+    });
+    await user.click(within(questFilterList).getByRole('tab', { name: /Berjalan \(6\)/i }));
+    expect(screen.getByText('Pesona Sumatera')).toBeInTheDocument();
+
+    // Open Pesona Sumatera challenge detail modal and verify interactive destination checklist
+    await user.click(
+      screen.getByRole('button', { name: /Lihat detail misi Pesona Sumatera/i }),
+    );
+    const questModal = screen.getByRole('dialog');
+    expect(within(questModal).getByRole('heading', { name: 'Pesona Sumatera' })).toBeInTheDocument();
+    expect(within(questModal).getByText('Danau Toba')).toBeInTheDocument();
+    expect(within(questModal).getByText('Tercatat')).toBeInTheDocument();
+    await user.click(within(questModal).getByRole('button', { name: /Tutup detail tantangan/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // Interactive Achievement Badge filters & Collector Showcase modal
+    const badgeFilterList = screen.getByRole('tablist', {
+      name: /Filter status Achievement Badge/i,
+    });
+    await user.click(within(badgeFilterList).getByRole('tab', { name: /Terkunci \(7\)/i }));
+    expect(screen.getByText('Badge Pesona Sumatera')).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', { name: /Lihat detail Medali Juara Kuis/i }),
+    );
+    const badgeModal = screen.getByRole('dialog');
+    expect(
+      within(badgeModal).getByRole('heading', { name: 'Medali Juara Kuis' }),
+    ).toBeInTheDocument();
+    expect(within(badgeModal).getByText(/Cendekia Nusantara|Edukasi • Epik/i)).toBeInTheDocument();
+    expect(
+      within(badgeModal).getByRole('button', { name: /Buka Arena Kuis/i }),
+    ).toBeInTheDocument();
+    await user.click(within(badgeModal).getByRole('button', { name: /Tutup detail medali/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('switches across languages, translates pages, and auto-enables translated video subtitles for international visitors', async () => {
+    const user = userEvent.setup();
+    renderApp('/');
+
+    // Open Language Switcher from center mobile button and switch to English
+    const mobileNav = screen.getByRole('navigation', { name: 'Navigasi Bawah Mobile' });
+    await user.click(
+      within(mobileNav).getByRole('button', { name: /Ubah Bahasa & Subtitle/i }),
+    );
+    const langDialog = screen.getByRole('dialog', { name: /Pilih Bahasa & Subtitle/i });
+    await user.click(within(langDialog).getByRole('radio', { name: /English/i }));
+    expect(screen.queryByRole('dialog', { name: /Pilih Bahasa|Choose Language/i })).not.toBeInTheDocument();
+
+    // Primary navigation and Home copy translate to English immediately
+    const desktopNav = screen.getByRole('navigation', { name: /Primary Desktop Navigation|Primary Navigation/i });
+    expect(within(desktopNav).getByRole('link', { name: 'Destinations' })).toBeInTheDocument();
+    expect(within(desktopNav).getByRole('link', { name: 'Quest' })).toBeInTheDocument();
+
+    // Navigate to Danau Toba detail page: translated title + CC subtitles automatically enabled
+    cleanup();
+    renderApp('/destinasi/danau-toba');
+
+    expect(screen.getByRole('heading', { name: 'Lake Toba' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /CC On/i })).toBeInTheDocument();
+
+    // Live subtitle caption overlay shows cue #1 in English
+    const subtitleOverlay = document.querySelector('.video-subtitle-overlay');
+    expect(subtitleOverlay).not.toBeNull();
+    expect(subtitleOverlay?.textContent).toMatch(/Lake Toba|Sumatra/i);
+
+    // Switching subtitle selector independently to Japanese updates subtitle overlay immediately
+    const subSelect = screen.getByRole('combobox', { name: /Subtitle Language/i });
+    await user.selectOptions(subSelect, 'ja');
+    expect(document.querySelector('.video-subtitle-overlay')?.textContent).toMatch(/トバ湖|スマトラ/);
+  });
 });

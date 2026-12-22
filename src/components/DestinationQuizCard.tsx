@@ -15,6 +15,8 @@ import type { Destination } from '../types/models';
 import { useApp } from '../context/AppContext';
 import { DESTINATIONS } from '../services/dataService';
 import { getDestinationQuiz } from '../services/quizService';
+import { localizeDestination } from '../services/contentI18n';
+import { t, tr, translateQuizTopic } from '../services/i18n';
 import {
   QuizAnswerFeedbackVisual,
   QuizCompletionVisual,
@@ -41,9 +43,14 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
   onStepChange,
 }) => {
   const { state, completeDestinationQuiz } = useApp();
+  const lang = state.user.preferences.language;
+  const localizedDest = useMemo(
+    () => localizeDestination(destination, lang),
+    [destination, lang],
+  );
   const questions = useMemo(
-    () => getDestinationQuiz(destination, DESTINATIONS),
-    [destination],
+    () => getDestinationQuiz(destination, DESTINATIONS, lang),
+    [destination, lang],
   );
   const alreadyCompleted = state.completedQuizzes.includes(destination.slug);
 
@@ -139,9 +146,7 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
   };
 
   const wrapperClass =
-    variant === 'embedded'
-      ? 'quiz-mission-embedded'
-      : 'card quiz-mission-card';
+    variant === 'embedded' ? 'quiz-mission-embedded' : 'card quiz-mission-card';
   const bodyClass = variant === 'embedded' ? 'stack-sm' : 'card-body stack-md';
 
   return (
@@ -150,12 +155,15 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
       aria-labelledby={`quiz-heading-${destination.slug}`}
     >
       <div className={bodyClass}>
-        <div className="row-between quiz-card-header" style={{ flexWrap: 'wrap', gap: '0.45rem' }}>
+        <div
+          className="row-between quiz-card-header"
+          style={{ flexWrap: 'wrap', gap: '0.45rem' }}
+        >
           <div style={{ minWidth: 0 }}>
             {variant !== 'embedded' && (
               <span className="badge badge-gold badge-singleline" style={{ marginBottom: '0.3rem' }}>
                 <Sparkles size={12} aria-hidden="true" />
-                Misi Kuis {questions.length} Soal • +60 XP
+                {t(lang, 'quizBadgeTop', { n: questions.length })}
               </span>
             )}
             <h2
@@ -166,7 +174,7 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
                 fontWeight: 800,
               }}
             >
-              Kuis Edukasi {destination.name}
+              {t(lang, 'quizHeading', { name: localizedDest.name })}
             </h2>
           </div>
 
@@ -175,7 +183,25 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
               type="button"
               className={`quiz-sound-toggle ${soundEnabled ? 'is-on' : 'is-muted'}`}
               aria-pressed={soundEnabled}
-              aria-label={soundEnabled ? 'Matikan efek suara kuis' : 'Aktifkan efek suara kuis'}
+              aria-label={
+                soundEnabled
+                  ? tr(lang, {
+                      id: 'Matikan efek suara kuis',
+                      en: 'Mute quiz sound effects',
+                      ja: 'クイズ効果音をミュート',
+                      zh: '关闭答题音效',
+                      ko: '퀴즈 효과음 끄기',
+                      fr: 'Couper les sons du quiz',
+                    })
+                  : tr(lang, {
+                      id: 'Aktifkan efek suara kuis',
+                      en: 'Enable quiz sound effects',
+                      ja: 'クイズ効果音を有効化',
+                      zh: '开启答题音效',
+                      ko: '퀴즈 효과음 켜기',
+                      fr: 'Activer les sons du quiz',
+                    })
+              }
               onClick={handleToggleSound}
             >
               {soundEnabled ? (
@@ -183,18 +209,18 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
               ) : (
                 <VolumeX size={14} aria-hidden="true" />
               )}
-              <span>{soundEnabled ? 'Suara Aktif' : 'Senyap'}</span>
+              <span>{soundEnabled ? t(lang, 'quizSoundOn') : t(lang, 'quizSoundMuted')}</span>
             </button>
 
             {variant !== 'embedded' &&
               (alreadyCompleted ? (
                 <span className="badge badge-success badge-singleline">
                   <CheckCircle2 size={13} aria-hidden="true" />
-                  Misi Kuis Lulus (+60 XP)
+                  {t(lang, 'quizPassedBadge')}
                 </span>
               ) : (
                 <span className="badge badge-brand badge-singleline">
-                  Min. {minPassScore}/{questions.length} Benar
+                  {t(lang, 'quizPassReqBadge', { min: minPassScore, total: questions.length })}
                 </span>
               ))}
           </div>
@@ -203,7 +229,7 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
         {finished ? (
           <div className="stack-md">
             <QuizCompletionVisual
-              destinationName={destination.name}
+              destinationName={localizedDest.name}
               passed={passed}
               correctCount={correctCount}
               totalCount={questions.length}
@@ -219,12 +245,12 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
                 onClick={handleRestart}
               >
                 <RotateCcw size={14} aria-hidden="true" />
-                Ulangi Kuis
+                {t(lang, 'quizRetryBtn')}
               </button>
               {!hideQuestLink && (
                 <Link to="/quest" className="btn btn-primary btn-sm hero-compact-btn">
                   <Trophy size={14} aria-hidden="true" />
-                  Lihat Medali & Peringkat
+                  {t(lang, 'quizSeeMedalsBtn')}
                 </Link>
               )}
             </div>
@@ -232,18 +258,30 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
         ) : (
           currentQ && (
             <div className="stack-sm">
-              <div className="row-between" style={{ fontSize: '0.8rem', color: 'var(--text-muted)', flexWrap: 'wrap', gap: '0.35rem' }}>
+              <div
+                className="row-between"
+                style={{
+                  fontSize: '0.8rem',
+                  color: 'var(--text-muted)',
+                  flexWrap: 'wrap',
+                  gap: '0.35rem',
+                }}
+              >
                 <strong>
-                  Pertanyaan {qIdx + 1} dari {questions.length}
+                  {t(lang, 'quizQProgress', { cur: qIdx + 1, total: questions.length })}
                 </strong>
-                <div className="chip-row" style={{ gap: '0.3rem' }}>
+                <div className="chip-row" style={{ gap: '0.35rem', alignItems: 'center' }}>
                   {streak >= 2 && (
                     <span className="badge quiz-pill-streak badge-singleline">
                       <Flame size={12} aria-hidden="true" />
-                      {streak}x Beruntun
+                      {t(lang, 'quizStreakBadge', { n: streak })}
                     </span>
                   )}
-                  <span className="badge badge-neutral badge-singleline">Topik: {currentQ.topic}</span>
+                  <span className="retro-mono-kicker">
+                    {t(lang, 'quizTopicLabel', {
+                      topic: translateQuizTopic(lang, currentQ.topic),
+                    })}
+                  </span>
                 </div>
               </div>
 
@@ -276,7 +314,7 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
                 {currentQ.question}
               </p>
 
-              <div className="quiz-options-grid" role="group" aria-label="Pilihan jawaban kuis">
+              <div className="quiz-options-grid" role="group" aria-label={t(lang, 'quizHeading', { name: localizedDest.name })}>
                 {currentQ.options.map((opt, idx) => {
                   const isSelected = selectedIdx === idx;
                   const isCorrectOpt = idx === currentQ.correctIndex;
@@ -301,10 +339,20 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
                       <span className="quiz-opt-letter">{String.fromCharCode(65 + idx)}</span>
                       <span style={{ flex: 1, textAlign: 'left' }}>{opt}</span>
                       {checked && isCorrectOpt && (
-                        <CheckCircle2 size={17} color="#15803d" aria-hidden="true" style={{ flexShrink: 0 }} />
+                        <CheckCircle2
+                          size={17}
+                          color="#15803d"
+                          aria-hidden="true"
+                          style={{ flexShrink: 0 }}
+                        />
                       )}
                       {checked && !isCorrectOpt && isSelected && (
-                        <XCircle size={17} color="#b91c1c" aria-hidden="true" style={{ flexShrink: 0 }} />
+                        <XCircle
+                          size={17}
+                          color="#b91c1c"
+                          aria-hidden="true"
+                          style={{ flexShrink: 0 }}
+                        />
                       )}
                     </button>
                   );
@@ -320,9 +368,12 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
                 />
               )}
 
-              <div className="row-between" style={{ marginTop: '0.3rem', gap: '0.5rem', flexWrap: 'wrap' }}>
+              <div
+                className="row-between"
+                style={{ marginTop: '0.3rem', gap: '0.5rem', flexWrap: 'wrap' }}
+              >
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                  Benar sementara: {correctCount}/{questions.length}
+                  {t(lang, 'quizTempCorrect', { n: correctCount, total: questions.length })}
                 </span>
                 {!checked ? (
                   <button
@@ -331,7 +382,7 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
                     disabled={selectedIdx === null}
                     onClick={handleCheck}
                   >
-                    Periksa Jawaban
+                    {t(lang, 'quizCheckBtn')}
                   </button>
                 ) : (
                   <button
@@ -339,7 +390,9 @@ export const DestinationQuizCard: React.FC<DestinationQuizCardProps> = ({
                     className="btn btn-gold btn-sm"
                     onClick={handleNext}
                   >
-                    {qIdx < questions.length - 1 ? 'Soal Berikutnya' : 'Selesaikan Kuis'}
+                    {qIdx < questions.length - 1
+                      ? t(lang, 'quizNextBtn')
+                      : t(lang, 'quizFinishBtn')}
                   </button>
                 )}
               </div>

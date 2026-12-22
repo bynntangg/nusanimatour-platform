@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React from 'react';
 
 export type ExplorerCharacterId =
   | 'nakhoda-samudra'
@@ -111,9 +111,6 @@ export const ExplorerCharacterArtwork: React.FC<{
   className?: string;
 }> = ({ characterId, className = 'explorer-char-svg' }) => {
   const char = resolveExplorerCharacter(characterId);
-  const uid = useId().replace(/:/g, '');
-  const bgId = `char-bg-${uid}`;
-  const rimId = `char-rim-${uid}`;
 
   return (
     <svg
@@ -122,25 +119,13 @@ export const ExplorerCharacterArtwork: React.FC<{
       role="img"
       aria-label={`Ilustrasi karakter ${char.name}`}
     >
-      <defs>
-        <linearGradient id={bgId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor={char.bgStart} />
-          <stop offset="100%" stopColor={char.bgEnd} />
-        </linearGradient>
-        <linearGradient id={rimId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#fef08a" />
-          <stop offset="50%" stopColor={char.accent} />
-          <stop offset="100%" stopColor="#ffffff" />
-        </linearGradient>
-      </defs>
-
-      {/* Radiant Backdrop Medallion */}
+      {/* Flat Retro Backdrop Medallion */}
       <circle
         cx="64"
         cy="68"
         r="58"
-        fill={`url(#${bgId})`}
-        stroke={`url(#${rimId})`}
+        fill={char.bgStart}
+        stroke="#16120F"
         strokeWidth="3.2"
       />
       <circle
@@ -148,9 +133,9 @@ export const ExplorerCharacterArtwork: React.FC<{
         cy="68"
         r="51"
         fill="none"
-        stroke="#ffffff"
-        strokeOpacity="0.22"
-        strokeWidth="1.2"
+        stroke="#FFFBF2"
+        strokeOpacity="0.35"
+        strokeWidth="1.5"
         strokeDasharray="4 4"
       />
 

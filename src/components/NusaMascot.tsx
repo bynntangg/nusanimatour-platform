@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { speakNarration, stopNarration } from '../services/narrationService';
+import { MASCOT_I18N } from '../data/translations/mascotI18n';
+import { t, tr } from '../services/i18n';
 
 export type MascotPose =
   | 'welcome'
@@ -368,33 +370,22 @@ export const NusaFullBodyFigure: React.FC<{
       role="img"
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id="nusaBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#1E604C" />
-          <stop offset="100%" stopColor="#123C2F" />
-        </linearGradient>
-        <linearGradient id="nusaGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#E6C77A" />
-          <stop offset="100%" stopColor="#B88E3D" />
-        </linearGradient>
-      </defs>
-
       {/* Ground Shadow */}
       <ellipse
         cx="70"
         cy="154"
         rx={isCelebrating ? 28 : 34}
         ry="6.5"
-        fill="rgba(23, 76, 60, 0.18)"
+        fill="rgba(22, 18, 15, 0.2)"
       />
 
       {/* Decorative Celebration / Camera Sparkles */}
       {(isCelebrating || isCamera) && (
-        <g fill="#C7A45B">
+        <g fill="#FFC93C" stroke="#16120F" strokeWidth="1.2">
           <polygon points="20,28 23,35 30,36 24,41 25,48 20,44 15,48 16,41 10,36 17,35" />
           <polygon points="118,22 120,27 125,28 121,31 122,36 118,33 114,36 115,31 111,28 116,27" />
-          <circle cx="122" cy="64" r="3" fill="#174C3C" />
-          <circle cx="18" cy="70" r="2.5" fill="#C7A45B" />
+          <circle cx="122" cy="64" r="3.5" fill="#F6633F" />
+          <circle cx="18" cy="70" r="3" fill="#17A67C" />
         </g>
       )}
 
@@ -402,11 +393,15 @@ export const NusaFullBodyFigure: React.FC<{
         {/* Cenderawasih Tail Feathers */}
         <path
           d="M52 126 Q30 140 20 150 Q38 145 56 132 Z"
-          fill="url(#nusaGoldGrad)"
+          fill="#FFC93C"
+          stroke="#16120F"
+          strokeWidth="1.6"
         />
         <path
           d="M88 126 Q110 140 120 150 Q102 145 84 132 Z"
-          fill="url(#nusaGoldGrad)"
+          fill="#FFC93C"
+          stroke="#16120F"
+          strokeWidth="1.6"
         />
         <path
           d="M62 128 Q56 147 50 153 Q63 148 70 132 Z"
@@ -477,9 +472,9 @@ export const NusaFullBodyFigure: React.FC<{
         )}
 
         {/* Full Torso */}
-        <ellipse cx="70" cy="100" rx="30" ry="33" fill="url(#nusaBodyGrad)" />
+        <ellipse cx="70" cy="100" rx="30" ry="33" fill="#17A67C" stroke="#16120F" strokeWidth="2.4" />
         {/* Warm Cream Belly */}
-        <ellipse cx="70" cy="106" rx="20" ry="23" fill="#F7F3E9" />
+        <ellipse cx="70" cy="106" rx="20" ry="23" fill="#FDF6E7" stroke="#16120F" strokeWidth="1.8" />
 
         {/* Explorer Vest / Satchel Strap */}
         <path
@@ -499,10 +494,12 @@ export const NusaFullBodyFigure: React.FC<{
           strokeWidth="1.5"
         />
 
-        {/* Explorer Gold Scarf + Compass Medallion */}
+        {/* Explorer Yellow Scarf + Compass Medallion */}
         <path
           d="M44 74 Q70 86 96 74 L92 84 Q70 94 48 84 Z"
-          fill="url(#nusaGoldGrad)"
+          fill="#FFC93C"
+          stroke="#16120F"
+          strokeWidth="2"
         />
         <circle cx="70" cy="84" r="6.5" fill="#26332D" stroke="#F7F3E9" strokeWidth="1.5" />
         <polygon points="70,79 72,84 70,89 68,84" fill="#E6C77A" />
@@ -613,22 +610,28 @@ export const NusaFullBodyFigure: React.FC<{
 
         {/* Head & Expressive Face */}
         <g transform={headTilt}>
-          {/* Golden Crest Plumes */}
+          {/* Yellow Crest Plumes */}
           <path
             d="M64 25 C52 7, 36 10, 42 22 C49 20, 57 24, 63 29 Z"
-            fill="url(#nusaGoldGrad)"
+            fill="#FFC93C"
+            stroke="#16120F"
+            strokeWidth="1.8"
           />
           <path
             d="M75 24 C84 5, 102 8, 95 21 C88 19, 81 23, 74 28 Z"
-            fill="#E6C77A"
+            fill="#F6633F"
+            stroke="#16120F"
+            strokeWidth="1.8"
           />
           <path
             d="M70 23 C69 10, 74 6, 76 16 C75 20, 73 23, 70 25 Z"
-            fill="#C7A45B"
+            fill="#FFC93C"
+            stroke="#16120F"
+            strokeWidth="1.6"
           />
 
           {/* Head */}
-          <circle cx="70" cy="52" r="26" fill="url(#nusaBodyGrad)" />
+          <circle cx="70" cy="52" r="26" fill="#17A67C" stroke="#16120F" strokeWidth="2.4" />
           {/* Face Cream Patch */}
           <path
             d="M49 52 C49 39, 64 38, 70 44 C76 38, 91 39, 91 52 C91 66, 81 73, 70 73 C59 73, 49 66, 49 52 Z"
@@ -678,6 +681,19 @@ export const NusaFullBodyFigure: React.FC<{
   );
 };
 
+function getGuideKey(
+  pathname: string,
+): 'home' | 'explore' | 'detail' | 'destinasi' | 'qr' | 'quest' | 'events' | 'default' {
+  if (pathname === '/') return 'home';
+  if (pathname.startsWith('/explore')) return 'explore';
+  if (pathname.startsWith('/destinasi/')) return 'detail';
+  if (pathname === '/destinasi') return 'destinasi';
+  if (pathname.startsWith('/qr')) return 'qr';
+  if (pathname.startsWith('/quest')) return 'quest';
+  if (pathname.startsWith('/events')) return 'events';
+  return 'default';
+}
+
 export const NusaMascot: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -688,14 +704,31 @@ export const NusaMascot: React.FC = () => {
   const [bubbleDismissed, setBubbleDismissed] = useState(false);
   const [activeTab, setActiveTab] = useState<MascotTab>('page');
   const [stepIndex, setStepIndex] = useState(0);
-  const [selectedQa, setSelectedQa] = useState<QaTopic>(QA_TOPICS[0]);
+  const [selectedQaId, setSelectedQaId] = useState<string>(QA_TOPICS[0].id);
   const [tourIndex, setTourIndex] = useState(0);
   const [speaking, setSpeaking] = useState(false);
   const [idlePoseIdx, setIdlePoseIdx] = useState(0);
 
-  const pageGuide = useMemo(
-    () => getPageGuide(location.pathname),
-    [location.pathname],
+  const guideKey = getGuideKey(location.pathname);
+
+  const pageGuide = useMemo(() => {
+    if (lang === 'id') return getPageGuide(location.pathname);
+    return MASCOT_I18N[lang]?.guides?.[guideKey] ?? getPageGuide(location.pathname);
+  }, [lang, location.pathname, guideKey]);
+
+  const activeQaTopics = useMemo(() => {
+    if (lang === 'id') return QA_TOPICS;
+    return MASCOT_I18N[lang]?.qaTopics ?? QA_TOPICS;
+  }, [lang]);
+
+  const activeTourStops = useMemo(() => {
+    if (lang === 'id') return TOUR_STOPS;
+    return MASCOT_I18N[lang]?.tourStops ?? TOUR_STOPS;
+  }, [lang]);
+
+  const selectedQa = useMemo(
+    () => activeQaTopics.find((item) => item.id === selectedQaId) ?? activeQaTopics[0],
+    [activeQaTopics, selectedQaId],
   );
 
   useEffect(() => {
@@ -719,7 +752,7 @@ export const NusaMascot: React.FC = () => {
   const currentStep =
     pageGuide.steps[Math.min(stepIndex, pageGuide.steps.length - 1)] ??
     pageGuide.steps[0];
-  const currentTour = TOUR_STOPS[tourIndex];
+  const currentTour = activeTourStops[tourIndex] ?? activeTourStops[0];
 
   const IDLE_POSES: MascotPose[] = ['welcome', 'pointing', 'celebrate'];
   const activePose: MascotPose = !isOpen
@@ -748,35 +781,39 @@ export const NusaMascot: React.FC = () => {
   };
 
   const handleTourStep = (nextIdx: number) => {
-    const clamped = Math.max(0, Math.min(TOUR_STOPS.length - 1, nextIdx));
+    const clamped = Math.max(0, Math.min(activeTourStops.length - 1, nextIdx));
     setTourIndex(clamped);
-    navigate(TOUR_STOPS[clamped].route);
+    navigate(activeTourStops[clamped].route);
   };
 
   return (
-    <div
-      className={`mascot-dock ${isOpen ? 'is-open' : ''}`}
-      aria-label="Maskot Interaktif Pemandu Website"
-    >
+    <div className={`mascot-dock ${isOpen ? 'is-open' : ''}`}>
       {/* Expanded Duolingo-Style Coach Dialog */}
       {isOpen && (
         <section
           className="mascot-panel"
           role="dialog"
-          aria-label="Asisten Pemandu Maskot Nusa"
+          aria-label={tr(lang, {
+            id: 'Asisten Pemandu Maskot Nusa',
+            en: 'Nusa Mascot Guide Assistant',
+            ja: 'Nusa マスコット案内アシスタント',
+            zh: 'Nusa 吉祥物向导助手',
+            ko: 'Nusa 마스코트 안내 도우미',
+            fr: 'Assistant Guide Mascotte Nusa',
+          })}
         >
           <div className="mascot-panel-header">
             <div style={{ minWidth: 0 }}>
               <div style={{ fontWeight: 800, fontSize: '0.96rem', color: '#FFFFFF' }}>
-                Nusa • Pemandu Interaktif
+                {t(lang, 'mascotPanelTitle')}
               </div>
               <div style={{ fontSize: '0.75rem', color: '#F7F3E9', opacity: 0.92 }}>
-                Siap memandu langkah demi langkah
+                {t(lang, 'mascotPanelSub')}
               </div>
             </div>
             <button
               type="button"
-              aria-label="Tutup panduan maskot Nusa"
+              aria-label={t(lang, 'vidFsClose')}
               onClick={() => {
                 setIsOpen(false);
                 stopNarration();
@@ -801,7 +838,7 @@ export const NusaMascot: React.FC = () => {
           </div>
 
           {/* Mode Tabs */}
-          <div className="mascot-tabs" role="tablist" aria-label="Mode bantuan maskot">
+          <div className="mascot-tabs" role="tablist" aria-label={t(lang, 'mascotPanelTitle')}>
             <button
               type="button"
               role="tab"
@@ -811,7 +848,7 @@ export const NusaMascot: React.FC = () => {
               onClick={() => setActiveTab('page')}
             >
               <Compass size={13} aria-hidden="true" />
-              Halaman Ini
+              {t(lang, 'mascotTabPage')}
             </button>
             <button
               type="button"
@@ -822,7 +859,7 @@ export const NusaMascot: React.FC = () => {
               onClick={() => setActiveTab('qa')}
             >
               <HelpCircle size={13} aria-hidden="true" />
-              Tanya Nusa
+              {t(lang, 'mascotTabQa')}
             </button>
             <button
               type="button"
@@ -833,12 +870,12 @@ export const NusaMascot: React.FC = () => {
               onClick={() => setActiveTab('tour')}
             >
               <Play size={13} aria-hidden="true" />
-              Tur Web
+              {t(lang, 'mascotTabTour')}
             </button>
           </div>
 
           <div className="mascot-panel-body stack-sm">
-            {/* Full-Body Mascot Spotlight Stage (Duolingo Coach Layout) */}
+            {/* Full-Body Mascot Spotlight Stage */}
             <div className="mascot-coach-stage">
               <div className="mascot-stage-figure" data-pose={activePose}>
                 <NusaFullBodyFigure pose={activePose} className="mascot-stage-svg" />
@@ -849,7 +886,11 @@ export const NusaMascot: React.FC = () => {
                 {activeTab === 'page' && (
                   <>
                     <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--brand-primary)' }}>
-                      {pageGuide.heading} • {stepIndex + 1}/{pageGuide.steps.length}
+                      {pageGuide.heading} •{' '}
+                      {t(lang, 'mascotStepOf', {
+                        cur: stepIndex + 1,
+                        total: pageGuide.steps.length,
+                      })}
                     </div>
                     <div style={{ fontWeight: 800, fontSize: '0.94rem', margin: '0.15rem 0 0.25rem' }}>
                       {currentStep.title}
@@ -863,7 +904,7 @@ export const NusaMascot: React.FC = () => {
                 {activeTab === 'qa' && (
                   <>
                     <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--brand-primary)' }}>
-                      JAWABAN NUSA
+                      {t(lang, 'mascotTabQa').toUpperCase()}
                     </div>
                     <div style={{ fontWeight: 800, fontSize: '0.92rem', margin: '0.15rem 0 0.25rem' }}>
                       {selectedQa.question}
@@ -877,7 +918,8 @@ export const NusaMascot: React.FC = () => {
                 {activeTab === 'tour' && (
                   <>
                     <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--brand-primary)' }}>
-                      TUR WEBSITE ({tourIndex + 1} / {TOUR_STOPS.length})
+                      {t(lang, 'mascotTabTour').toUpperCase()} ({tourIndex + 1} /{' '}
+                      {activeTourStops.length})
                     </div>
                     <div style={{ fontWeight: 800, fontSize: '0.94rem', margin: '0.15rem 0 0.25rem' }}>
                       {currentTour.title}
@@ -901,7 +943,7 @@ export const NusaMascot: React.FC = () => {
                     onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
                   >
                     <ArrowLeft size={14} aria-hidden="true" />
-                    Sebelumnya
+                    {t(lang, 'mascotPrevBtn')}
                   </button>
                   <button
                     type="button"
@@ -911,7 +953,7 @@ export const NusaMascot: React.FC = () => {
                       setStepIndex((i) => Math.min(pageGuide.steps.length - 1, i + 1))
                     }
                   >
-                    Berikutnya
+                    {t(lang, 'mascotNextBtn')}
                     <ArrowRight size={14} aria-hidden="true" />
                   </button>
                 </div>
@@ -920,11 +962,9 @@ export const NusaMascot: React.FC = () => {
                   type="button"
                   className="icon-btn"
                   style={{ minWidth: '38px', minHeight: '38px' }}
-                  aria-label={speaking ? 'Hentikan suara Nusa' : 'Bacakan penjelasan'}
-                  title="Bacakan penjelasan"
-                  onClick={() =>
-                    handleSpeak(`${currentStep.title}. ${currentStep.body}`)
-                  }
+                  aria-label={speaking ? t(lang, 'mascotStopSpeak') : t(lang, 'mascotReadAloud')}
+                  title={t(lang, 'mascotReadAloud')}
+                  onClick={() => handleSpeak(`${currentStep.title}. ${currentStep.body}`)}
                 >
                   {speaking ? (
                     <VolumeX size={15} aria-hidden="true" />
@@ -938,7 +978,7 @@ export const NusaMascot: React.FC = () => {
             {activeTab === 'qa' && (
               <div className="stack-sm">
                 <div className="chip-row mascot-qa-chips">
-                  {QA_TOPICS.map((item) => (
+                  {activeQaTopics.map((item) => (
                     <button
                       key={item.id}
                       type="button"
@@ -951,7 +991,7 @@ export const NusaMascot: React.FC = () => {
                         padding: '0.2rem 0.55rem',
                         textAlign: 'left',
                       }}
-                      onClick={() => setSelectedQa(item)}
+                      onClick={() => setSelectedQaId(item.id)}
                     >
                       {item.question}
                     </button>
@@ -974,7 +1014,7 @@ export const NusaMascot: React.FC = () => {
                     onClick={() => handleSpeak(selectedQa.answer)}
                   >
                     <Volume2 size={14} aria-hidden="true" />
-                    {speaking ? 'Stop' : 'Dengar'}
+                    {speaking ? t(lang, 'mascotStopSpeak') : t(lang, 'mascotReadAloud')}
                   </button>
                 </div>
               </div>
@@ -989,20 +1029,27 @@ export const NusaMascot: React.FC = () => {
                   onClick={() => handleTourStep(tourIndex - 1)}
                 >
                   <ArrowLeft size={14} aria-hidden="true" />
-                  Tahap Lalu
+                  {t(lang, 'mascotPrevTourBtn')}
                 </button>
                 <button
                   type="button"
                   className="btn btn-gold btn-sm"
                   onClick={() =>
-                    tourIndex < TOUR_STOPS.length - 1
+                    tourIndex < activeTourStops.length - 1
                       ? handleTourStep(tourIndex + 1)
                       : handleTourStep(0)
                   }
                 >
-                  {tourIndex < TOUR_STOPS.length - 1
-                    ? 'Lanjut Tur'
-                    : 'Ulangi dari Awal'}
+                  {tourIndex < activeTourStops.length - 1
+                    ? t(lang, 'mascotNextTourBtn')
+                    : tr(lang, {
+                        id: 'Ulangi dari Awal',
+                        en: 'Restart Tour',
+                        ja: '最初からやり直す',
+                        zh: '重新开始导览',
+                        ko: '처음부터 다시',
+                        fr: 'Recommencer',
+                      })}
                   <ArrowRight size={14} aria-hidden="true" />
                 </button>
               </div>
@@ -1043,7 +1090,7 @@ export const NusaMascot: React.FC = () => {
             </button>
             <button
               type="button"
-              aria-label="Sembunyikan balon sapaan maskot"
+              aria-label={t(lang, 'langCloseBtn')}
               onClick={() => setBubbleDismissed(true)}
               style={{
                 background: 'transparent',
@@ -1063,11 +1110,14 @@ export const NusaMascot: React.FC = () => {
           type="button"
           className="mascot-fab-fullbody"
           aria-expanded={isOpen}
-          aria-label={
-            isOpen
-              ? 'Tutup pemandu maskot interaktif Nusa'
-              : 'Buka pemandu maskot interaktif Nusa'
-          }
+          aria-label={tr(lang, {
+            id: 'Buka pemandu maskot interaktif Nusa',
+            en: 'Open Nusa interactive mascot guide',
+            ja: 'Nusa対話ガイドを開く',
+            zh: '打开Nusa互动向导',
+            ko: 'Nusa 인터랙티브 가이드 열기',
+            fr: 'Ouvrir le guide mascotte Nusa',
+          })}
           onClick={() => {
             setIdlePoseIdx((idx) => idx + 1);
             setIsOpen((v) => !v);
@@ -1076,7 +1126,7 @@ export const NusaMascot: React.FC = () => {
           <NusaFullBodyFigure pose={activePose} className="mascot-fab-svg" />
           <span className="mascot-fab-badge">
             <MessageCircleQuestion size={12} aria-hidden="true" />
-            Tanya Nusa
+            {t(lang, 'mascotTabQa')}
           </span>
         </button>
       </div>

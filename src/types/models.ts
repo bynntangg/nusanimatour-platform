@@ -1,10 +1,11 @@
-export type LanguageCode = 'id' | 'en';
+export type LanguageCode = 'id' | 'en' | 'ja' | 'zh' | 'ko' | 'fr';
 export type TextSizeSetting = 'normal' | 'large' | 'xlarge';
 export type ContrastSetting = 'standard' | 'high';
 export type ReducedMotionSetting = 'system' | 'reduce' | 'no-preference';
 
 export interface UserPreferences {
   language: LanguageCode;
+  subtitleLanguage?: LanguageCode;
   textSize: TextSizeSetting;
   contrast: ContrastSetting;
   reducedMotion: ReducedMotionSetting;

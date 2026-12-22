@@ -2,18 +2,22 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Globe, QrCode, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { RegionId } from '../types/models';
+import { useApp } from '../context/AppContext';
 import {
   DESTINATIONS,
   REGIONS,
-  filterDestinations,
   getAllDestinationCategories,
 } from '../services/dataService';
+import { localizeDestination, localizeRegion } from '../services/contentI18n';
+import { t, translateCategory } from '../services/i18n';
 import { DestinationCard } from '../components/DestinationCard';
 import { EmptyState } from '../components/StateFeedback';
 import { MiniIslandSilhouette } from '../components/IslandRegionCard';
 import { PageHeroBanner } from '../components/PageVisuals';
 
 export const DestinationsPage: React.FC = () => {
+  const { state } = useApp();
+  const lang = state.user.preferences.language;
   const [searchQuery, setSearchQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState<RegionId | 'all'>('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -28,11 +32,35 @@ export const DestinationsPage: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [filterModalOpen]);
 
-  const categories = useMemo(() => getAllDestinationCategories(), []);
-  const filtered = useMemo(
-    () => filterDestinations(searchQuery, regionFilter, categoryFilter),
-    [searchQuery, regionFilter, categoryFilter],
+  const localizedRegions = useMemo(
+    () => REGIONS.map((r) => localizeRegion(r, lang)),
+    [lang],
   );
+  const categories = useMemo(() => getAllDestinationCategories(), []);
+
+  const filtered = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return DESTINATIONS.filter((dest) => {
+      if (regionFilter !== 'all' && dest.regionId !== regionFilter) return false;
+      if (categoryFilter !== 'all' && !dest.category.includes(categoryFilter)) return false;
+      if (!q) return true;
+      const loc = localizeDestination(dest, lang);
+      const hay = [
+        dest.name,
+        dest.province,
+        dest.region,
+        dest.summary,
+        loc.name,
+        loc.province,
+        loc.region,
+        loc.summary,
+        ...loc.highlights,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [searchQuery, regionFilter, categoryFilter, lang]);
 
   const activeFilterCount =
     (regionFilter !== 'all' ? 1 : 0) + (categoryFilter !== 'all' ? 1 : 0);
@@ -48,24 +76,32 @@ export const DestinationsPage: React.FC = () => {
       <PageHeroBanner
         variant="destinasi"
         showArt={false}
-        badgeText="Katalog • 6 Wilayah"
-        title={`Daftar Destinasi Nusantara (${DESTINATIONS.length})`}
-        description="30 destinasi unggulan Sabang sampai Merauke dengan animasi edukasi & QR Code."
+        badgeText={t(lang, 'destHeroBadge')}
+        title={t(lang, 'destHeroTitle')}
+        description={t(lang, 'destHeroDesc')}
       >
         <div className="chip-row hero-compact-actions">
-          <Link to="/explore" className="btn btn-gold btn-sm hero-compact-btn" aria-label="Buka Peta Globe 3D">
+          <Link
+            to="/explore"
+            className="btn btn-gold btn-sm hero-compact-btn"
+            aria-label={t(lang, 'exploreMode3D')}
+          >
             <Globe size={14} aria-hidden="true" />
-            Globe 3D
+            {t(lang, 'exploreMode3D')}
           </Link>
-          <Link to="/qr" className="btn btn-hero-glass btn-sm hero-compact-btn" aria-label="QR Code 30 Destinasi">
+          <Link
+            to="/qr"
+            className="btn btn-hero-glass btn-sm hero-compact-btn"
+            aria-label={t(lang, 'destQrChip')}
+          >
             <QrCode size={14} aria-hidden="true" />
-            QR 30 Destinasi
+            {t(lang, 'destQrChip')}
           </Link>
         </div>
       </PageHeroBanner>
 
-      {/* Compact Single-Row Search & Filter Modal Trigger */}
-      <section className="card" aria-label="Pencarian dan Filter Destinasi">
+      {/* Compact Search & Filter Modal Trigger */}
+      <section className="card" aria-label={t(lang, 'destFilterModalTitle')}>
         <div className="card-body stack-sm" style={{ padding: '0.78rem 0.9rem' }}>
           <div style={{ display: 'flex', gap: '0.45rem', alignItems: 'center' }}>
             <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
@@ -81,14 +117,14 @@ export const DestinationsPage: React.FC = () => {
                 }}
               />
               <label htmlFor="dest-search-input" className="sr-only">
-                Cari Destinasi
+                {t(lang, 'exploreSearchPlaceholder')}
               </label>
               <input
                 id="dest-search-input"
                 type="search"
                 className="input"
                 style={{ paddingLeft: '2.2rem' }}
-                placeholder="Cari destinasi..."
+                placeholder={t(lang, 'exploreSearchPlaceholder')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -101,17 +137,21 @@ export const DestinationsPage: React.FC = () => {
               onClick={() => setFilterModalOpen(true)}
             >
               <SlidersHorizontal size={15} aria-hidden="true" />
-              Filter{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+              {t(lang, 'destFilterBtn')}
+              {activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
             </button>
           </div>
 
           <div className="row-between" style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
             <span>
-              Menampilkan <strong>{filtered.length}</strong> dari {DESTINATIONS.length} destinasi
+              {t(lang, 'destShowingOf', {
+                shown: filtered.length,
+                total: DESTINATIONS.length,
+              })}
             </span>
             {(searchQuery || activeFilterCount > 0) && (
               <button type="button" className="btn btn-ghost btn-sm" onClick={resetFilters}>
-                Reset
+                {t(lang, 'exploreReset')}
               </button>
             )}
           </div>
@@ -120,9 +160,9 @@ export const DestinationsPage: React.FC = () => {
 
       {filtered.length === 0 ? (
         <EmptyState
-          title="Destinasi tidak ditemukan"
-          description="Coba kata kunci lain atau ubah filter wilayah dan kategori."
-          actionLabel="Tampilkan Semua Destinasi"
+          title={t(lang, 'exploreEmptyTitle')}
+          description={t(lang, 'destEmptyDesc')}
+          actionLabel={t(lang, 'destShowAllBtn')}
           onAction={resetFilters}
         />
       ) : (
@@ -133,7 +173,7 @@ export const DestinationsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Filter Modal: Wilayah & Kategori */}
+      {/* Filter Modal: Region & Category */}
       {filterModalOpen && (
         <div
           className="modal-backdrop"
@@ -150,12 +190,12 @@ export const DestinationsPage: React.FC = () => {
           >
             <div className="row-between">
               <h2 id="dest-filter-modal-title" style={{ margin: 0, fontSize: '1.12rem' }}>
-                Filter Wilayah &amp; Kategori
+                {t(lang, 'destFilterModalTitle')}
               </h2>
               <button
                 type="button"
                 className="icon-btn"
-                aria-label="Tutup filter destinasi"
+                aria-label={t(lang, 'langCloseBtn')}
                 onClick={() => setFilterModalOpen(false)}
               >
                 <X size={18} aria-hidden="true" />
@@ -163,16 +203,16 @@ export const DestinationsPage: React.FC = () => {
             </div>
 
             <div className="stack-sm">
-              <strong style={{ fontSize: '0.86rem' }}>Pilih Pulau / Wilayah</strong>
+              <strong style={{ fontSize: '0.86rem' }}>{t(lang, 'destChooseRegion')}</strong>
               <div className="chip-row">
                 <button
                   type="button"
                   className={`filter-chip ${regionFilter === 'all' ? 'active' : ''}`}
                   onClick={() => setRegionFilter('all')}
                 >
-                  Semua ({DESTINATIONS.length})
+                  {t(lang, 'exploreAllCount', { n: DESTINATIONS.length })}
                 </button>
-                {REGIONS.map((r) => (
+                {localizedRegions.map((r) => (
                   <button
                     key={r.id}
                     type="button"
@@ -192,14 +232,14 @@ export const DestinationsPage: React.FC = () => {
             </div>
 
             <div className="stack-sm">
-              <strong style={{ fontSize: '0.86rem' }}>Kategori Wisata</strong>
-              <div className="chip-row" role="group" aria-label="Filter kategori destinasi">
+              <strong style={{ fontSize: '0.86rem' }}>{t(lang, 'destChooseCat')}</strong>
+              <div className="chip-row" role="group" aria-label={t(lang, 'destChooseCat')}>
                 <button
                   type="button"
                   className={`filter-chip ${categoryFilter === 'all' ? 'active' : ''}`}
                   onClick={() => setCategoryFilter('all')}
                 >
-                  Semua Kategori
+                  {t(lang, 'destAllCat')}
                 </button>
                 {categories.map((cat) => (
                   <button
@@ -208,7 +248,7 @@ export const DestinationsPage: React.FC = () => {
                     className={`filter-chip ${categoryFilter === cat ? 'active' : ''}`}
                     onClick={() => setCategoryFilter(cat)}
                   >
-                    {cat}
+                    {translateCategory(lang, cat)}
                   </button>
                 ))}
               </div>
@@ -216,14 +256,14 @@ export const DestinationsPage: React.FC = () => {
 
             <div className="row-between" style={{ marginTop: '0.25rem' }}>
               <button type="button" className="btn btn-secondary btn-sm" onClick={resetFilters}>
-                Reset Filter
+                {t(lang, 'destResetFilter')}
               </button>
               <button
                 type="button"
                 className="btn btn-gold btn-sm"
                 onClick={() => setFilterModalOpen(false)}
               >
-                Terapkan ({filtered.length})
+                {t(lang, 'destApplyFilter', { n: filtered.length })}
               </button>
             </div>
           </div>

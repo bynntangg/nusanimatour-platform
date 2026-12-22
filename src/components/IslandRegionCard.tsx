@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, MapPin } from 'lucide-react';
 import type { Destination, RegionId, RegionInfo } from '../types/models';
 import { REGION_COASTS, buildOrganicIslandPath } from '../utils/indonesiaGeo';
+import { useApp } from '../context/AppContext';
+import { localizeRegion } from '../services/contentI18n';
+import { t, tr } from '../services/i18n';
 
 interface IslandRegionCardProps {
   region: RegionInfo;
@@ -79,6 +82,10 @@ export const IslandRegionCard: React.FC<IslandRegionCardProps> = ({
   region,
   destinations,
 }) => {
+  const { state } = useApp();
+  const lang = state.user.preferences.language;
+  const locRegion = useMemo(() => localizeRegion(region, lang), [region, lang]);
+
   const { paths, pins, routes } = useMemo(() => {
     const built = buildRegionPaths(region.id);
     const builtPins = destinations.map((dest) => {
@@ -98,7 +105,14 @@ export const IslandRegionCard: React.FC<IslandRegionCardProps> = ({
     <Link
       to={`/explore?region=${region.id}`}
       className="island-region-card"
-      aria-label={`${region.name} — ${destinations.length} destinasi. ${region.tagline}`}
+      aria-label={`${locRegion.name} — ${destinations.length} ${tr(lang, {
+        id: 'destinasi',
+        en: 'destinations',
+        ja: 'か所',
+        zh: '个景点',
+        ko: '개 명소',
+        fr: 'destinations',
+      })}. ${locRegion.tagline}`}
       style={{ '--island-accent': region.accentColor } as React.CSSProperties}
     >
       {/* Pure Geographic Island Cutout Silhouette (no boxy rectangle border!) */}
@@ -111,32 +125,16 @@ export const IslandRegionCard: React.FC<IslandRegionCardProps> = ({
           role="img"
           aria-hidden="true"
         >
-          <defs>
-            <radialGradient id={`sea-halo-${region.id}`} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#FFC928" stopOpacity="0.26" />
-              <stop offset="68%" stopColor="#202020" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#F7F7F5" stopOpacity="0" />
-            </radialGradient>
-            <linearGradient
-              id={`island-terrain-${region.id}`}
-              x1="0%"
-              y1="0%"
-              x2="100%"
-              y2="100%"
-            >
-              <stop offset="0%" stopColor="#353535" />
-              <stop offset="65%" stopColor="#202020" />
-              <stop offset="100%" stopColor="#2A261B" />
-            </linearGradient>
-          </defs>
-
-          {/* Soft ocean shimmer halo — circular organic fade so edges are never boxy */}
+          {/* Soft Cream Halo Disc (Flat Solid Retro) */}
           <ellipse
             cx={VIEW_W / 2}
             cy={VIEW_H / 2 + 4}
             rx={VIEW_W * 0.44}
             ry={VIEW_H * 0.41}
-            fill={`url(#sea-halo-${region.id})`}
+            fill="#FFF1C2"
+            stroke="#16120F"
+            strokeWidth="1.5"
+            strokeDasharray="6 4"
           />
 
           {/* Subtle nautical ring accent */}
@@ -147,8 +145,8 @@ export const IslandRegionCard: React.FC<IslandRegionCardProps> = ({
             ry={VIEW_H * 0.35}
             fill="none"
             stroke={region.accentColor}
-            strokeOpacity="0.16"
-            strokeWidth="1"
+            strokeOpacity="0.22"
+            strokeWidth="1.2"
             strokeDasharray="4 6"
           />
 
@@ -160,17 +158,17 @@ export const IslandRegionCard: React.FC<IslandRegionCardProps> = ({
               y1={rt.y1}
               x2={rt.x2}
               y2={rt.y2}
-              stroke="#C7A45B"
-              strokeWidth="1.6"
+              stroke="#16120F"
+              strokeWidth="1.8"
               strokeDasharray="4 4"
               opacity="0.7"
             />
           ))}
 
-          {/* 3D Relief Base Shadow Extrusion following real island silhouette */}
-          <g transform="translate(3, 7)" opacity="0.22">
+          {/* 3D Relief Base Hard Shadow Extrusion */}
+          <g transform="translate(5, 6)">
             {paths.map((d, idx) => (
-              <path key={`extrude-${idx}`} d={d} fill="#000000" />
+              <path key={`extrude-${idx}`} d={d} fill="#16120F" />
             ))}
           </g>
 
@@ -180,20 +178,19 @@ export const IslandRegionCard: React.FC<IslandRegionCardProps> = ({
               <path
                 key={`land-${idx}`}
                 d={d}
-                fill={`url(#island-terrain-${region.id})`}
-                stroke="#F7F7F5"
-                strokeWidth="2.4"
+                fill={region.accentColor}
+                stroke="#16120F"
+                strokeWidth="2.6"
                 strokeLinejoin="round"
               />
             ))}
-            {/* Inner Gold Shoreline Rim */}
+            {/* Inner Gold Shoreline Accent */}
             {paths.map((d, idx) => (
               <path
                 key={`rim-${idx}`}
                 d={d}
                 fill="none"
-                stroke="#FFC928"
-                strokeOpacity="0.55"
+                stroke="#FFC93C"
                 strokeWidth="1.2"
                 strokeLinejoin="round"
               />
@@ -203,30 +200,25 @@ export const IslandRegionCard: React.FC<IslandRegionCardProps> = ({
           {/* 5 Real Geographic Destination Pins plotted onto the island */}
           {pins.map((pin) => (
             <g key={pin.slug} transform={`translate(${pin.x}, ${pin.y})`}>
-              <circle r="7.5" fill="#FFC928" opacity="0.32" />
-              <circle
-                r="4"
-                fill="#FFC928"
-                stroke="#FFFFFF"
-                strokeWidth="1.6"
-              />
+              <circle r="6" fill="#FFC93C" stroke="#16120F" strokeWidth="1.8" />
+              <circle r="2" fill="#16120F" />
             </g>
           ))}
         </svg>
 
-        {/* Compact floating region code pill anchored gently onto edge */}
+        {/* Compact region label */}
         <span className="island-code-pill">
           <MapPin size={12} aria-hidden="true" />
-          {region.badgeCode} • {destinations.length} destinasi
+          {region.badgeCode} • {destinations.length}
         </span>
       </div>
 
       {/* Organic non-boxed Island Info Typography */}
       <div className="island-card-caption">
-        <h3 className="island-card-title">{region.name}</h3>
-        <p className="island-card-tagline">{region.tagline}</p>
+        <h3 className="island-card-title">{locRegion.name}</h3>
+        <p className="island-card-tagline">{locRegion.tagline}</p>
         <span className="island-card-cta">
-          Jelajahi Pulau
+          {t(lang, 'islandExploreBtn')}
           <ArrowRight size={14} aria-hidden="true" />
         </span>
       </div>

@@ -4,6 +4,8 @@ import { Download, QrCode, ExternalLink } from 'lucide-react';
 import type { Destination } from '../types/models';
 import { useApp } from '../context/AppContext';
 import { generateQrSvgString } from '../utils/qrMatrix';
+import { localizeDestination } from '../services/contentI18n';
+import { t, tr } from '../services/i18n';
 
 interface QRCodeGeneratorProps {
   destination: Destination;
@@ -16,7 +18,13 @@ const QRCodeGeneratorComponent: React.FC<QRCodeGeneratorProps> = ({
   compact = false,
   onScanTrigger,
 }) => {
-  const { requestScanIntro } = useApp();
+  const { state, requestScanIntro } = useApp();
+  const lang = state.user.preferences.language;
+  const locDest = useMemo(
+    () => localizeDestination(destination, lang),
+    [destination, lang],
+  );
+
   const originUrl =
     typeof window !== 'undefined' && window.location.origin
       ? `${window.location.origin}/destinasi/${destination.slug}?source=qr`
@@ -44,68 +52,76 @@ const QRCodeGeneratorComponent: React.FC<QRCodeGeneratorProps> = ({
 
   return (
     <div
-      className="card"
-      style={{ borderColor: 'var(--brand-gold)' }}
-      aria-label={`QR Code untuk ${destination.name}`}
+      className="card qr-card-item"
+      aria-label={`QR Code ${locDest.name}`}
     >
       <div className="card-body stack-sm">
-        <div className="row-between" style={{ gap: '0.35rem' }}>
+        <div className="row-between" style={{ gap: '0.35rem', flexWrap: 'wrap' }}>
           <span className="badge badge-gold badge-singleline">
             <QrCode size={12} aria-hidden="true" />
-            QR Unik (ECC M)
+            {tr(lang, {
+              id: 'QR Unik (ECC M)',
+              en: 'Unique QR (ECC M)',
+              ja: '専用QR (ECC M)',
+              zh: '专属二维码 (ECC M)',
+              ko: '고유 QR (ECC M)',
+              fr: 'QR Unique (ECC M)',
+            })}
           </span>
-          <span className="qr-slug-label">
-            /{destination.slug}
-          </span>
+          <span className="qr-slug-label">/{destination.slug}</span>
         </div>
 
         <div className="qr-generator-layout">
           <img
             src={svgDataUri}
-            alt={`QR Code menuju halaman destinasi ${destination.name} (${destination.qr_url})`}
-            width={compact ? 104 : 132}
-            height={compact ? 104 : 132}
+            alt={`QR ${locDest.name} (${destination.qr_url})`}
+            width={compact ? 104 : 124}
+            height={compact ? 104 : 124}
             className="qr-code-thumb"
           />
 
           <div className="stack-sm qr-generator-meta">
             <div>
-              <strong className="qr-dest-title">{destination.name}</strong>
-              <div className="qr-dest-province">
-                {destination.province}
-              </div>
+              <strong className="qr-dest-title">{locDest.name}</strong>
+              <div className="qr-dest-province">{locDest.province}</div>
             </div>
 
-            <div className="qr-url-pill">
-              {destination.qr_url}
-            </div>
+            <div className="qr-url-pill">{destination.qr_url}</div>
 
-            <div className="chip-row qr-actions-row">
+            <div className="qr-actions-row">
               <Link
                 to={`/destinasi/${destination.slug}?source=qr`}
-                className="btn btn-primary btn-sm hero-compact-btn"
+                className="btn btn-primary btn-sm qr-action-btn"
                 onClick={() => {
                   onScanTrigger?.();
                   requestScanIntro();
                 }}
               >
                 <ExternalLink size={13} aria-hidden="true" />
-                Simulasi Pindai QR
+                {t(lang, 'qrSimulateScanBtn')}
               </Link>
               {!compact && (
                 <button
                   type="button"
-                  className="btn btn-secondary btn-sm hero-compact-btn"
+                  className="btn btn-secondary btn-sm qr-action-btn"
                   onClick={handleDownloadSvg}
                 >
                   <Download size={13} aria-hidden="true" />
-                  Unduh SVG
+                  {t(lang, 'qrDownloadSvgBtn')}
                 </button>
               )}
             </div>
             {!compact && (
               <span className="qr-local-test-hint">
-                Tautan uji lokal: {originUrl}
+                {tr(lang, {
+                  id: 'Tautan uji lokal:',
+                  en: 'Local test link:',
+                  ja: 'ローカルテストリンク:',
+                  zh: '本地测试链接:',
+                  ko: '로컬 테스트 링크:',
+                  fr: 'Lien test local :',
+                })}{' '}
+                {originUrl}
               </span>
             )}
           </div>

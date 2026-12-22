@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { MapPin, RotateCcw } from 'lucide-react';
 import type { Destination, RegionId, RegionInfo } from '../types/models';
 import { REGION_COASTS, REGION_FILL_COLORS } from '../utils/indonesiaGeo';
+import { useApp } from '../context/AppContext';
+import { t, tr } from '../services/i18n';
 
 interface Map2DFallbackProps {
   regions: RegionInfo[];
@@ -188,20 +190,31 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
     });
   }, [visibleDestinations]);
 
+  const { state } = useApp();
+  const lang = state.user.preferences.language;
+
   return (
-    <div className="map-2d-shell" role="region" aria-label="Peta Kepulauan Indonesia 2D">
+    <div
+      className="map-2d-shell"
+      role="region"
+      aria-label={tr(lang, {
+        id: 'Peta Kepulauan Indonesia 2D',
+        en: '2D Indonesia Archipelago Map',
+        ja: '2D インドネシア諸島マップ',
+        zh: '2D 印度尼西亚群岛地图',
+        ko: '2D 인도네시아 군도 지도',
+        fr: 'Carte 2D de l’Archipel Indonésien',
+      })}
+    >
       {webglUnavailableReason && (
         <div className="notice-banner notice-info" style={{ marginBottom: '0.75rem' }}>
-          <span>
-            Perangkat atau browser menjalankan mode <strong>Alternatif Peta 2D</strong>{' '}
-            untuk menjaga performa dan aksesibilitas setara tanpa WebGL.
-          </span>
+          <span>{t(lang, 'map2DNotice')}</span>
         </div>
       )}
 
       <div className="row-between" style={{ marginBottom: '0.65rem' }}>
         <span style={{ fontSize: '0.86rem', fontWeight: 700, color: '#174C3C' }}>
-          Menampilkan {visibleDestinations.length} marker & nama destinasi langsung
+          {t(lang, 'map2DShowingMarkers', { n: visibleDestinations.length })}
         </span>
         <button
           type="button"
@@ -209,7 +222,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
           onClick={onResetMap}
         >
           <RotateCcw size={15} aria-hidden="true" />
-          Kembali ke Peta Indonesia
+          {t(lang, 'map2DResetBtn')}
         </button>
       </div>
 
@@ -222,8 +235,8 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
             width: '100%',
             height: 'auto',
             borderRadius: '14px',
-            background: 'linear-gradient(180deg, #dff1f6 0%, #c6e5ee 100%)',
-            border: '1px solid var(--border-color)',
+            background: '#DCE8FF',
+            border: '2.5px solid var(--ink)',
           }}
         >
           <path
@@ -326,8 +339,7 @@ export const Map2DFallback: React.FC<Map2DFallbackProps> = ({
         }}
       >
         <MapPin size={15} aria-hidden="true" />
-        Klik marker atau nama destinasi langsung pada peta (atau daftar di samping/bawah)
-        untuk membuka detail destinasi dan animasi pembuka.
+        {t(lang, 'map2DHint')}
       </p>
     </div>
   );

@@ -5,6 +5,8 @@ import { RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import type { Destination, RegionId, RegionInfo } from '../types/models';
 import { detectWebGLSupport } from '../utils/webgl';
 import { REGION_COASTS, REGION_FILL_COLORS } from '../utils/indonesiaGeo';
+import { useApp } from '../context/AppContext';
+import { t } from '../services/i18n';
 
 interface Globe3DViewProps {
   regions: RegionInfo[];
@@ -412,6 +414,8 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
   onResetGlobe,
   onWebGLUnavailable,
 }) => {
+  const { state } = useApp();
+  const lang = state.user.preferences.language;
   const containerRef = useRef<HTMLDivElement>(null);
   const targetViewRef = useRef({ ...INDONESIA_CENTER });
   const currentViewRef = useRef({ ...INDONESIA_CENTER });
@@ -799,7 +803,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
               borderColor: 'rgba(199, 164, 91, 0.45)',
             }}
           >
-            Seret 1 jari putar • Cubit 2 jari/scroll zoom • Klik titik
+            {t(lang, 'globeHudHint')}
           </span>
 
           <button
@@ -808,7 +812,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
             onClick={handleReset}
           >
             <RotateCcw size={15} aria-hidden="true" />
-            Kembali ke Globe
+            {t(lang, 'globeResetView')}
           </button>
         </div>
 
@@ -816,7 +820,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
           <button
             type="button"
             className="icon-btn"
-            aria-label="Zoom In Globe"
+            aria-label={t(lang, 'globeZoomIn')}
             onClick={() => zoomByScale(0.66)}
           >
             <ZoomIn size={17} aria-hidden="true" />
@@ -824,7 +828,7 @@ export const Globe3DView: React.FC<Globe3DViewProps> = ({
           <button
             type="button"
             className="icon-btn"
-            aria-label="Zoom Out Globe"
+            aria-label={t(lang, 'globeZoomOut')}
             onClick={() => zoomByScale(1.48)}
           >
             <ZoomOut size={17} aria-hidden="true" />

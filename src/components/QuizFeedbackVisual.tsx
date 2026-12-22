@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React from 'react';
 import {
   Award,
   CheckCircle2,
@@ -10,6 +10,8 @@ import {
   Trophy,
   XCircle,
 } from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { t, tr } from '../services/i18n';
 
 interface QuizAnswerFeedbackVisualProps {
   isCorrect: boolean;
@@ -20,7 +22,7 @@ interface QuizAnswerFeedbackVisualProps {
 
 /**
  * Interactive visual feedback banner shown immediately after checking a quiz answer.
- * Renders a celebratory emerald-gold burst on correct answers or an encouraging clue visual on mistakes.
+ * Uses flat retro pixel-outlined colors for AA clarity.
  */
 export const QuizAnswerFeedbackVisual: React.FC<QuizAnswerFeedbackVisualProps> = ({
   isCorrect,
@@ -28,7 +30,8 @@ export const QuizAnswerFeedbackVisual: React.FC<QuizAnswerFeedbackVisualProps> =
   correctAnswerText,
   explanation,
 }) => {
-  const uid = useId().replace(/:/g, '');
+  const { state } = useApp();
+  const lang = state.user.preferences.language;
 
   return (
     <div
@@ -39,36 +42,25 @@ export const QuizAnswerFeedbackVisual: React.FC<QuizAnswerFeedbackVisualProps> =
       <div className="quiz-feedback-visual-art" aria-hidden="true">
         {isCorrect ? (
           <svg viewBox="0 0 88 88" className="quiz-feedback-svg">
-            <defs>
-              <linearGradient id={`q-ok-bg-${uid}`} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#22c55e" />
-                <stop offset="100%" stopColor="#15803d" />
-              </linearGradient>
-              <linearGradient id={`q-ok-ring-${uid}`} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#FFC928" />
-                <stop offset="100%" stopColor="#f59e0b" />
-              </linearGradient>
-            </defs>
-            {/* Festive Sparkles */}
-            <circle cx="15" cy="18" r="4" fill="#FFC928" />
-            <circle cx="74" cy="20" r="3.5" fill="#4ade80" />
-            <path d="M72 64 L75 70 L81 73 L75 76 L72 82 L69 76 L63 73 L69 70 Z" fill="#FFC928" />
-            <path d="M16 62 L18 66 L22 68 L18 70 L16 74 L14 70 L10 68 L14 66 Z" fill="#86efac" />
-            {/* Gold Sunburst Ring + Emerald Check Coin */}
+            {/* Retro Pixel Sparkles */}
+            <rect x="12" y="14" width="7" height="7" fill="#FFC93C" stroke="#16120F" strokeWidth="1.5" />
+            <rect x="70" y="16" width="6" height="6" fill="#17A67C" stroke="#16120F" strokeWidth="1.5" />
+            <path d="M72 64 L75 70 L81 73 L75 76 L72 82 L69 76 L63 73 L69 70 Z" fill="#FFC93C" stroke="#16120F" strokeWidth="1.2" />
+            {/* Sunburst Ring + Mint Check Coin */}
             <circle
               cx="44"
               cy="44"
               r="30"
-              fill="none"
-              stroke={`url(#q-ok-ring-${uid})`}
-              strokeWidth="3.5"
+              fill="#FFFBF2"
+              stroke="#FFC93C"
+              strokeWidth="4"
               strokeDasharray="6 4"
             />
-            <circle cx="44" cy="44" r="24" fill={`url(#q-ok-bg-${uid})`} />
+            <circle cx="44" cy="44" r="24" fill="#17A67C" stroke="#16120F" strokeWidth="2.8" />
             <path
               d="M33 44.5 L40.5 52 L56 36.5"
               fill="none"
-              stroke="#ffffff"
+              stroke="#16120F"
               strokeWidth="4.8"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -76,37 +68,29 @@ export const QuizAnswerFeedbackVisual: React.FC<QuizAnswerFeedbackVisualProps> =
           </svg>
         ) : (
           <svg viewBox="0 0 88 88" className="quiz-feedback-svg">
-            <defs>
-              <linearGradient id={`q-err-bg-${uid}`} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#f97316" />
-                <stop offset="100%" stopColor="#dc2626" />
-              </linearGradient>
-            </defs>
-            {/* Gentle Clue Orbits & Compass Magnifier */}
-            <circle cx="16" cy="22" r="3.5" fill="#fbbf24" />
-            <circle cx="73" cy="64" r="3.5" fill="#fdba74" />
+            <rect x="13" y="19" width="6" height="6" fill="#FFC93C" stroke="#16120F" strokeWidth="1.5" />
             <circle
               cx="44"
               cy="44"
               r="30"
-              fill="#fff7ed"
-              stroke="#fb923c"
-              strokeWidth="2.5"
+              fill="#FFFBF2"
+              stroke="#F6633F"
+              strokeWidth="2.8"
               strokeDasharray="5 4"
             />
-            <circle cx="44" cy="44" r="22" fill={`url(#q-err-bg-${uid})`} />
+            <circle cx="44" cy="44" r="22" fill="#F6633F" stroke="#16120F" strokeWidth="2.8" />
             <path
               d="M36 36 L52 52 M52 36 L36 52"
               fill="none"
-              stroke="#ffffff"
+              stroke="#16120F"
               strokeWidth="4.4"
               strokeLinecap="round"
             />
-            {/* Glowing Clue Badge */}
-            <circle cx="66" cy="24" r="11" fill="#FFC928" stroke="#ffffff" strokeWidth="2" />
+            {/* High-Contrast Clue Badge */}
+            <circle cx="66" cy="24" r="11" fill="#FFC93C" stroke="#16120F" strokeWidth="2.4" />
             <path
               d="M66 18.5 V25 M66 28 V29.2"
-              stroke="#202020"
+              stroke="#16120F"
               strokeWidth="2.6"
               strokeLinecap="round"
             />
@@ -120,17 +104,17 @@ export const QuizAnswerFeedbackVisual: React.FC<QuizAnswerFeedbackVisualProps> =
             <>
               <span className="badge quiz-pill-correct">
                 <CheckCircle2 size={13} aria-hidden="true" />
-                +1 Poin Benar
+                {t(lang, 'quizCorrectPill')}
               </span>
               {streak >= 2 ? (
                 <span className="badge quiz-pill-streak">
                   <Flame size={13} aria-hidden="true" />
-                  Streak {streak}x Beruntun!
+                  {t(lang, 'quizStreakBadge', { n: streak })}
                 </span>
               ) : (
                 <span className="badge badge-gold">
                   <Sparkles size={12} aria-hidden="true" />
-                  Mantap!
+                  {t(lang, 'quizGreatPill')}
                 </span>
               )}
             </>
@@ -138,11 +122,11 @@ export const QuizAnswerFeedbackVisual: React.FC<QuizAnswerFeedbackVisualProps> =
             <>
               <span className="badge quiz-pill-wrong">
                 <XCircle size={13} aria-hidden="true" />
-                Perlu Dicek Lagi
+                {t(lang, 'quizWrongPill')}
               </span>
               <span className="badge quiz-pill-clue">
                 <Lightbulb size={12} aria-hidden="true" />
-                Fakta Baru
+                {t(lang, 'quizNewFactPill')}
               </span>
             </>
           )}
@@ -150,9 +134,9 @@ export const QuizAnswerFeedbackVisual: React.FC<QuizAnswerFeedbackVisualProps> =
 
         <p className="quiz-feedback-heading">
           {isCorrect ? (
-            <strong>Jawaban Tepat!</strong>
+            <strong>{t(lang, 'quizCorrectHeading')}</strong>
           ) : (
-            <strong>Belum Tepat — Jawaban benar: {correctAnswerText}</strong>
+            <strong>{t(lang, 'quizWrongHeading', { ans: correctAnswerText })}</strong>
           )}
         </p>
         <p className="quiz-feedback-desc">{explanation}</p>
@@ -184,7 +168,8 @@ export const QuizCompletionVisual: React.FC<QuizCompletionVisualProps> = ({
   xpAwardedNow,
   results,
 }) => {
-  const uid = useId().replace(/:/g, '');
+  const { state } = useApp();
+  const lang = state.user.preferences.language;
   const safeTotal = Math.max(1, totalCount);
   const accuracyPct = Math.round((correctCount / safeTotal) * 100);
   const stars = !passed ? 0 : accuracyPct >= 95 ? 3 : accuracyPct >= 75 ? 2 : 1;
@@ -196,79 +181,57 @@ export const QuizCompletionVisual: React.FC<QuizCompletionVisualProps> = ({
   return (
     <div className={`quiz-finish-visual ${passed ? 'is-passed' : 'is-retry'}`}>
       <div className="quiz-finish-top">
-        {/* Custom Achievement / Expedition Scene SVG */}
+        {/* Flat Retro Trophy / Compass Visual */}
         <div className="quiz-finish-illustration" aria-hidden="true">
           {passed ? (
             <svg viewBox="0 0 120 110" className="quiz-finish-svg">
-              <defs>
-                <linearGradient id={`trophy-gold-${uid}`} x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#FFE17D" />
-                  <stop offset="55%" stopColor="#FFC928" />
-                  <stop offset="100%" stopColor="#d97706" />
-                </linearGradient>
-                <radialGradient id={`trophy-glow-${uid}`} cx="50%" cy="48%" r="50%">
-                  <stop offset="0%" stopColor="#FFC928" stopOpacity="0.45" />
-                  <stop offset="100%" stopColor="#FFC928" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <circle cx="60" cy="54" r="48" fill={`url(#trophy-glow-${uid})`} />
-              {/* Confetti */}
-              <rect x="16" y="22" width="8" height="4" rx="2" transform="rotate(-24 20 24)" fill="#4ade80" />
-              <rect x="94" y="26" width="8" height="4" rx="2" transform="rotate(28 98 28)" fill="#FFC928" />
-              <circle cx="24" cy="68" r="4" fill="#fbbf24" />
-              <circle cx="98" cy="66" r="4" fill="#34d399" />
-              <path d="M90 12 L92 17 L97 19 L92 21 L90 26 L88 21 L83 19 L88 17 Z" fill="#fef08a" />
-              <path d="M26 38 L27.5 42 L31.5 43.5 L27.5 45 L26 49 L24.5 45 L20.5 43.5 L24.5 42 Z" fill="#86efac" />
+              <circle cx="60" cy="54" r="46" fill="#2B45C8" stroke="#FFC93C" strokeWidth="2.5" strokeDasharray="6 4" />
+              {/* Pixel Confetti */}
+              <rect x="16" y="20" width="8" height="8" fill="#17A67C" stroke="#16120F" strokeWidth="1.5" />
+              <rect x="94" y="24" width="8" height="8" fill="#F6633F" stroke="#16120F" strokeWidth="1.5" />
+              <rect x="22" y="68" width="7" height="7" fill="#FFC93C" stroke="#16120F" strokeWidth="1.5" />
+              <rect x="94" y="64" width="7" height="7" fill="#17A67C" stroke="#16120F" strokeWidth="1.5" />
               {/* Trophy Cup */}
               <path
                 d="M36 28 H84 V48 C84 62 73 73 60 73 C47 73 36 62 36 48 Z"
-                fill={`url(#trophy-gold-${uid})`}
-                stroke="#ffffff"
-                strokeWidth="2"
+                fill="#FFC93C"
+                stroke="#16120F"
+                strokeWidth="2.6"
               />
               {/* Handles */}
               <path
                 d="M36 33 H25 C22 33 21 47 29 51 C32 52 36 51 37 49"
                 fill="none"
-                stroke="#FFC928"
+                stroke="#FFC93C"
                 strokeWidth="4"
                 strokeLinecap="round"
               />
               <path
                 d="M84 33 H95 C98 33 99 47 91 51 C88 52 84 51 83 49"
                 fill="none"
-                stroke="#FFC928"
+                stroke="#FFC93C"
                 strokeWidth="4"
                 strokeLinecap="round"
               />
               {/* Center Star */}
               <path
                 d="M60 36 L63.2 43 L71 44 L65.2 49.4 L66.8 57 L60 53.2 L53.2 57 L54.8 49.4 L49 44 L56.8 43 Z"
-                fill="#202020"
+                fill="#16120F"
               />
               {/* Stem & Base */}
-              <rect x="54" y="72" width="12" height="12" rx="2" fill="#d97706" />
-              <rect x="40" y="84" width="40" height="10" rx="4" fill="#ffffff" />
-              <rect x="44" y="86" width="32" height="4" rx="2" fill="#FFC928" />
+              <rect x="54" y="72" width="12" height="12" fill="#F28B3A" stroke="#16120F" strokeWidth="2" />
+              <rect x="40" y="84" width="40" height="10" rx="4" fill="#FFFBF2" stroke="#16120F" strokeWidth="2.2" />
             </svg>
           ) : (
             <svg viewBox="0 0 120 110" className="quiz-finish-svg">
-              <defs>
-                <linearGradient id={`compass-face-${uid}`} x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#fff7ed" />
-                  <stop offset="100%" stopColor="#fed7aa" />
-                </linearGradient>
-              </defs>
-              <circle cx="60" cy="54" r="44" fill="#fff7ed" stroke="#fdba74" strokeWidth="2.5" strokeDasharray="6 4" />
-              <circle cx="60" cy="54" r="32" fill={`url(#compass-face-${uid})`} stroke="#ea580c" strokeWidth="3.5" />
+              <circle cx="60" cy="54" r="44" fill="#FFFBF2" stroke="#16120F" strokeWidth="2.5" strokeDasharray="6 4" />
+              <circle cx="60" cy="54" r="32" fill="#FFC93C" stroke="#16120F" strokeWidth="3" />
               {/* Compass Needle */}
-              <polygon points="60,29 66,54 54,54" fill="#dc2626" />
-              <polygon points="60,79 66,54 54,54" fill="#202020" />
-              <circle cx="60" cy="54" r="5" fill="#FFC928" stroke="#202020" strokeWidth="2" />
-              {/* Sparkle Encouragement */}
-              <circle cx="24" cy="24" r="4" fill="#fbbf24" />
-              <circle cx="96" cy="28" r="3.5" fill="#fb923c" />
-              <circle cx="94" cy="82" r="4" fill="#fbbf24" />
+              <polygon points="60,29 66,54 54,54" fill="#F6633F" stroke="#16120F" strokeWidth="1.5" />
+              <polygon points="60,79 66,54 54,54" fill="#16120F" />
+              <circle cx="60" cy="54" r="5" fill="#FFFBF2" stroke="#16120F" strokeWidth="2" />
+              <rect x="20" y="22" width="7" height="7" fill="#F6633F" stroke="#16120F" strokeWidth="1.5" />
+              <rect x="92" y="26" width="7" height="7" fill="#17A67C" stroke="#16120F" strokeWidth="1.5" />
             </svg>
           )}
         </div>
@@ -279,40 +242,43 @@ export const QuizCompletionVisual: React.FC<QuizCompletionVisualProps> = ({
             {passed ? (
               <span className="badge quiz-pill-gold-solid">
                 <Trophy size={13} aria-hidden="true" />
-                Kuis Tuntas!
+                {t(lang, 'quizDonePill')}
               </span>
             ) : (
               <span className="badge quiz-pill-wrong">
                 <Compass size={13} aria-hidden="true" />
-                Hampir Berhasil!
+                {t(lang, 'quizRetryPill')}
               </span>
             )}
             {passed && xpAwardedNow > 0 && (
               <span className="badge quiz-pill-correct">
                 <Sparkles size={13} aria-hidden="true" />
-                +{xpAwardedNow} XP Baru
+                {t(lang, 'quizNewXpPill', { xp: xpAwardedNow })}
               </span>
             )}
           </div>
 
           <h3 className="quiz-finish-title">
             {passed
-              ? `Selamat! Misi Kuis ${destinationName} Tuntas`
-              : `Skor ${correctCount}/${totalCount} — Yuk Coba Lagi!`}
+              ? t(lang, 'quizPassTitle', { name: destinationName })
+              : t(lang, 'quizFailTitle', { correct: correctCount, total: totalCount })}
           </h3>
 
           <p className="quiz-finish-subtitle">
-            Skor benar: {correctCount} dari {totalCount} soal (syarat lulus minimal {minPassScore}{' '}
-            benar).
+            {t(lang, 'quizPassSubtitle', {
+              correct: correctCount,
+              total: totalCount,
+              min: minPassScore,
+            })}{' '}
             {passed
               ? xpAwardedNow > 0
-                ? ` Anda memperoleh +${xpAwardedNow} XP menuju medali & peringkat!`
-                : ' Misi kuis ini sudah tercatat tuntas pada skor Anda.'
-              : ` Kurang ${remainingNeeded} jawaban benar lagi untuk membuka hadiah +60 XP!`}
+                ? `+${xpAwardedNow} XP!`
+                : ''
+              : `(-${remainingNeeded})`}
           </p>
 
           {passed && (
-            <div className="quiz-stars-row" aria-label={`Peringkat ${stars} dari 3 bintang`}>
+            <div className="quiz-stars-row" aria-label={`${stars}/3`}>
               {[1, 2, 3].map((idx) => (
                 <Star
                   key={idx}
@@ -323,14 +289,39 @@ export const QuizCompletionVisual: React.FC<QuizCompletionVisualProps> = ({
                 />
               ))}
               <span className="quiz-stars-label">
-                {stars === 3 ? 'Sempurna!' : stars === 2 ? 'Hebat Sekali!' : 'Misi Lulus!'}
+                {stars === 3
+                  ? tr(lang, {
+                      id: 'Sempurna!',
+                      en: 'Perfect!',
+                      ja: 'パーフェクト！',
+                      zh: '完美满分！',
+                      ko: '완벽해요!',
+                      fr: 'Parfait !',
+                    })
+                  : stars === 2
+                    ? tr(lang, {
+                        id: 'Hebat Sekali!',
+                        en: 'Awesome!',
+                        ja: '素晴らしい！',
+                        zh: '表现优异！',
+                        ko: '훌륭해요!',
+                        fr: 'Excellent !',
+                      })
+                    : tr(lang, {
+                        id: 'Misi Lulus!',
+                        en: 'Mission Passed!',
+                        ja: 'ミッションクリア！',
+                        zh: '闯关成功！',
+                        ko: '미션 통과!',
+                        fr: 'Mission Réussie !',
+                      })}
               </span>
             </div>
           )}
         </div>
 
         {/* Circular Score Ring */}
-        <div className="quiz-accuracy-ring-wrap" aria-label={`Akurasi ${accuracyPct} persen`}>
+        <div className="quiz-accuracy-ring-wrap" aria-label={`${accuracyPct}%`}>
           <svg viewBox="0 0 64 64" width="64" height="64">
             <circle
               cx="32"
@@ -363,19 +354,22 @@ export const QuizCompletionVisual: React.FC<QuizCompletionVisualProps> = ({
               {accuracyPct}%
             </text>
           </svg>
-          <span className="quiz-accuracy-caption">Akurasi</span>
+          <span className="quiz-accuracy-caption">{t(lang, 'quizAccuracyLabel')}</span>
         </div>
       </div>
 
       {/* 10-Question Visual Scorecard */}
-      <div className="quiz-scorecard-strip" aria-label="Ringkasan jawaban 10 soal">
+      <div className="quiz-scorecard-strip" aria-label={t(lang, 'quizScorecardTitle', { n: totalCount })}>
         <div className="quiz-scorecard-head">
           <span>
             <Award size={13} aria-hidden="true" />
-            Rincian {totalCount} Soal
+            {t(lang, 'quizScorecardTitle', { n: totalCount })}
           </span>
           <span>
-            {correctCount} Benar • {Math.max(0, totalCount - correctCount)} Salah
+            {t(lang, 'quizScorecardCounts', {
+              correct: correctCount,
+              wrong: Math.max(0, totalCount - correctCount),
+            })}
           </span>
         </div>
         <div className="quiz-scorecard-pills">
@@ -383,7 +377,7 @@ export const QuizCompletionVisual: React.FC<QuizCompletionVisualProps> = ({
             <span
               key={idx}
               className={`quiz-score-pill ${res === 'correct' ? 'is-ok' : 'is-err'}`}
-              title={`Soal ${idx + 1}: ${res === 'correct' ? 'Benar' : 'Salah'}`}
+              title={`#${idx + 1}`}
             >
               {res === 'correct' ? (
                 <CheckCircle2 size={11} aria-hidden="true" />

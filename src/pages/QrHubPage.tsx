@@ -11,11 +11,9 @@ import {
 } from 'lucide-react';
 import type { RegionId } from '../types/models';
 import { useApp } from '../context/AppContext';
-import {
-  DESTINATIONS,
-  REGIONS,
-  filterDestinations,
-} from '../services/dataService';
+import { DESTINATIONS, REGIONS } from '../services/dataService';
+import { localizeDestination, localizeRegion } from '../services/contentI18n';
+import { t, tr } from '../services/i18n';
 import { QRCodeGenerator } from '../components/QRCodeGenerator';
 import { PageHeroBanner } from '../components/PageVisuals';
 
@@ -42,7 +40,8 @@ function extractSlugFromQrInput(rawInput: string): string {
 
 export const QrHubPage: React.FC = () => {
   const navigate = useNavigate();
-  const { requestScanIntro } = useApp();
+  const { state, requestScanIntro } = useApp();
+  const lang = state.user.preferences.language;
   const [regionFilter, setRegionFilter] = useState<RegionId | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [qrInput, setQrInput] = useState('');
@@ -52,13 +51,18 @@ export const QrHubPage: React.FC = () => {
   const streamRef = useRef<MediaStream | null>(null);
   const scanTimerRef = useRef<number | null>(null);
 
+  const localizedRegions = useMemo(
+    () => REGIONS.map((r) => localizeRegion(r, lang)),
+    [lang],
+  );
+
   const stopCamera = () => {
     if (scanTimerRef.current !== null) {
       window.clearInterval(scanTimerRef.current);
       scanTimerRef.current = null;
     }
     if (streamRef.current) {
-      streamRef.current.getTracks().forEach((tr) => tr.stop());
+      streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
     setCameraActive(false);
@@ -78,7 +82,14 @@ export const QrHubPage: React.FC = () => {
     setCameraError(null);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setCameraError(
-        'Browser ini tidak mendukung akses kamera langsung. Gunakan simulasi pindai QR atau tempel URL QR di bawah.',
+        tr(lang, {
+          id: 'Browser ini tidak mendukung akses kamera langsung. Gunakan simulasi pindai QR atau tempel URL QR di bawah.',
+          en: 'This browser does not support direct camera access. Use the QR scan simulator or paste a QR URL below.',
+          ja: 'このブラウザはカメラ直接アクセスに対応していません。下のQRシミュレーターやURL入力をご利用ください。',
+          zh: '当前浏览器不支持直接调用摄像头，请使用下方扫码模拟或输入二维码链接。',
+          ko: '이 브라우저는 직접 카메라 접근을 지원하지 않습니다. 아래 QR 시뮬레이터 또는 URL 입력을 이용하세요.',
+          fr: 'Ce navigateur ne prend pas en charge l’accès caméra direct. Utilisez le simulateur ou collez l’URL QR ci-dessous.',
+        }),
       );
       return;
     }
@@ -114,52 +125,67 @@ export const QrHubPage: React.FC = () => {
       }, 60);
     } catch {
       setCameraError(
-        'Izin kamera ditolak atau tidak tersedia. Anda dapat menguji pemindaian QR melalui tombol simulasi atau input URL QR.',
+        tr(lang, {
+          id: 'Izin kamera ditolak atau tidak tersedia. Anda dapat menguji pemindaian QR melalui tombol simulasi atau input URL QR.',
+          en: 'Camera permission denied or unavailable. Test scanning via the simulator buttons or QR URL input below.',
+          ja: 'カメラ権限が拒否されたか利用できません。下のシミュレーターまたはQR URL入力でお試しください。',
+          zh: '未授予相机权限或设备不可用。您可以通过下方模拟按钮或输入框体验扫码功能。',
+          ko: '카메라 권한이 거부되었거나 사용할 수 없습니다. 아래 시뮬레이션 버튼이나 QR URL 입력으로 체험해 보세요.',
+          fr: 'Accès caméra refusé ou indisponible. Utilisez les boutons de simulation ou le champ URL ci-dessous.',
+        }),
       );
     }
   };
 
-  const filteredDestinations = useMemo(
-    () => filterDestinations(searchQuery, regionFilter, 'all'),
-    [searchQuery, regionFilter],
-  );
+  const filteredDestinations = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return DESTINATIONS.filter((d) => {
+      if (regionFilter !== 'all' && d.regionId !== regionFilter) return false;
+      if (!q) return true;
+      const loc = localizeDestination(d, lang);
+      return [d.name, d.slug, d.province, loc.name, loc.province, loc.region]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [searchQuery, regionFilter, lang]);
 
   return (
     <div className="stack-lg">
       <PageHeroBanner
         variant="qr"
         showArt={false}
-        badgeText="QR Code Destinasi"
-        title="Sistem QR Code & Pemindai Destinasi"
-        description="Pindai kode QR di titik wisata untuk menonton animasi edukasi seputar sejarah, demografi, dan informasi lokasi."
+        badgeText={t(lang, 'qrHeroBadge')}
+        title={t(lang, 'qrHeroTitle')}
+        description={t(lang, 'qrHeroDesc')}
       />
 
-      {/* Mengapa Scan QR di Lokasi (Bukan Scan Objek/Bangunan) */}
+      {/* Why Location QR */}
       <section className="card" aria-labelledby="qr-concept-revision-heading">
         <div className="card-body stack-sm">
           <div className="row-between">
             <h2 id="qr-concept-revision-heading" style={{ margin: 0, fontSize: '1.08rem' }}>
-              Mengapa Scan QR di Lokasi (Bukan Scan Objek/Bangunan)?
+              {t(lang, 'qrWhyTitle')}
             </h2>
-            <span className="badge badge-brand">Info Sistem</span>
+            <span className="badge badge-brand">{t(lang, 'qrWhyTag')}</span>
           </div>
           <div className="grid grid-2">
             <div className="edu-digest-box">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700 }}>
                 <WifiOff size={16} color="var(--brand-primary)" aria-hidden="true" />
-                1. Keterbatasan Sinyal Internet Wisata
+                {t(lang, 'qrWhy1Title')}
               </div>
               <p style={{ margin: '0.3rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                Scan objek butuh koneksi stabil untuk sinkronisasi Google Maps, sedangkan lokasi wisata sering minim sinyal.
+                {t(lang, 'qrWhy1Desc')}
               </p>
             </div>
             <div className="edu-digest-box">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 700 }}>
                 <Database size={16} color="var(--brand-primary)" aria-hidden="true" />
-                2. Kompleksitas Database &amp; Objek Mirip
+                {t(lang, 'qrWhy2Title')}
               </div>
               <p style={{ margin: '0.3rem 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                Pengenalan visual butuh database sangat besar agar tidak keliru membedakan objek serupa seperti antar-candi.
+                {t(lang, 'qrWhy2Desc')}
               </p>
             </div>
           </div>
@@ -167,15 +193,13 @@ export const QrHubPage: React.FC = () => {
       </section>
 
       {/* QR Scanner & URL Simulator */}
-      <section className="card" aria-label="Pemindai & Simulator QR Code">
+      <section className="card" aria-label={t(lang, 'qrScannerTitle')}>
         <div className="card-body stack-md">
           <div className="row-between">
-            <h2 style={{ margin: 0, fontSize: '1.2rem' }}>
-              Pindai QR Code Destinasi
-            </h2>
+            <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{t(lang, 'qrScannerTitle')}</h2>
             <span className="badge badge-brand">
               <QrCode size={14} aria-hidden="true" />
-              Satu QR = Satu Destinasi
+              {t(lang, 'qrOneDestTag')}
             </span>
           </div>
 
@@ -189,7 +213,7 @@ export const QrHubPage: React.FC = () => {
                     onClick={handleRequestCamera}
                   >
                     <Camera size={16} aria-hidden="true" />
-                    Buka Kamera Pemindai
+                    {t(lang, 'qrOpenCamBtn')}
                   </button>
                 ) : (
                   <button
@@ -197,7 +221,7 @@ export const QrHubPage: React.FC = () => {
                     className="btn btn-secondary btn-sm"
                     onClick={stopCamera}
                   >
-                    Tutup Kamera
+                    {t(lang, 'qrCloseCamBtn')}
                   </button>
                 )}
               </div>
@@ -232,7 +256,7 @@ export const QrHubPage: React.FC = () => {
                 className="stack-sm"
               >
                 <label htmlFor="qr-url-input" style={{ fontWeight: 700, fontSize: '0.9rem' }}>
-                  Uji Buka URL atau Slug Hasil Pindai QR
+                  {t(lang, 'qrUrlInputLabel')}
                 </label>
                 <div className="qr-scan-form-row">
                   <input
@@ -240,21 +264,19 @@ export const QrHubPage: React.FC = () => {
                     type="text"
                     className="input"
                     style={{ minWidth: 0, flex: 1 }}
-                    placeholder="Contoh: https://nusanimatour.vercel.app/destinasi/raja-ampat"
+                    placeholder="https://nusanimatour.vercel.app/destinasi/raja-ampat"
                     value={qrInput}
                     onChange={(e) => setQrInput(e.target.value)}
                   />
                   <button type="submit" className="btn btn-gold btn-sm">
-                    Buka
+                    {t(lang, 'qrOpenSlugBtn')}
                   </button>
                 </div>
               </form>
             </div>
 
             <div className="stack-sm">
-              <strong style={{ fontSize: '0.92rem' }}>
-                Pintasan Simulasi Pindai QR:
-              </strong>
+              <strong style={{ fontSize: '0.92rem' }}>{t(lang, 'qrSimShortcuts')}</strong>
               <div className="chip-row">
                 <button
                   type="button"
@@ -262,7 +284,8 @@ export const QrHubPage: React.FC = () => {
                   onClick={() => handleOpenScannedSlug('raja-ampat')}
                 >
                   <Sparkles size={14} aria-hidden="true" />
-                  Pindai QR Raja Ampat
+                  {t(lang, 'qrSimulateScanBtn')} •{' '}
+                  {localizeDestination(DESTINATIONS.find((d) => d.slug === 'raja-ampat') ?? DESTINATIONS[0], lang).name}
                 </button>
                 <button
                   type="button"
@@ -270,28 +293,38 @@ export const QrHubPage: React.FC = () => {
                   onClick={() => handleOpenScannedSlug('danau-toba')}
                 >
                   <Sparkles size={14} aria-hidden="true" />
-                  Pindai QR Danau Toba
+                  {t(lang, 'qrSimulateScanBtn')} •{' '}
+                  {localizeDestination(DESTINATIONS.find((d) => d.slug === 'danau-toba') ?? DESTINATIONS[0], lang).name}
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   onClick={() => handleOpenScannedSlug('candi-borobudur')}
                 >
-                  Pindai QR Candi Borobudur
+                  {t(lang, 'qrSimulateScanBtn')} •{' '}
+                  {localizeDestination(DESTINATIONS.find((d) => d.slug === 'candi-borobudur') ?? DESTINATIONS[0], lang).name}
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary btn-sm"
                   onClick={() => handleOpenScannedSlug('bromo')}
                 >
-                  Pindai QR Gunung Bromo
+                  {t(lang, 'qrSimulateScanBtn')} •{' '}
+                  {localizeDestination(DESTINATIONS.find((d) => d.slug === 'bromo') ?? DESTINATIONS[0], lang).name}
                 </button>
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm"
                   onClick={() => handleOpenScannedSlug('slug-tidak-dikenal')}
                 >
-                  Uji QR Tidak Dikenal
+                  {tr(lang, {
+                    id: 'Uji QR Tidak Dikenal',
+                    en: 'Test Unknown QR Slug',
+                    ja: '不明なQRをテスト',
+                    zh: '测试未知二维码',
+                    ko: '알 수 없는 QR 테스트',
+                    fr: 'Tester QR Inconnu',
+                  })}
                 </button>
               </div>
             </div>
@@ -299,12 +332,14 @@ export const QrHubPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Catalog of All 30 Unique QR Codes (FR-15, AT-19) */}
+      {/* Catalog of All 30 Unique QR Codes */}
       <section className="stack-md" aria-labelledby="qr-catalog-heading">
         <div className="row-between">
           <h2 id="qr-catalog-heading" style={{ margin: 0, fontSize: '1.3rem' }}>
-            Katalog QR Code Unik ({filteredDestinations.length} dari{' '}
-            {DESTINATIONS.length} Destinasi)
+            {t(lang, 'qrCatalogTitle', {
+              shown: filteredDestinations.length,
+              total: DESTINATIONS.length,
+            })}
           </h2>
         </div>
 
@@ -324,23 +359,25 @@ export const QrHubPage: React.FC = () => {
               />
               <input
                 type="search"
-                aria-label="Cari QR Code destinasi"
+                aria-label={t(lang, 'exploreSearchPlaceholder')}
                 className="input"
                 style={{ paddingLeft: '2.25rem' }}
-                placeholder="Cari nama atau slug destinasi..."
+                placeholder={t(lang, 'exploreSearchPlaceholder')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
 
             <select
-              aria-label="Filter wilayah QR Code"
+              aria-label={t(lang, 'destChooseRegion')}
               className="select"
               value={regionFilter}
               onChange={(e) => setRegionFilter(e.target.value as RegionId | 'all')}
             >
-              <option value="all">Semua Wilayah (30 Destinasi)</option>
-              {REGIONS.map((r) => (
+              <option value="all">
+                {t(lang, 'exploreAllCount', { n: DESTINATIONS.length })}
+              </option>
+              {localizedRegions.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.name}
                 </option>

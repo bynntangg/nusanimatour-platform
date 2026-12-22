@@ -4,6 +4,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Compass,
+  Languages,
   MapPin,
   QrCode,
   ScanLine,
@@ -11,17 +12,21 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
-import type { RegionId } from '../types/models';
-import { useApp } from '../context/AppContext';
+import type { LanguageCode, RegionId } from '../types/models';
+import { useOptionalApp } from '../context/AppContext';
 import { DESTINATIONS, REGIONS, getDestinationBySlug } from '../services/dataService';
 import { REGION_COASTS, buildOrganicIslandPath } from '../utils/indonesiaGeo';
 import { generateQrSvgString } from '../utils/qrMatrix';
 import { NusaFullBodyFigure, type MascotPose } from './NusaMascot';
+import { PixelFaunaStrip } from './PixelFauna';
 import {
   EXPLORER_CHARACTERS,
   ExplorerCharacterArtwork,
   resolveExplorerCharacter,
 } from './ExplorerCharacter';
+import { LANGUAGE_OPTIONS, t, tr } from '../services/i18n';
+import { localizeDestination, localizeRegion } from '../services/contentI18n';
+import { ONB_SLIDES_I18N, ONB_SPOTLIGHTS_I18N } from '../data/translations/regionsQuestsBadges';
 
 interface OnboardingFlowProps {
   onFinish: () => void;
@@ -120,7 +125,11 @@ function projectIndonesia(lat: number, lon: number): [number, number] {
 }
 
 export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
-  const { state, updateProfile } = useApp();
+  const app = useOptionalApp();
+  const [fallbackLang, setFallbackLang] = useState<LanguageCode>('id');
+  const [fallbackAvatar, setFallbackAvatar] = useState<string>('nakhoda-samudra');
+  const lang = app?.state.user.preferences.language ?? fallbackLang;
+  const userAvatar = app?.state.user.avatar ?? fallbackAvatar;
   const [step, setStep] = useState(0);
   const [selectedIslandIdx, setSelectedIslandIdx] = useState(5);
   const [qrScanned, setQrScanned] = useState(false);
@@ -129,8 +138,37 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
   const touchStartX = useRef<number | null>(null);
 
   const activeChar = useMemo(
-    () => resolveExplorerCharacter(state.user.avatar),
-    [state.user.avatar],
+    () => resolveExplorerCharacter(userAvatar),
+    [userAvatar],
+  );
+
+  const localizedSpotlights = useMemo(
+    () =>
+      SPOTLIGHTS.map((item) => {
+        if (lang === 'id') return item;
+        const localized = ONB_SPOTLIGHTS_I18N[item.regionId]?.[lang];
+        return localized
+          ? { ...item, shortLabel: localized.shortLabel, greeting: localized.greeting }
+          : item;
+      }),
+    [lang],
+  );
+
+  const localizedSlides = useMemo(
+    () =>
+      SLIDE_META.map((slide, idx) => {
+        if (lang === 'id') return slide;
+        const localized = ONB_SLIDES_I18N[lang]?.[idx];
+        return localized
+          ? {
+              ...slide,
+              badge: localized.badge,
+              title: localized.title,
+              speech: localized.speech,
+            }
+          : slide;
+      }),
+    [lang],
   );
 
   const regionPaths = useMemo(
@@ -150,14 +188,22 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
   }, []);
 
-  const activeSpotlight = SPOTLIGHTS[selectedIslandIdx] ?? SPOTLIGHTS[0];
-  const activeDest = useMemo(
+  const activeSpotlight = localizedSpotlights[selectedIslandIdx] ?? localizedSpotlights[0];
+  const baseDest = useMemo(
     () => getDestinationBySlug(activeSpotlight.destSlug) ?? DESTINATIONS[0],
     [activeSpotlight.destSlug],
   );
-  const activeRegion = useMemo(
+  const activeDest = useMemo(
+    () => localizeDestination(baseDest, lang),
+    [baseDest, lang],
+  );
+  const baseRegion = useMemo(
     () => REGIONS.find((r) => r.id === activeSpotlight.regionId) ?? REGIONS[0],
     [activeSpotlight.regionId],
+  );
+  const activeRegion = useMemo(
+    () => localizeRegion(baseRegion, lang),
+    [baseRegion, lang],
   );
   const [pinX, pinY] = useMemo(
     () => projectIndonesia(activeDest.latitude, activeDest.longitude),
@@ -182,11 +228,20 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
     }, 520);
   };
 
+  const handlePickOnboardingLanguage = (nextLang: LanguageCode) => {
+    setFallbackLang(nextLang);
+    app?.updatePreferences({
+      language: nextLang,
+      subtitleLanguage: nextLang,
+      captionsEnabled: nextLang !== 'id',
+    });
+  };
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         handleClose();
-      } else if (e.key === 'ArrowRight' && step < SLIDE_META.length - 1) {
+      } else if (e.key === 'ArrowRight' && step < localizedSlides.length - 1) {
         setStep((s) => s + 1);
       } else if (e.key === 'ArrowLeft' && step > 0) {
         setStep((s) => s - 1);
@@ -196,14 +251,14 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
-  const currentMeta = SLIDE_META[step];
+  const currentMeta = localizedSlides[step];
 
   return (
     <div
       className={`onboarding-overlay ${closing ? 'is-closing' : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-label="Onboarding Pengenalan NUSANIMATOUR"
+      aria-label={t(lang, 'onbAria')}
       onTouchStart={(e) => {
         touchStartX.current = e.touches[0]?.clientX ?? null;
       }}
@@ -211,7 +266,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
         if (touchStartX.current === null) return;
         const delta = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
         touchStartX.current = null;
-        if (delta < -50 && step < SLIDE_META.length - 1) {
+        if (delta < -50 && step < localizedSlides.length - 1) {
           setStep((s) => s + 1);
         } else if (delta > 50 && step > 0) {
           setStep((s) => s - 1);
@@ -234,20 +289,43 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
             <div>
               <div className="splash-brand-name">NUSANIMATOUR</div>
               <div className="splash-brand-tagline">
-                Pengenalan • {step + 1} / {SLIDE_META.length}
+                {t(lang, 'onbIntroLabel')} • {step + 1} / {localizedSlides.length}
               </div>
             </div>
           </div>
+
+          <PixelFaunaStrip species={['harimau', 'komodo', 'cenderawasih']} />
 
           <button
             type="button"
             className="btn btn-hero-glass btn-sm splash-skip-btn"
             onClick={handleClose}
           >
-            Lewati
+            {t(lang, 'onbSkip')}
             <X size={14} aria-hidden="true" />
           </button>
         </header>
+
+        {/* Compact Multi-Language Select Box right on Onboarding */}
+        <div className="onb-lang-bar">
+          <label htmlFor="onb-lang-select" className="onb-lang-label">
+            <Languages size={14} aria-hidden="true" />
+            <span>{t(lang, 'changeLangBtn')}</span>
+          </label>
+          <select
+            id="onb-lang-select"
+            className="select onb-lang-select"
+            aria-label={t(lang, 'changeLangAria')}
+            value={lang}
+            onChange={(e) => handlePickOnboardingLanguage(e.target.value as LanguageCode)}
+          >
+            {LANGUAGE_OPTIONS.map((opt) => (
+              <option key={opt.code} value={opt.code}>
+                {opt.shortCode} — {opt.nativeName} ({opt.englishName})
+              </option>
+            ))}
+          </select>
+        </div>
 
         <main className="onboarding-card">
           {/* Mascot & Dynamic Greeting Header */}
@@ -277,7 +355,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
           {step === 0 && (
             <div className="splash-map-wrap">
               <div className="splash-map-label">
-                <span>Sentuh pulau pratinjau</span>
+                <span>{t(lang, 'onbTouchIsland')}</span>
                 <span className="badge badge-brand badge-singleline">{activeRegion.name}</span>
               </div>
 
@@ -285,24 +363,19 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
                 viewBox={`0 0 ${MAP_W} ${MAP_H}`}
                 className="splash-map-svg"
                 role="img"
-                aria-label={`Peta Nusantara menyoroti ${activeDest.name}`}
+                aria-label={activeDest.name}
               >
-                <defs>
-                  <radialGradient id="onbMapBg" cx="50%" cy="50%" r="70%">
-                    <stop offset="0%" stopColor="#2c2c2c" />
-                    <stop offset="100%" stopColor="#161616" />
-                  </radialGradient>
-                </defs>
-                <rect width={MAP_W} height={MAP_H} rx="12" fill="url(#onbMapBg)" />
+                <rect width={MAP_W} height={MAP_H} rx="12" fill="#2B45C8" stroke="#16120F" strokeWidth="2.5" />
                 {regionPaths.map(({ region, paths }, rIdx) => {
                   const isSelected = region.id === activeSpotlight.regionId;
+                  const regName = localizeRegion(region, lang).name;
                   return (
                     <g
                       key={region.id}
                       className={`splash-island-group ${isSelected ? 'active' : ''}`}
                       role="button"
                       tabIndex={0}
-                      aria-label={`Pilih pulau ${region.name}`}
+                      aria-label={regName}
                       onClick={() => setSelectedIslandIdx(rIdx)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
@@ -330,8 +403,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
                 </g>
               </svg>
 
-              <div className="splash-region-chips" role="tablist" aria-label="Pilih wilayah pratinjau">
-                {SPOTLIGHTS.map((item, idx) => (
+              <div className="splash-region-chips" role="tablist" aria-label={t(lang, 'onbTouchIsland')}>
+                {localizedSpotlights.map((item, idx) => (
                   <button
                     key={item.regionId}
                     type="button"
@@ -360,7 +433,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
                 <div className={`onb-qr-frame ${qrScanning ? 'is-scanning' : ''} ${qrScanned ? 'is-done' : ''}`}>
                   <img
                     src={sampleQrUri}
-                    alt="Contoh QR Code Destinasi Raja Ampat"
+                    alt="QR Raja Ampat"
                     width={96}
                     height={96}
                     className="onb-qr-img"
@@ -373,25 +446,25 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
                     <div className="stack-sm" style={{ gap: '0.32rem' }}>
                       <span className="badge badge-success badge-singleline" style={{ alignSelf: 'flex-start' }}>
                         <CheckCircle2 size={12} aria-hidden="true" />
-                        QR Terpindai • Raja Ampat
+                        {t(lang, 'onbQrScannedBadge')}
                       </span>
                       <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#FFFFFF' }}>
-                        Animasi Edukasi Destinasi terbuka!
+                        {t(lang, 'onbQrScannedTitle')}
                       </div>
                       <div className="onb-qr-pills">
-                        <span>1. Sejarah</span>
-                        <span>2. Demografi</span>
-                        <span>3. Info Lokasi</span>
+                        <span>{t(lang, 'onbPillarHistory')}</span>
+                        <span>{t(lang, 'onbPillarDemo')}</span>
+                        <span>{t(lang, 'onbPillarInfo')}</span>
                       </div>
                     </div>
                   ) : (
                     <div className="stack-sm" style={{ gap: '0.32rem' }}>
                       <span className="badge badge-gold badge-singleline" style={{ alignSelf: 'flex-start' }}>
                         <QrCode size={12} aria-hidden="true" />
-                        Demo Pemindai QR Lokasi
+                        {t(lang, 'onbQrDemoBadge')}
                       </span>
                       <p style={{ margin: 0, fontSize: '0.78rem', color: 'rgba(255,255,255,0.82)', lineHeight: 1.38 }}>
-                        Pindai QR di titik wisata untuk memutar kisah sejarah, demografi &amp; navigasi tanpa sinyal berat.
+                        {t(lang, 'onbQrDemoDesc')}
                       </p>
                     </div>
                   )}
@@ -403,7 +476,11 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
                     style={{ alignSelf: 'flex-start', marginTop: '0.2rem' }}
                   >
                     <ScanLine size={14} aria-hidden="true" />
-                    {qrScanning ? 'Memindai...' : qrScanned ? 'Pindai Lagi' : 'Uji Pindai QR'}
+                    {qrScanning
+                      ? t(lang, 'onbQrScanningBtn')
+                      : qrScanned
+                        ? t(lang, 'onbQrAgainBtn')
+                        : t(lang, 'onbQrTestBtn')}
                   </button>
                 </div>
               </div>
@@ -413,13 +490,13 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
           {step === 2 && (
             <div className="onb-char-stage">
               <div className="onb-char-header">
-                <span>Pilih Avatar Penjelajahmu</span>
+                <span>{t(lang, 'onbCharPickTitle')}</span>
                 <span className="badge badge-gold badge-singleline">
-                  Aktif: {activeChar.name}
+                  {t(lang, 'onbActiveCharPrefix')}: {activeChar.name}
                 </span>
               </div>
 
-              <div className="onb-char-grid" role="group" aria-label="Pilih karakter awal">
+              <div className="onb-char-grid" role="group" aria-label={t(lang, 'onbCharPickTitle')}>
                 {EXPLORER_CHARACTERS.map((char) => {
                   const selected = activeChar.id === char.id;
                   return (
@@ -428,14 +505,19 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
                       type="button"
                       className={`onb-char-tile ${selected ? 'selected' : ''}`}
                       aria-pressed={selected}
-                      onClick={() => updateProfile(state.user.name, char.id)}
+                      onClick={() => {
+                        setFallbackAvatar(char.id);
+                        if (app) {
+                          app.updateProfile(app.state.user.name, char.id);
+                        }
+                      }}
                     >
                       <ExplorerCharacterArtwork
                         characterId={char.id}
                         className="onb-char-svg"
                       />
                       <span className="onb-char-name">{char.name.split(' ')[0]}</span>
-                      {selected && <span className="onb-char-check">Dipilih</span>}
+                      {selected && <span className="onb-char-check">{t(lang, 'onbChosenBadge')}</span>}
                     </button>
                   );
                 })}
@@ -443,27 +525,38 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
 
               <div className="onb-quest-highlights">
                 <span>
-                  <Trophy size={13} aria-hidden="true" /> Kuis 10 Soal (+60 XP)
+                  <Trophy size={13} aria-hidden="true" /> {t(lang, 'onbHighlightQuiz')}
                 </span>
                 <span>
-                  <Sparkles size={13} aria-hidden="true" /> 7 Medali Digital
+                  <Sparkles size={13} aria-hidden="true" /> {t(lang, 'onbHighlightBadges')}
                 </span>
                 <span>
-                  <Compass size={13} aria-hidden="true" /> Paspor 6 Pulau
+                  <Compass size={13} aria-hidden="true" /> {t(lang, 'onbHighlightPassport')}
                 </span>
               </div>
             </div>
           )}
 
           {/* Step Dots */}
-          <div className="onb-dots-row" role="tablist" aria-label="Langkah onboarding">
-            {SLIDE_META.map((slide, idx) => (
+          <div
+            className="onb-dots-row"
+            role="tablist"
+            aria-label={tr(lang, {
+              id: 'Langkah onboarding',
+              en: 'Onboarding steps',
+              ja: 'オンボーディング手順',
+              zh: '引导步骤',
+              ko: '온보딩 단계',
+              fr: 'Étapes d’accueil',
+            })}
+          >
+            {localizedSlides.map((slide, idx) => (
               <button
                 key={slide.id}
                 type="button"
                 role="tab"
                 aria-selected={idx === step}
-                aria-label={`Langkah ${idx + 1}: ${slide.title}`}
+                aria-label={`${idx + 1}: ${slide.title}`}
                 className={`onb-dot ${idx === step ? 'active' : idx < step ? 'passed' : ''}`}
                 onClick={() => setStep(idx)}
               />
@@ -479,17 +572,17 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
               onClick={() => setStep((s) => Math.max(0, s - 1))}
             >
               <ArrowLeft size={16} aria-hidden="true" />
-              Kembali
+              {t(lang, 'onbBack')}
             </button>
           )}
 
-          {step < SLIDE_META.length - 1 ? (
+          {step < localizedSlides.length - 1 ? (
             <button
               type="button"
               className="btn btn-primary splash-enter-btn"
               onClick={() => setStep((s) => s + 1)}
             >
-              <span>Lanjut</span>
+              <span>{t(lang, 'onbNext')}</span>
               <ArrowRight size={17} aria-hidden="true" />
             </button>
           ) : (
@@ -498,7 +591,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({ onFinish }) => {
               className="btn btn-primary splash-enter-btn"
               onClick={handleClose}
             >
-              <span>Mulai Menjelajah</span>
+              <span>{t(lang, 'onbStart')}</span>
               <ArrowRight size={17} aria-hidden="true" />
             </button>
           )}

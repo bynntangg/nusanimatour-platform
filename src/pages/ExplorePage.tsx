@@ -1,14 +1,15 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Compass, Globe, Map as MapIcon, MapPin, Search, Sparkles } from 'lucide-react';
+import { ArrowRight, Compass, Globe, Map as MapIcon, MapPin, Search, Sparkles } from 'lucide-react';
 import type { Destination, RegionId } from '../types/models';
 import { useApp } from '../context/AppContext';
 import {
   DESTINATIONS,
   REGIONS,
-  filterDestinations,
   getRegionById,
 } from '../services/dataService';
+import { localizeDestination, localizeRegion } from '../services/contentI18n';
+import { t, tr } from '../services/i18n';
 import { detectWebGLSupport } from '../utils/webgl';
 import { Map2DFallback } from '../components/Map2DFallback';
 import { EmptyState, LoadingState } from '../components/StateFeedback';
@@ -23,6 +24,7 @@ export const ExplorePage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { state, exploredSlugs } = useApp();
+  const lang = state.user.preferences.language;
 
   const initialRegion = (searchParams.get('region') as RegionId | null) ?? 'all';
   const initialQuery = searchParams.get('q') ?? '';
@@ -50,9 +52,59 @@ export const ExplorePage: React.FC = () => {
     }
   }, [searchParams]);
 
-  const filteredDestinations = useMemo(
-    () => filterDestinations(searchQuery, selectedRegionId, 'all'),
-    [searchQuery, selectedRegionId],
+  const localizedRegions = useMemo(
+    () => REGIONS.map((r) => localizeRegion(r, lang)),
+    [lang],
+  );
+
+  const localizedDestinations = useMemo(
+    () => DESTINATIONS.map((d) => localizeDestination(d, lang)),
+    [lang],
+  );
+
+  const filteredDestinations = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return localizedDestinations.filter((locDest, idx) => {
+      if (selectedRegionId !== 'all' && locDest.regionId !== selectedRegionId) {
+        return false;
+      }
+      if (!q) return true;
+      const raw = DESTINATIONS[idx];
+      const hay = [
+        locDest.name,
+        locDest.province,
+        locDest.region,
+        locDest.summary,
+        ...locDest.highlights,
+        raw.name,
+        raw.province,
+        raw.region,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [localizedDestinations, searchQuery, selectedRegionId]);
+
+  const [selectedListSlug, setSelectedListSlug] = useState(
+    () => filteredDestinations[0]?.slug ?? DESTINATIONS[0]?.slug ?? 'danau-toba',
+  );
+
+  useEffect(() => {
+    if (
+      filteredDestinations.length > 0 &&
+      !filteredDestinations.some((d) => d.slug === selectedListSlug)
+    ) {
+      setSelectedListSlug(filteredDestinations[0].slug);
+    }
+  }, [filteredDestinations, selectedListSlug]);
+
+  const selectedListDest = useMemo(
+    () =>
+      filteredDestinations.find((d) => d.slug === selectedListSlug) ??
+      filteredDestinations[0] ??
+      null,
+    [filteredDestinations, selectedListSlug],
   );
 
   const reducedMotion =
@@ -77,11 +129,15 @@ export const ExplorePage: React.FC = () => {
       <PageHeroBanner
         variant="explore"
         showArt={false}
-        badgeText="Peta Interaktif Nusantara"
-        title="Explore Peta 3D Indonesia"
-        description="Pilih destinasi langsung di peta untuk menonton animasi & info."
+        badgeText={t(lang, 'exploreHeroBadge')}
+        title={t(lang, 'exploreHeroTitle')}
+        description={t(lang, 'exploreHeroDesc')}
       >
-        <div className="chip-row hero-compact-actions" role="group" aria-label="Mode tampilan peta">
+        <div
+          className="chip-row hero-compact-actions"
+          role="group"
+          aria-label={t(lang, 'exploreHeroTitle')}
+        >
           <button
             type="button"
             className={`btn btn-sm hero-compact-btn ${viewMode === '3d' ? 'btn-gold' : 'btn-hero-glass'}`}
@@ -89,7 +145,7 @@ export const ExplorePage: React.FC = () => {
             onClick={() => setViewMode('3d')}
           >
             <Globe size={14} aria-hidden="true" />
-            Globe 3D
+            {t(lang, 'exploreMode3D')}
           </button>
           <button
             type="button"
@@ -97,27 +153,33 @@ export const ExplorePage: React.FC = () => {
             onClick={() => setViewMode('2d')}
           >
             <MapIcon size={14} aria-hidden="true" />
-            Peta 2D
+            {t(lang, 'exploreMode2D')}
           </button>
           <Link
             to="/quest"
             className="btn btn-sm btn-hero-glass hero-compact-btn"
-            aria-label={`${exploredSlugs.length} dari ${DESTINATIONS.length} destinasi dieksplorasi`}
+            aria-label={t(lang, 'exploreOpenedChip', {
+              n: exploredSlugs.length,
+              total: DESTINATIONS.length,
+            })}
           >
             <Sparkles size={13} aria-hidden="true" />
-            {exploredSlugs.length}/{DESTINATIONS.length} Dibuka
+            {t(lang, 'exploreOpenedChip', {
+              n: exploredSlugs.length,
+              total: DESTINATIONS.length,
+            })}
           </Link>
         </div>
       </PageHeroBanner>
 
-      {/* Main Figure 4 Layout: Globe 3D (Left) + Alternative List & Filters (Right / Bottom on Mobile) */}
-      <section className="explorer-stage" aria-label="Peta 3D dan Daftar Destinasi Alternatif">
+      {/* Main Layout: Globe 3D / 2D Map + Control Panel */}
+      <section className="explorer-stage" aria-label={t(lang, 'exploreHeroTitle')}>
         <div>
           {viewMode === '3d' ? (
-            <Suspense fallback={<LoadingState message="Memuat Globe 3D Indonesia..." />}>
+            <Suspense fallback={<LoadingState message={t(lang, 'exploreLoadingGlobe')} />}>
               <Globe3DView
-                regions={REGIONS}
-                destinations={DESTINATIONS}
+                regions={localizedRegions}
+                destinations={localizedDestinations}
                 selectedRegionId={selectedRegionId}
                 reducedMotion={reducedMotion}
                 onSelectDestination={handleOpenDestination}
@@ -130,8 +192,8 @@ export const ExplorePage: React.FC = () => {
             </Suspense>
           ) : (
             <Map2DFallback
-              regions={REGIONS}
-              destinations={DESTINATIONS}
+              regions={localizedRegions}
+              destinations={localizedDestinations}
               selectedRegionId={selectedRegionId}
               webglUnavailableReason={webglUnavailable}
               onSelectDestination={handleOpenDestination}
@@ -140,20 +202,20 @@ export const ExplorePage: React.FC = () => {
           )}
         </div>
 
-        {/* Alternative Search, Region Filter & Destination List (PRD 8.1 #4-5, AT-31*, AT-32*, AT-35*) */}
-        <aside className="card" aria-label="Daftar Destinasi Alternatif">
+        {/* Search, Region Filter & Destination Selector */}
+        <aside className="card" aria-label={t(lang, 'explorePanelTitle')}>
           <div className="card-body stack-md">
             <div className="row-between">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                 <Compass size={18} color="var(--brand-primary)" aria-hidden="true" />
-                <strong style={{ fontSize: '0.96rem' }}>Panel Eksplorasi Cepat</strong>
+                <strong style={{ fontSize: '0.96rem' }}>{t(lang, 'explorePanelTitle')}</strong>
               </div>
-              <span className="badge badge-brand">6 Wilayah</span>
+              <span className="badge badge-brand">{t(lang, 'exploreSixRegions')}</span>
             </div>
 
             <div>
               <label htmlFor="explore-search-input" className="sr-only">
-                Cari destinasi berdasarkan nama atau provinsi
+                {t(lang, 'exploreSearchPlaceholder')}
               </label>
               <div style={{ position: 'relative' }}>
                 <Search
@@ -172,22 +234,26 @@ export const ExplorePage: React.FC = () => {
                   type="search"
                   className="input"
                   style={{ paddingLeft: '2.35rem' }}
-                  placeholder="Cari destinasi..."
+                  placeholder={t(lang, 'exploreSearchPlaceholder')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
             </div>
 
-            <div className="chip-row mobile-chip-scroll" role="group" aria-label="Filter wilayah Indonesia">
+            <div
+              className="chip-row mobile-chip-scroll"
+              role="group"
+              aria-label={t(lang, 'exploreSixRegions')}
+            >
               <button
                 type="button"
                 className={`filter-chip ${selectedRegionId === 'all' ? 'active' : ''}`}
                 onClick={() => setSelectedRegionId('all')}
               >
-                Semua ({DESTINATIONS.length})
+                {t(lang, 'exploreAllCount', { n: DESTINATIONS.length })}
               </button>
-              {REGIONS.map((r) => (
+              {localizedRegions.map((r) => (
                 <button
                   key={r.id}
                   type="button"
@@ -206,61 +272,89 @@ export const ExplorePage: React.FC = () => {
             </div>
 
             <div className="row-between" style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-              <span>Menampilkan {filteredDestinations.length} destinasi</span>
+              <span>{t(lang, 'exploreShowingCount', { n: filteredDestinations.length })}</span>
               {(searchQuery || selectedRegionId !== 'all') && (
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  onClick={handleReset}
-                >
-                  Reset
+                <button type="button" className="btn btn-ghost btn-sm" onClick={handleReset}>
+                  {t(lang, 'exploreReset')}
                 </button>
               )}
             </div>
 
-            {filteredDestinations.length === 0 ? (
+            {filteredDestinations.length === 0 || !selectedListDest ? (
               <EmptyState
-                title="Destinasi tidak ditemukan"
-                description="Coba kata kunci lain atau tampilkan semua wilayah."
-                actionLabel="Tampilkan Semua"
+                title={t(lang, 'exploreEmptyTitle')}
+                description={t(lang, 'exploreEmptyDesc')}
+                actionLabel={t(lang, 'exploreShowAll')}
                 onAction={handleReset}
               />
             ) : (
-              <ul className="explore-alt-list">
-                {filteredDestinations.map((dest) => {
-                  const visited = exploredSlugs.includes(dest.slug);
-                  const regAccent = getRegionById(dest.regionId)?.accentColor ?? '#202020';
+              <div className="stack-sm">
+                <label htmlFor="explore-dest-select" className="retro-mono-kicker">
+                  {t(lang, 'exploreSelectLabel', { n: filteredDestinations.length })}
+                </label>
+                <select
+                  id="explore-dest-select"
+                  className="select"
+                  aria-label={t(lang, 'exploreSelectAria')}
+                  value={selectedListDest.slug}
+                  onChange={(e) => setSelectedListSlug(e.target.value)}
+                >
+                  {filteredDestinations.map((dest) => {
+                    const visited = exploredSlugs.includes(dest.slug);
+                    return (
+                      <option key={dest.slug} value={dest.slug}>
+                        {dest.name} — {dest.province} (
+                        {visited ? t(lang, 'exploreVisitedMark') : dest.region})
+                      </option>
+                    );
+                  })}
+                </select>
+
+                {(() => {
+                  const visited = exploredSlugs.includes(selectedListDest.slug);
+                  const regAccent =
+                    getRegionById(selectedListDest.regionId)?.accentColor ?? '#202020';
+                  const destHref = `/destinasi/${selectedListDest.slug}?source=${searchQuery.trim() ? 'search' : 'map'}`;
                   return (
-                    <li key={dest.slug}>
-                      <Link
-                        to={`/destinasi/${dest.slug}?source=${searchQuery.trim() ? 'search' : 'map'}`}
-                        className="explore-alt-item"
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                          <span
-                            className="explore-pin-dot"
-                            style={{ background: regAccent }}
-                            aria-hidden="true"
-                          >
-                            <MapPin size={13} color="#ffffff" />
-                          </span>
-                          <div>
-                            <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--text-primary)' }}>
-                              {dest.name}
-                            </div>
-                            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                              {dest.province} • {dest.region}
-                            </div>
+                    <div className="explore-select-preview">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
+                        <span
+                          className="explore-pin-dot"
+                          style={{ background: regAccent }}
+                          aria-hidden="true"
+                        >
+                          <MapPin size={14} color="#ffffff" />
+                        </span>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 800, fontSize: '0.96rem', color: 'var(--ink)' }}>
+                            {selectedListDest.name}
+                          </div>
+                          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                            {selectedListDest.province} • {selectedListDest.region}{' '}
+                            {visited ? `• ${t(lang, 'exploreVisitedMark')}` : ''}
                           </div>
                         </div>
-                        <span className={`badge ${visited ? 'badge-success' : 'badge-neutral'}`}>
-                          {visited ? 'Dibuka' : 'Buka'}
-                        </span>
+                      </div>
+                      <Link
+                        to={destHref}
+                        className="btn btn-primary btn-sm"
+                        style={{ width: '100%' }}
+                        aria-label={tr(lang, {
+                          id: `Buka ${selectedListDest.name}`,
+                          en: `Open ${selectedListDest.name}`,
+                          ja: `${selectedListDest.name}を開く`,
+                          zh: `打开 ${selectedListDest.name}`,
+                          ko: `${selectedListDest.name} 열기`,
+                          fr: `Ouvrir ${selectedListDest.name}`,
+                        })}
+                      >
+                        {t(lang, 'exploreOpenDest', { name: selectedListDest.name })}
+                        <ArrowRight size={15} aria-hidden="true" />
                       </Link>
-                    </li>
+                    </div>
                   );
-                })}
-              </ul>
+                })()}
+              </div>
             )}
           </div>
         </aside>

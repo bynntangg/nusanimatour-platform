@@ -1,38 +1,38 @@
-import React, { useId } from 'react';
-import { Award, CheckCircle2, Lock, Sparkles } from 'lucide-react';
+import React from 'react';
+import { Award, CheckCircle2, ChevronRight, Lock, Sparkles } from 'lucide-react';
 import type { BadgeEvaluation } from '../services/progressionService';
+import { useApp } from '../context/AppContext';
+import { getBadgeMetaTranslation, localizeBadge } from '../services/contentI18n';
+import { getLocaleTag, t, tr } from '../services/i18n';
 
 interface AchievementBadgeCardProps {
   evaluation: BadgeEvaluation;
+  onSelect?: (evaluation: BadgeEvaluation) => void;
 }
 
-const BADGE_TIER_META: Record<
+export const BADGE_TIER_META: Record<
   string,
-  { tierLabel: string; ribbonText: string }
+  { tierLabel: string; ribbonText: string; rarityLabel: string }
 > = {
-  'badge-jelajah-nusantara': { tierLabel: 'Perintis Kepulauan', ribbonText: 'JELAJAH' },
-  'badge-pesona-sumatera': { tierLabel: 'Penjelajah Wilayah', ribbonText: 'SUMATERA' },
-  'badge-penjelajah-budaya': { tierLabel: 'Penjaga Warisan', ribbonText: 'BUDAYA' },
-  'badge-pecinta-alam': { tierLabel: 'Sahabat Alam', ribbonText: 'ALAM' },
-  'badge-digital-explorer': { tierLabel: 'Pionir Digital', ribbonText: 'DIGITAL' },
-  'badge-nusantara-master': { tierLabel: 'Legenda Nusantara', ribbonText: 'MASTER' },
-  'badge-juara-kuis': { tierLabel: 'Cendekia Nusantara', ribbonText: 'KUIS' },
+  'badge-jelajah-nusantara': { tierLabel: 'Perintis Kepulauan', ribbonText: 'JELAJAH', rarityLabel: 'Umum • Perintis' },
+  'badge-pesona-sumatera': { tierLabel: 'Penjelajah Wilayah', ribbonText: 'SUMATERA', rarityLabel: 'Wilayah • Sumatera' },
+  'badge-penjelajah-budaya': { tierLabel: 'Penjaga Warisan', ribbonText: 'BUDAYA', rarityLabel: 'Budaya • Langka' },
+  'badge-pecinta-alam': { tierLabel: 'Sahabat Alam', ribbonText: 'ALAM', rarityLabel: 'Konservasi • Langka' },
+  'badge-digital-explorer': { tierLabel: 'Pionir Digital', ribbonText: 'DIGITAL', rarityLabel: 'QR Explorer • Epik' },
+  'badge-nusantara-master': { tierLabel: 'Legenda Nusantara', ribbonText: 'MASTER', rarityLabel: 'Mahkota • Legendaris' },
+  'badge-juara-kuis': { tierLabel: 'Cendekia Nusantara', ribbonText: 'KUIS', rarityLabel: 'Edukasi • Epik' },
 };
 
 /**
  * Custom illustrated heraldic collector medal tailored for each NUSANIMATOUR badge
  */
-const BadgeCrestEmblem: React.FC<{
+export const BadgeCrestEmblem: React.FC<{
   badgeId: string;
   unlocked: boolean;
   accentColor: string;
   ribbonText: string;
-}> = ({ badgeId, unlocked, accentColor, ribbonText }) => {
-  const uid = useId().replace(/:/g, '');
-  const rimGrad = `rim-${uid}`;
-  const coreGrad = `core-${uid}`;
-  const sheenGrad = `sheen-${uid}`;
-
+  className?: string;
+}> = ({ badgeId, unlocked, ribbonText, className = 'achievement-crest-svg' }) => {
   // Build 12-point rosette coin crest points around (60, 56)
   const rosettePoints = Array.from({ length: 24 }, (_, idx) => {
     const angle = (idx * Math.PI) / 12 - Math.PI / 2;
@@ -45,30 +45,13 @@ const BadgeCrestEmblem: React.FC<{
   return (
     <svg
       viewBox="0 0 120 124"
-      className="achievement-crest-svg"
+      className={className}
       role="img"
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id={rimGrad} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor={unlocked ? '#FFF2B2' : '#E2E8F0'} />
-          <stop offset="45%" stopColor={unlocked ? '#C7A45B' : '#94A3B8'} />
-          <stop offset="100%" stopColor={unlocked ? '#8A6118' : '#64748B'} />
-        </linearGradient>
-        <radialGradient id={coreGrad} cx="35%" cy="30%" r="72%">
-          <stop offset="0%" stopColor={unlocked ? '#256F59' : '#475569'} />
-          <stop offset="65%" stopColor={unlocked ? accentColor : '#334155'} />
-          <stop offset="100%" stopColor={unlocked ? '#0E2E24' : '#1E293B'} />
-        </radialGradient>
-        <linearGradient id={sheenGrad} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.42" />
-          <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-
-      {/* Halo glow rays when unlocked */}
+      {/* Halo pixel rays when unlocked */}
       {unlocked && (
-        <g stroke="#FDE68A" strokeOpacity="0.42" strokeWidth="1.6" strokeLinecap="round">
+        <g stroke="#FFC93C" strokeWidth="2" strokeLinecap="square">
           <line x1="60" y1="3" x2="60" y2="10" />
           <line x1="20" y1="16" x2="26" y2="22" />
           <line x1="100" y1="16" x2="94" y2="22" />
@@ -80,23 +63,23 @@ const BadgeCrestEmblem: React.FC<{
       {/* Ribbon Tails behind Medal */}
       <path
         d="M28 84 L12 104 L28 101 L36 112 L48 92 Z"
-        fill={unlocked ? '#123D30' : '#475569'}
-        stroke={unlocked ? '#C7A45B' : '#94A3B8'}
-        strokeWidth="1.4"
+        fill={unlocked ? '#F6633F' : '#6E665E'}
+        stroke="#16120F"
+        strokeWidth="2.4"
       />
       <path
         d="M92 84 L108 104 L92 101 L84 112 L72 92 Z"
-        fill={unlocked ? '#123D30' : '#475569'}
-        stroke={unlocked ? '#C7A45B' : '#94A3B8'}
-        strokeWidth="1.4"
+        fill={unlocked ? '#F6633F' : '#6E665E'}
+        stroke="#16120F"
+        strokeWidth="2.4"
       />
 
-      {/* Rosette Coin Outer Metal Rim */}
+      {/* Rosette Coin Outer Flat Retro Rim */}
       <polygon
         points={rosettePoints}
-        fill={`url(#${rimGrad})`}
-        stroke={unlocked ? '#704D10' : '#475569'}
-        strokeWidth="1.5"
+        fill={unlocked ? '#FFC93C' : '#E9DFCB'}
+        stroke="#16120F"
+        strokeWidth="2.4"
         strokeLinejoin="round"
       />
 
@@ -105,17 +88,17 @@ const BadgeCrestEmblem: React.FC<{
         cx="60"
         cy="56"
         r="34"
-        fill={`url(#${coreGrad})`}
-        stroke={unlocked ? '#FEF3C7' : '#CBD5E1'}
-        strokeWidth="1.8"
+        fill={unlocked ? '#17A67C' : '#2B45C8'}
+        stroke="#16120F"
+        strokeWidth="2.4"
       />
       <circle
         cx="60"
         cy="56"
-        r="29"
+        r="28"
         fill="none"
-        stroke={unlocked ? '#C7A45B' : '#94A3B8'}
-        strokeOpacity="0.55"
+        stroke={unlocked ? '#FFFBF2' : '#FDF6E7'}
+        strokeOpacity="0.65"
         strokeWidth="1"
         strokeDasharray="3 3"
       />
@@ -197,6 +180,29 @@ const BadgeCrestEmblem: React.FC<{
             strokeWidth="2.2"
           />
         </g>
+      ) : badgeId === 'badge-juara-kuis' ? (
+        <g transform="translate(60, 56)">
+          {/* Winged Quiz Trophy & Scholar Star */}
+          <path
+            d="M-12 -11 H12 V-1 C12 6 7 11 0 11 C-7 11 -12 6 -12 -1 Z"
+            fill={unlocked ? '#FDE68A' : '#E2E8F0'}
+            stroke={unlocked ? '#8A6118' : '#475569'}
+            strokeWidth="1.4"
+          />
+          <path
+            d="M-12 -7 H-18 C-20 -7 -20 2 -14 3 M12 -7 H18 C20 -7 20 2 14 3"
+            fill="none"
+            stroke={unlocked ? '#F7F3E9' : '#CBD5E1'}
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <rect x="-3" y="10" width="6" height="5" fill={unlocked ? '#C7A45B' : '#94A3B8'} />
+          <rect x="-9" y="15" width="18" height="4" rx="2" fill={unlocked ? '#FDE68A' : '#CBD5E1'} />
+          <polygon
+            points="0,-19 2.2,-14.5 7,-13.8 3.5,-10.5 4.3,-6 0,-8.2 -4.3,-6 -3.5,-10.5 -7,-13.8 -2.2,-14.5"
+            fill={unlocked ? '#FFC928' : '#CBD5E1'}
+          />
+        </g>
       ) : (
         <g transform="translate(60, 56)">
           {/* Default / Jelajah Nusantara Archipelago Islands Disc */}
@@ -210,28 +216,25 @@ const BadgeCrestEmblem: React.FC<{
         </g>
       )}
 
-      {/* Glass Sheen Overlay */}
-      <circle cx="60" cy="56" r="34" fill={`url(#${sheenGrad})`} />
-
-      {/* Bottom Banner Ribbon Plaque */}
+      {/* Flat Retro Plaque */}
       <g transform="translate(24, 90)">
         <rect
           width="72"
           height="20"
-          rx="10"
-          fill={unlocked ? '#174C3C' : '#475569'}
-          stroke={unlocked ? '#FDE68A' : '#CBD5E1'}
-          strokeWidth="1.6"
+          rx="8"
+          fill={unlocked ? '#16120F' : '#2A2420'}
+          stroke="#FFC93C"
+          strokeWidth="2"
         />
         <text
           x="36"
           y="13.5"
           textAnchor="middle"
-          fontFamily="system-ui, sans-serif"
+          fontFamily="monospace"
           fontSize="8.5"
           fontWeight="800"
           letterSpacing="0.08em"
-          fill="#FFFFFF"
+          fill="#FFF8EC"
         >
           {ribbonText}
         </text>
@@ -250,30 +253,37 @@ const BadgeCrestEmblem: React.FC<{
 
 export const AchievementBadgeCard: React.FC<AchievementBadgeCardProps> = ({
   evaluation,
+  onSelect,
 }) => {
-  const { badge, unlocked, unlockedAt, currentValue, targetValue } = evaluation;
-  const tier = BADGE_TIER_META[badge.id] ?? {
-    tierLabel: 'Penghargaan Nusantara',
-    ribbonText: 'BADGE',
-  };
+  const { state } = useApp();
+  const lang = state.user.preferences.language;
+  const { unlocked, unlockedAt, currentValue, targetValue } = evaluation;
+  const badge = localizeBadge(evaluation.badge, lang);
+  const trTier = getBadgeMetaTranslation(badge.id, lang);
+  const tier = trTier ??
+    BADGE_TIER_META[badge.id] ?? {
+      tierLabel: 'Penghargaan Nusantara',
+      ribbonText: 'BADGE',
+      rarityLabel: 'Koleksi Nusantara',
+    };
   const pct = Math.min(100, Math.round((currentValue / Math.max(1, targetValue)) * 100));
 
   return (
     <article
-      className={`card badge-collectible-card ${unlocked ? 'unlocked' : 'locked'}`}
+      className={`card badge-collectible-card ${unlocked ? 'unlocked' : 'locked'} ${onSelect ? 'is-clickable' : ''}`}
       style={{ '--badge-accent': badge.accentColor } as React.CSSProperties}
     >
-      {/* Top Vault Stage showcasing the sculpted heraldic crest */}
+      {/* Top Vault Stage showcasing the retro pixel crest */}
       <div className={`badge-crest-stage ${unlocked ? 'unlocked' : 'locked'}`}>
         <div className="badge-stage-meta-row">
-          <span className={`badge-tier-pill ${unlocked ? 'unlocked' : ''}`}>
+          <span className="badge-tier-kicker">
             <Award size={12} aria-hidden="true" />
             {tier.tierLabel}
           </span>
           {unlocked ? (
             <span className="badge badge-success">
               <Sparkles size={12} aria-hidden="true" />
-              Terbuka
+              {t(lang, 'badgeEarnedTag')}
             </span>
           ) : (
             <span className="badge badge-neutral">
@@ -284,6 +294,7 @@ export const AchievementBadgeCard: React.FC<AchievementBadgeCardProps> = ({
         </div>
 
         <div className="badge-crest-pedestal">
+          <div className={`badge-crest-aura ${unlocked ? 'unlocked' : ''}`} aria-hidden="true" />
           <BadgeCrestEmblem
             badgeId={badge.id}
             unlocked={unlocked}
@@ -295,7 +306,12 @@ export const AchievementBadgeCard: React.FC<AchievementBadgeCardProps> = ({
 
       {/* Card Body & Progress */}
       <div className="card-body stack-sm" style={{ flex: 1 }}>
-        <h3 style={{ margin: 0, fontSize: '1.06rem' }}>{badge.name}</h3>
+        <div className="row-between" style={{ gap: '0.35rem', flexWrap: 'nowrap' }}>
+          <h3 style={{ margin: 0, fontSize: '1.06rem' }}>{badge.name}</h3>
+          <span className={`badge-pct-tag ${unlocked ? 'is-ok' : ''}`}>
+            {unlocked ? '100%' : `${pct}%`}
+          </span>
+        </div>
         <p style={{ margin: 0, fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
           {badge.description}
         </p>
@@ -306,16 +322,13 @@ export const AchievementBadgeCard: React.FC<AchievementBadgeCardProps> = ({
               className="progress-fill"
               style={{
                 width: `${unlocked ? 100 : pct}%`,
-                background: unlocked
-                  ? 'linear-gradient(90deg, var(--brand-primary), #C7A45B)'
-                  : '#94a3b8',
+                background: unlocked ? 'var(--green)' : 'var(--yellow)',
               }}
             />
           </div>
 
-          <div className="row-between badge-req-row">
-            <span>Syarat: {badge.requirementLabel}</span>
-            {unlocked && (
+          {unlocked && (
+            <div className="row-between badge-req-row">
               <span
                 style={{
                   color: 'var(--status-success)',
@@ -326,10 +339,24 @@ export const AchievementBadgeCard: React.FC<AchievementBadgeCardProps> = ({
                 }}
               >
                 <CheckCircle2 size={13} aria-hidden="true" />
-                {unlockedAt ? new Date(unlockedAt).toLocaleDateString('id-ID') : 'Diraih'}
+                {unlockedAt
+                  ? new Date(unlockedAt).toLocaleDateString(getLocaleTag(lang))
+                  : t(lang, 'badgeUnlockedMsg')}
               </span>
-            )}
-          </div>
+            </div>
+          )}
+
+          {onSelect && (
+            <button
+              type="button"
+              className={`badge-inspect-btn ${unlocked ? 'unlocked' : ''}`}
+              onClick={() => onSelect(evaluation)}
+              aria-label={tr(lang, { id: `Lihat detail ${badge.name}`, en: `View badge ${badge.name}`, ja: `${badge.name}の詳細を見る`, zh: `查看徽章详情 ${badge.name}`, ko: `${badge.name} 배지 상세`, fr: `Voir médaille ${badge.name}` })}
+            >
+              <span>{unlocked ? t(lang, 'badgeSeeMedal') : t(lang, 'badgeSeeReq')}</span>
+              <ChevronRight size={14} aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
     </article>
