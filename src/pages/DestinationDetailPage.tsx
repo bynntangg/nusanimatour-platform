@@ -506,11 +506,10 @@ export const DestinationDetailPage: React.FC = () => {
       {/* MISI KUIS EDUKASI DESTINASI */}
       <DestinationQuizCard destination={destination} />
 
-      {/* BAGIAN 3: GALERI FOTO CAROUSEL */}
+      {/* BAGIAN 3: GALERI FOTO */}
       <DestinationPhotoCarousel
         destination={destination}
         visitorPhotos={destinationUploads}
-        onEnlargePhoto={setEnlargedPhoto}
       />
 
       {/* BAGIAN 3B: UNGGAH FOTO & ANIMASI KUNJUNGAN */}

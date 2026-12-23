@@ -170,11 +170,14 @@ describe('NUSANIMATOUR v2.0 Acceptance Flows & New Additions', () => {
     expect(activePlayer.querySelector('video')).toHaveAttribute('src', '/sample-anim.mp4');
     playerUnmount.unmount();
 
-    // Photo Carousel with 10 empty formatted slots initially
+    // Photo Gallery with 10 empty formatted slots initially, without (Carousel) label or caption/Perbesar bar
     const galleryHeading = screen.getByRole('heading', {
-      name: /Galeri Foto Destinasi \(Carousel\)/i,
+      name: /^Galeri Foto Destinasi$/i,
     });
     expect(galleryHeading).toBeInTheDocument();
+    const galleryRegion = galleryHeading.closest('section')!;
+    expect(galleryRegion.querySelector('.carousel-caption-bar')).toBeNull();
+    expect(within(galleryRegion).queryByRole('button', { name: /Perbesar/i })).not.toBeInTheDocument();
     expect(screen.getByText('Slide 1 / 10')).toBeInTheDocument();
     expect(
       screen.getByText(/Slot Foto Carousel 1 dari 10 — Raja Ampat/i),

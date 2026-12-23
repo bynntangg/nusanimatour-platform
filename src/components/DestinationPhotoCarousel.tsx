@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Image as ImageIcon, Maximize2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
 import type { Destination, GalleryImage, VisitorMemoryUpload } from '../types/models';
 import { useApp } from '../context/AppContext';
 import { localizeDestination } from '../services/contentI18n';
@@ -14,13 +14,11 @@ function createEmptySlots(count: number): GalleryImage[] {
 interface DestinationPhotoCarouselProps {
   destination: Destination;
   visitorPhotos?: VisitorMemoryUpload[];
-  onEnlargePhoto: (photo: GalleryImage) => void;
 }
 
 export const DestinationPhotoCarousel: React.FC<DestinationPhotoCarouselProps> = ({
   destination,
   visitorPhotos = [],
-  onEnlargePhoto,
 }) => {
   const { state } = useApp();
   const lang = state.user.preferences.language;
@@ -115,19 +113,6 @@ export const DestinationPhotoCarousel: React.FC<DestinationPhotoCarouselProps> =
                   display: 'block',
                 }}
               />
-              <div className="carousel-caption-bar">
-                <span>
-                  {currentSlide.caption || `${locDest.name} — ${safeIndex + 1}`}
-                </span>
-                <button
-                  type="button"
-                  className="btn btn-gold btn-sm"
-                  onClick={() => onEnlargePhoto(currentSlide)}
-                >
-                  <Maximize2 size={14} aria-hidden="true" />
-                  {t(lang, 'galEnlargeBtn')}
-                </button>
-              </div>
             </div>
           ) : (
             <div className="media-empty-slot media-empty-slot-lg">
